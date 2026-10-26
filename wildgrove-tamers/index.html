@@ -152,7 +152,7 @@ canvas#screen:focus{outline:none}
       <h1>Wildgrove Tamers</h1>
       <p class="sub">Catch, battle and raise the creatures of the grove</p>
     </div>
-    <div class="hdrbtns"><a class="ghost" href="../" style="text-decoration:none">All games</a><a class="ghost vidbtn" id="videosBtn" href="videos/" style="text-decoration:none">▶ Videos</a><select id="langSel" class="ghost langsel" aria-label="Language / 語言"><option value="en">English</option><option value="hant">繁體中文</option><option value="hans">简体中文</option></select><button class="ghost" id="newGame" type="button">New game</button></div>
+    <div class="hdrbtns"><a class="ghost" href="../" style="text-decoration:none">All games</a><a class="ghost vidbtn" id="videosBtn" href="videos/" style="text-decoration:none">▶ Videos</a><select id="langSel" class="ghost langsel" aria-label="Language / 語言"><option value="en">English</option><option value="hant">繁體中文</option><option value="hans">简体中文</option></select><button class="ghost" id="musicBtn" type="button" aria-pressed="true">♪ Music on</button><button class="ghost" id="newGame" type="button">New game</button></div>
   </header>
 
   <div class="screen">
@@ -1022,6 +1022,7 @@ const MEGA_LIST = (() => {
   const out = [...new Set([...hand, ...team])], types = Object.keys(TYPES);
   for (let ti = 0, guard = 0; out.length < 80 && guard < 5000; guard++) { const t = types[ti++ % types.length]; const k = fam.find(x => SP[x].t === t && !out.includes(x)); if (k) out.push(k); }
   ['x_moltaara'].forEach(k => { if (SP[k] && !out.includes(k)) out.push(k); });   // extra Megas players asked for
+  Object.keys(SP).filter(k => SP[k].legend).forEach(k => out.push(k));                 // every legendary can Mega Evolve
   return out;
 })();
 const MEGA_SET = new Set(MEGA_LIST);
@@ -1031,7 +1032,7 @@ const MEGA_SET = new Set(MEGA_LIST);
     const v = SP[k], extra = POWER.filter(f => !v.f.includes(f)), add = [extra[i % extra.length], extra[(i*3 + 1) % extra.length], extra[(i*5 + 2) % extra.length]];
     const bigMove = [MOVE_TIERS[v.t][2], 'megaslam', MOVE_TIERS[['EMBER','TIDE','SPARK','SHADE','FROST','STONE'][i % 6]][2]].find(m => m && !v.learn.some(l => l[1] === m)) || 'megaslam';
     SP['mega_' + k] = {n: 'Mega ' + v.n, t: v.t, b: v.b.map(x => Math.round(x*1.35)), col: shade(hueShift(v.col, 16, 0.18), -0.15), c2: v.c2 || '#ffd35a',
-      f: [...new Set([...v.f, ...add, 'crown'])], sz: 1.4, big: 1, xp: (v.xp || 150) + 80, learn: [...v.learn, [1, bigMove]], megaOf: k,
+      f: [...new Set([...v.f, ...add, 'crown'])], sz: v.legend ? 1.55 : 1.4, big: 1, legend: v.legend, xp: (v.xp || 150) + 80, learn: [...v.learn, [1, bigMove]], megaOf: k,
       famId: v.famId, lookKey: v.famId != null ? undefined : k};
     v.mega = 'mega_' + k;
   });
@@ -1040,14 +1041,14 @@ const stoneName = k => SP[k].n.replace(/[aeiouy]+$/i, '') + 'ite';
 /* Where each stone comes from: each gym and the Boss give one, each shop sells one, 30 are hidden in the world, and the rest come rarely from crystals */
 const STONE_SRC = {}, GYM_STONE = {}, SHOP_STONE = [], CRYSTAL_STONES = [];
 (() => {
-  const free = MEGA_LIST.slice(), take = pred => { const i = free.findIndex(pred); return free.splice(i >= 0 ? i : 0, 1)[0]; };
+  const free = MEGA_LIST.slice(), take = pred => { const i = free.findIndex(k => !SP[k].legend && pred(k)); return free.splice(i >= 0 ? i : free.findIndex(k => !SP[k].legend), 1)[0]; };
   [...GYMS, BOSS].forEach(g => { const k = take(x => SP[x].t === g.type); GYM_STONE[g.id] = k; STONE_SRC[k] = `prize from ${g.leader}`; });
   SHOPS.forEach((sh, i) => { const k = take(() => true); SHOP_STONE[i] = k; STONE_SRC[k] = `sold at a shop in ${ZONES[zoneIdx(sh.x, sh.y)].n}`; });
   HIDDEN.filter(h => h.item[0] === 'mega').forEach(h => {
     const k = take(() => true); h.item = ['stone', k];
     STONE_SRC[k] = 'hidden in ' + (h.layer === 'over' ? ZONES[zoneIdx(h.x, h.y)].n : {cave: 'the Underground Caves', island: 'Lava Island', mountain: 'Frostspire Mountain'}[h.layer]);
   });
-  free.forEach(k => { CRYSTAL_STONES.push(k); STONE_SRC[k] = 'rare from crystals'; });
+  free.forEach(k => { if (SP[k].legend) { STONE_SRC[k] = 'you get it when you catch it'; return; } CRYSTAL_STONES.push(k); STONE_SRC[k] = 'rare from crystals'; });
 })();
 const stoneCount = () => Object.values(S.stones || {}).reduce((a, b) => a + b, 0);
 const hasStone = k => ((S.stones || {})[k] || 0) > 0;
@@ -1057,7 +1058,7 @@ const DEX = (() => {
   const evoTargets = new Set(Object.values(SP).filter(v => v.evo).map(v => v.evo[0])), out = [];
   DEX_BASE.filter(k => !evoTargets.has(k) && !SP[k].legend).forEach(k => { let c = k; while (c && !out.includes(c)) { out.push(c); c = SP[c].evo && SP[c].evo[0]; } });
   Object.keys(SP).forEach(k => { if (!out.includes(k) && !SP[k].legend && !SP[k].megaOf) out.push(k); });
-  Object.keys(SP).forEach(k => { if (SP[k].legend) out.push(k); });
+  Object.keys(SP).forEach(k => { if (SP[k].legend && !SP[k].megaOf) out.push(k); });
   return out;
 })();
 const TOTAL_SPECIES = DEX.length;
@@ -2195,7 +2196,7 @@ function renderFriends(msg) {
   if ((S.friends || []).length) add('p', 'Your friends: ' + S.friends.join(', '), 'hint');
   add('h3', 'Locker Challenge', 'boxh');
   if (!S.bossWon) { add('p', 'Beat Boss Rowan in Sunny Meadow to unlock Locker Challenges with friends!', 'hint'); return; }
-  add('p', 'Pick a creature to share. Your friend scans the QR code with their phone camera, or types the code. It waits in their empty lockers to battle, and they can catch a copy. You keep yours!', 'hint');
+  add('p', 'Pick a creature to share. Your friend scans the QR code with their phone camera, or types the code. It waits in their empty lockers to battle, gives them coins when they beat it, and they can catch a copy. You keep yours!', 'hint');
   const all = [...S.party, ...S.box].filter(m => !SP[m.sp].legend);
   const sel = document.createElement('select'); sel.id = 'shareSel'; sel.setAttribute('aria-label', 'Creature to share');
   all.forEach((m, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${nm(m)} Lv${m.lv}`; sel.appendChild(o); });
@@ -2233,7 +2234,50 @@ $('#boxBtn').addEventListener('click', () => {
   const d = $('#boxDeck'); d.hidden = !d.hidden; $('#boxBtn').setAttribute('aria-expanded', String(!d.hidden));
   if (!d.hidden) { boxPick = null; boxMsg(S.party.length < 6 ? 'Tap "Add to team" to bring a creature along.' : 'Your team is full. Tap "Swap in" on a box creature, then pick who it replaces.'); renderBox(); }
 });
+
+/* Music: tiny 8-bit tunes made with Web Audio (no files). A calm tune on the map, a fast one in battle. */
+const Music = (() => {
+  let ac = null, master = null, noise = null, timer = null, theme = 'map', step = 0, next = 0;
+  let on = (() => { try { return localStorage.getItem('wildgrove-music') !== 'off'; } catch (e) { return true; } })();
+  const hz = n => 440*Math.pow(2, (n - 69)/12), rep4 = a => [...a, ...a, ...a, ...a];
+  const T = {
+    map: {bpm: 112, lead: [72,0,76,0,79,0,76,0,74,0,72,0,74,76,0,0, 72,0,69,0,72,0,76,0,74,0,72,0,69,0,0,0, 69,0,72,0,77,0,76,0,74,0,72,0,74,0,77,0, 79,0,0,0,77,0,76,0,74,0,71,0,74,0,0,0],
+          bass: [48,0,0,0,55,0,0,0,48,0,0,0,55,0,0,0, 45,0,0,0,52,0,0,0,45,0,0,0,52,0,0,0, 41,0,0,0,48,0,0,0,41,0,0,0,48,0,0,0, 43,0,0,0,50,0,0,0,43,0,0,0,50,0,0,0], hat: false},
+    battle: {bpm: 152, lead: [69,0,72,69,76,0,74,72,71,0,72,0,74,0,76,0, 77,0,76,74,72,0,71,69,68,0,71,0,74,0,0,0, 69,0,72,69,76,0,79,76,77,0,76,0,74,0,72,0, 71,0,74,71,68,0,71,74,76,0,0,0,76,0,0,0],
+          bass: [...rep4([45,0,45,57]), ...rep4([41,0,41,53]), ...rep4([38,0,38,50]), ...rep4([40,0,40,52])], hat: true}
+  };
+  function tone(type, f, t, d, v) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02); }
+  function hat(t) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = noise; g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); s.connect(g); g.connect(master); s.start(t); s.stop(t + 0.06); }
+  function tick() {
+    const th = T[theme], sp = 60/th.bpm/4;
+    while (next < ac.currentTime + 0.2) {
+      const l = th.lead[step % th.lead.length], b = th.bass[step % th.bass.length];
+      if (l) tone('square', hz(l), next, sp*1.7, 0.045); if (b) tone('triangle', hz(b), next, sp*1.9, 0.11); if (th.hat && step % 2 === 1) hat(next);
+      next += sp; step++;
+    }
+  }
+  function start() {
+    if (!on) return;
+    try {
+      if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.6; master.connect(ac.destination);
+        noise = ac.createBuffer(1, ac.sampleRate*0.1, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1; }
+      if (ac.state === 'suspended') ac.resume();
+      if (!timer) { next = ac.currentTime + 0.05; timer = setInterval(tick, 60); }
+    } catch (e) {}
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function label() { const b = $('#musicBtn'); if (b) { b.textContent = on ? '♪ Music on' : '♪ Music off'; b.setAttribute('aria-pressed', String(on)); } }
+  return {
+    set(t) { if (!T[t] || t === theme) return; theme = t; step = 0; if (ac) next = ac.currentTime + 0.05; },
+    kick() { start(); },
+    toggle() { on = !on; try { localStorage.setItem('wildgrove-music', on ? 'on' : 'off'); } catch (e) {} if (on) start(); else stop(); label(); },
+    label
+  };
+})();
+$('#musicBtn').addEventListener('click', () => Music.toggle());
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => Music.kick(), {passive: true}));
 function setMode(mode) {
+  Music.set(mode === 'battle' ? 'battle' : 'map');
   if (mode !== 'map' && typeof bigMap !== 'undefined') bigMap = false;
   if (mode !== 'map') { $('#friendsDeck').hidden = true; $('#friendsBtn').setAttribute('aria-expanded', 'false'); $('#dex').hidden = true; $('#dexCount').setAttribute('aria-expanded', 'false'); $('#boxDeck').hidden = true; $('#boxBtn').setAttribute('aria-expanded', 'false'); }
   if (mode === 'start' || mode === 'shop') { $('#typeChart').hidden = true; ['#typeBtn', '#typeBtnBattle'].forEach(id => $(id).setAttribute('aria-expanded', 'false')); }
@@ -2499,7 +2543,7 @@ async function checkFaints() {
     if (tr && tr.gym && tr.gym.boss) await winBoss();
     else if (tr && tr.gym) await winGym(tr.gym);
     else if (tr) await winTrainer(tr);
-    else if (B.challenge) await say(`${nm(B.foe)} ran back into the locker! Next time, weaken it and throw an orb to catch it.`, 1800);
+    else if (B.challenge) { const c = 200 + Math.floor(B.foe.lv/2); S.coins += c; await say(`You got ${c} coins!`, 1100); await say(`${nm(B.foe)} ran back into the locker! Next time, weaken it and throw an orb to catch it.`, 1800); }
     else { const c = 4 + Math.floor(B.foe.lv*1.5); S.coins += c; await say(`You picked up ${c} coins.`, 800); }
     await endBattle();
     return true;
@@ -2599,7 +2643,9 @@ async function throwOrb(kind = 'orbs') {
   if (caught) {
     await say(`Gotcha! ${nm(B.foe)} was caught!`, 1200);
     const m = B.foe; m.xp = 0; markCaught(m.sp);
-    if (B.challenge) { S.challenges = (S.challenges || []).filter(c => c !== B.challenge); await say(`You caught Trainer ${B.challenge.from}'s ${nm(m)}! They still keep theirs.`, 1800); }
+    if (SP[m.sp].legend && SP[m.sp].mega && !hasStone(m.sp)) { giveStone(m.sp); await say(`${nm(m)} left behind its ${stoneName(m.sp)}! Now it can Mega Evolve.`, 1800); }
+    if (B.challenge) { S.challenges = (S.challenges || []).filter(c => c !== B.challenge); const c = 300 + Math.floor(m.lv/2); S.coins += c;
+      await say(`You caught Trainer ${B.challenge.from}'s ${nm(m)}! They still keep theirs.`, 1800); await say(`You got ${c} coins!`, 1100); }
     if (S.party.length < 6) { S.party.push(m); await say(`${nm(m)} joined your team.`, 900); }
     else { S.box.push(m); await say(`Your team is full, so ${nm(m)} went to the Grove Box.`, 1200); }
     B.orb = null; await endBattle();
@@ -2683,7 +2729,7 @@ function buildStarters() {
     b.appendChild(c);
     b.insertAdjacentHTML('beforeend', `<span>${SP[k].n}</span><small>${TYPES[SP[k].t].n} type</small>`);
     b.addEventListener('click', () => {
-      S.party = [makeMon(k, 5)]; markCaught(k); S.tripCrystal = true; S.tripBoss = true; S.keysBack = true; S.lv100 = true; S.giftMega = true; S.giftTypeTeam = true; S.giftGymStones = true; S.giftMoltaara = true; S.giftCode2222 = true; S.blizzBack = true; S.layer = 'over'; S.px = START[0]; S.py = START[1]; S.mapVer = MAP_VER; S.dir = 'down'; snapCam();
+      S.party = [makeMon(k, 5)]; markCaught(k); S.tripCrystal = true; S.tripBoss = true; S.keysBack = true; S.lv100 = true; S.giftMega = true; S.giftTypeTeam = true; S.giftGymStones = true; S.giftMoltaara = true; S.giftCode2222 = true; S.giftLegendStones = true; S.blizzBack = true; S.layer = 'over'; S.px = START[0]; S.py = START[1]; S.mapVer = MAP_VER; S.dir = 'down'; snapCam();
       setMode('map'); $('#hint').textContent = `${SP[k].n} is ready! Walk into the dark tall grass to find wild creatures.`; save();
     });
     wrap.appendChild(b); cards.push([c, k]);
@@ -2786,6 +2832,12 @@ TPL_SRC.unshift("^Trainer (\\d{4})'s (.+) jumped out of the locker!$"); I18N.han
 TPL_SRC.unshift("^You caught Trainer (\\d{4})'s (.+)! They still keep theirs\\.$"); I18N.hant.tpl.unshift("你抓到了訓練家 $1 的 $2！他們的還在他們那裡。"); I18N.hans.tpl.unshift("你抓到了训练家 $1 的 $2！他们的还在他们那里。");
 TPL_SRC.unshift("^(.+) ran back into the locker! Next time, weaken it and throw an orb to catch it\\.$"); I18N.hant.tpl.unshift("$1 跑回置物櫃裡了！下次先削弱牠，再丟球抓牠。"); I18N.hans.tpl.unshift("$1 跑回置物柜里了！下次先削弱牠，再丢球抓牠。");
 TPL_SRC.unshift("^Your friends: (.+)$"); I18N.hant.tpl.unshift("你的朋友：$1"); I18N.hans.tpl.unshift("你的朋友：$1");
+I18N.hant.exact["\u266a Music on"] = "♪ 音樂開"; I18N.hans.exact["\u266a Music on"] = "♪ 音乐开";
+I18N.hant.exact["\u266a Music off"] = "♪ 音樂關"; I18N.hans.exact["\u266a Music off"] = "♪ 音乐关";
+I18N.hant.exact["you get it when you catch it"] = "抓到牠的時候就會得到"; I18N.hans.exact["you get it when you catch it"] = "抓到牠的时候就会得到";
+I18N.hant.exact["Pick a creature to share. Your friend scans the QR code with their phone camera, or types the code. It waits in their empty lockers to battle, gives them coins when they beat it, and they can catch a copy. You keep yours!"] = "選一隻怪獸分享。朋友用手機相機掃描 QR 碼，或輸入代碼。牠會在朋友的空置物櫃裡等著對戰，打敗牠可以得到金幣，還可以抓到一隻複製品。你的還是你的！"; I18N.hans.exact["Pick a creature to share. Your friend scans the QR code with their phone camera, or types the code. It waits in their empty lockers to battle, gives them coins when they beat it, and they can catch a copy. You keep yours!"] = "选一只怪兽分享。朋友用手机相机扫描 QR 码，或输入代码。牠会在朋友的空置物柜里等著对战，打败牠可以得到金币，还可以抓到一只复制品。你的还是你的！";
+TPL_SRC.unshift("^(.+) left behind its (.+)! Now it can Mega Evolve\\.$"); I18N.hant.tpl.unshift("$1 留下了 $2！現在牠可以超級進化了。"); I18N.hans.tpl.unshift("$1 留下了 $2！现在牠可以超级进化了。");
+TPL_SRC.unshift("^Your legendaries can Mega Evolve now! You got (.+)\\.$"); I18N.hant.tpl.unshift("你的傳說怪獸現在可以超級進化了！你得到了 $1。"); I18N.hans.tpl.unshift("你的传说怪兽现在可以超级进化了！你得到了 $1。");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
@@ -2939,7 +2991,10 @@ function start(data) {
   if (false && !S.giftMoltaara && S.party.length) { giveStone('x_moltaara'); setTimeout(() => { $('#hint').textContent = 'You got a Moltaarite! Now your Moltaara can Mega Evolve. Open Team & Box and tap Mega Evolve.'; renderStatus(); }, 3600); }
   S.giftMoltaara = true;
   if (false && !S.giftCode2222 && S.party.length) S.code = '2222';
-  S.giftCode2222 = true; myCode(); save();
+  S.giftCode2222 = true; myCode();
+  if (false && !S.giftLegendStones && S.party.length) { const legs = [...new Set([...S.party, ...S.box].map(m => m.sp).filter(k => SP[k].legend && SP[k].mega))]; legs.forEach(k => giveStone(k));
+    if (legs.length) setTimeout(() => { $('#hint').textContent = `Your legendaries can Mega Evolve now! You got ${legs.map(k => stoneName(k)).join(', ')}.`; renderStatus(); }, 4600); }
+  S.giftLegendStones = true; save(); Music.label();
   { const hm = (location.hash || '').match(/challenge=([0-9A-Za-z_\-]+)/);
     if (hm && S.party.length) { const r = addFriendCode(decodeURIComponent(hm[1])); setTimeout(() => { $('#hint').textContent = r; }, 2000);
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
