@@ -308,6 +308,19 @@ canvas#sci-cv{width:100%;aspect-ratio:4/3;max-width:100%;border-radius:18px;disp
 .ob{width:100%;max-width:580px;margin:4vh auto 0}
 .ob-card{padding:clamp(22px,5vw,36px);gap:18px}
 .hero-title{font-size:clamp(2rem,6vw,2.8rem);font-weight:700}
+.coaches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.coach{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px 14px;border-radius:20px;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);cursor:pointer;text-align:center;font:inherit;color:inherit}
+.coach:hover,.coach:focus-visible{transform:translateY(-3px);box-shadow:0 8px 20px color-mix(in srgb,var(--c) 35%,transparent)}
+.coach.on{background:color-mix(in srgb,var(--c) 22%,transparent)}
+.coach img{width:100%;max-width:170px;aspect-ratio:1;object-fit:contain}
+.coach b{font:700 1.25rem var(--f-display);color:var(--c)}
+.coach ul{list-style:none;margin:4px 0 0;padding:8px 0 0;border-top:2px dashed color-mix(in srgb,var(--c) 45%,transparent);width:100%;display:flex;flex-direction:column;gap:3px;font-size:.92rem}
+.coach li.soon{color:var(--muted);font-style:italic}
+.coach-hi{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.coach-pic{flex:none;width:96px;height:96px;padding:0;border-radius:50%;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 12%,white);overflow:hidden;cursor:pointer}
+.coach-pic img{width:100%;height:100%;object-fit:contain;transform:scale(1.15) translateY(4%)}
+.coach-hi .bubble{position:relative;padding:10px 16px;border-radius:18px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 7%,white);display:flex;flex-direction:column;gap:2px}
+.coach-hi .bubble h2{margin:0}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px}
 .three div{border-radius:16px;padding:12px;border:2px solid var(--c);display:flex;flex-direction:column;gap:4px;color:var(--c)}
 .three b{font:600 1.1rem var(--f-display);display:flex;gap:6px;align-items:center}
@@ -425,6 +438,12 @@ let S = load();
 S.games ||= {};
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); window.saveFailed = false; } catch (e) { window.saveFailed = true; } }
 
+const COACHES = [
+  { id:'dog', name:'Dog', c:'#d93a3a', img:'coaches/dog.png', likes:['⚽ Loves soccer','🎨 Loves painting'] },
+  { id:'cat', name:'Cat', c:'#f08a24', img:'coaches/cat.png', likes:['🎾 Loves tennis','🏊 Loves swimming'] },
+  { id:'hamster', name:'Hamster', c:'#c9902f', img:'coaches/hamster.png', likes:['🧮 Loves math','📚 Loves learning','🔬 Loves science'] }
+];
+const coachById = id => COACHES.find(c => c.id === id);
 const newPin = (mode, why) => ({ mode, why, entry:'', first:null, err:'' });
 const ui = {
   ob: 0, obGrade: '3', obSample: false, unlocked: false, pin: null,
@@ -2643,6 +2662,7 @@ function header() {
         <button data-act="mode" data-id="grown" aria-pressed="${S.mode==='grown'}">${S.mode==='grown'?'':ICON.lock}Grown-ups</button>
       </div>
       <button data-act="music" aria-pressed="${musicOn()}" title="${musicOn() ? 'Turn music off' : 'Turn music on'}">${ICON.music} ${musicOn() ? 'Music on' : 'Music off'}</button>
+      <button data-act="coach-open">🐾 Coach</button>
       <button data-act="restart">${ICON.restart} Restart</button>
     </div></header>`;
 }
@@ -2823,7 +2843,11 @@ function mathList(kid) {
       <span class="small muted">${a.problems.length} problems · due ${fmtDay(a.due)}</span></div>
       <div class="row"><span class="pill ${st.cls}">${st.text}</span>
       <button class="${st.done?'':'primary'}" data-act="open-work" data-id="${a.id}">${st.done?'See answers':a.results.length?'Keep going':'Start'}</button></div></div>`; };
-  return `<h2>Hi ${esc(kid.name)}! Ready for math?</h2>
+  const co = coachById(S.coach) || COACHES[0];
+  return `<div class="coach-hi" style="--c:${co.c}">
+      <button class="coach-pic" data-act="coach-next" title="Tap to switch coach" aria-label="Switch coach"><img src="${co.img}" alt="${co.name} coach"></button>
+      <div class="bubble"><h2>Hi ${esc(kid.name)}! Ready for math?</h2><span class="small muted">Coach ${co.name}${co.likes.length ? ' · ' + co.likes.join(' · ') : ''}</span></div>
+    </div>
     ${open.length ? `<div class="list">${open.map(item).join('')}</div>` : `<div class="empty">No math to do right now. Nice work! Go play a game.</div>`}
     ${done.length ? `<span class="eyebrow">Finished</span><div class="list">${done.map(item).join('')}</div>` : ''}`;
 }
@@ -3127,9 +3151,23 @@ function pinView(top) {
   </section></div>`;
 }
 
+function coachPickView(canBack) {
+  return `<div class="ob"><section class="panel ob-card">
+    ${canBack ? `<div class="row between"><button class="ghost" data-act="coach-back">← Back</button></div>` : ''}
+    <h1 class="hero-title">Pick a coach</h1>
+    <p class="muted">Your Kitchen Table coach cheers you on while you learn.</p>
+    <div class="coaches">${COACHES.map(c => `<button class="coach ${S.coach === c.id ? 'on' : ''}" style="--c:${c.c}" data-act="coach-pick" data-id="${c.id}" aria-label="Pick the ${c.name} coach">
+      <img src="${c.img}" alt="${c.name} coach">
+      <b>${c.name}</b>
+      <ul>${c.likes.length ? c.likes.map(l => `<li>${l}</li>`).join('') : '<li class="soon">Personality coming soon</li>'}</ul>
+    </button>`).join('')}</div>
+  </section></div>`;
+}
+
 function onboardingView() {
   const steps = `<div class="steps" aria-label="Step ${ui.ob} of 4">${[1,2,3,4].map(s=>`<i class="${s<=ui.ob?'on':''}"></i>`).join('')}</div>`;
   const top = `<div class="row between"><button class="ghost" data-act="ob-back">← Back</button>${steps}</div>`;
+  if (ui.ob === 0 && ui.obCoach) return coachPickView(true);
   if (ui.ob === 0) return `<div class="ob"><section class="panel ob-card">
     <div class="brand"><div class="brand-mark" aria-hidden="true">K</div><span class="eyebrow">Kitchen Table</span></div>
     <h1 class="hero-title">Learn, write, read and play!</h1>
@@ -3186,6 +3224,7 @@ function render() {
   let html;
   if (S.setup) html = onboardingView();
   else if (ui.pin) html = pinView(ui.pin.why === 'migrate' ? '' : `<div class="row"><button class="ghost" data-act="pin-cancel">← Cancel</button></div>`);
+  else if (!S.coach || ui.coachOpen) html = coachPickView(!!S.coach);
   else { if (S.mode === 'grown' && !ui.unlocked) S.mode = 'kids'; html = header() + (S.mode === 'grown' ? grownView() : kidsView()); }
   app.innerHTML = html;
   const ans = document.getElementById('answer');
@@ -3237,9 +3276,13 @@ const acts = {
     if (v === 'DELETE MY CODE') { delete S.pin; save(); ui.pin = newPin('make', 'reset'); logEvt(S.kids[0]?.id, 'badge', 'The grown-up code was reset'); }
     else ui.pin.err = v.toUpperCase() === 'DELETE MY CODE' ? 'Use all capital letters: DELETE MY CODE' : 'Type exactly: DELETE MY CODE'; },
   restart: () => { ui.pin = newPin('enter', 'restart'); },
-  'ob-start': () => { ui.ob = 1; ui.obSample = false; ui.pin = newPin('make', 'setup'); },
-  'ob-sample': () => { ui.ob = 1; ui.obSample = true; ui.pin = newPin('make', 'setup'); },
-  'ob-back': () => { if (ui.ob === 4) ui.ob = 3; else if (ui.ob === 3) ui.ob = 2; else if (ui.ob === 2) { ui.ob = 1; ui.pin = newPin('make', 'setup'); } else { ui.ob = 0; ui.pin = null; } },
+  'ob-start': () => { ui.obCoach = 'real'; },
+  'coach-back': () => { ui.obCoach = null; ui.coachOpen = false; },
+  'coach-open': () => { ui.coachOpen = true; },
+  'coach-next': () => { const i = COACHES.findIndex(c => c.id === S.coach); S.coach = COACHES[(i + 1) % COACHES.length].id; save(); },
+  'coach-pick': id => { S.coach = id; save(); if (!S.setup) { ui.coachOpen = false; return; } ui.obSample = ui.obCoach === 'sample'; ui.obCoach = null; ui.ob = 1; ui.pin = newPin('make', 'setup'); },
+  'ob-sample': () => { ui.obCoach = 'sample'; },
+  'ob-back': () => { if (ui.ob === 4) ui.ob = 3; else if (ui.ob === 3) ui.ob = 2; else if (ui.ob === 2) { ui.ob = 1; ui.pin = newPin('make', 'setup'); } else { ui.ob = 0; ui.pin = null; ui.obCoach = ui.obSample ? 'sample' : 'real'; } },
   'ob-del-kid': id => { S.kids = S.kids.filter(k => k.id !== id); save(); },
   'ob-next': () => { if (!S.kids.length) return; ui.ob = 3; ui.as.kids = [S.kids[0].id]; ui.as.grade = S.kids[0].grade; ui.as.preview = []; },
   'ob-skip': () => { ui.ob = 4; },
