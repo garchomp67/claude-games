@@ -1993,7 +1993,12 @@ VIDEOS.push(
 );
 const VIDEO_SERIES = [['How to draw', ['draw-cat', 'draw-dog', 'draw-fish', 'draw-bird', 'draw-bunny', 'draw-turtle', 'draw-rocket']],['Math tricks', ['nines', 'tens', 'make10', 'elevens', 'evenodd', 'pizza']], ['Story tips', ['story', 'character', 'words', 'hook']], ['Animal facts', ['octopus', 'penguins', 'cheetah']], ['Space', ['planets', 'moon', 'sun']]];
 const vidLen = v => v.scenes.reduce((s, x) => s + x.d, 0);
-function speak(s) { try { if (!S.voiceOff && window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.replace(/×/g, ' times ').replace(/÷/g, ' divided by ')); u.rate = .95; speechSynthesis.speak(u); } } catch (e) {} }
+/* Friendlier voice: pick the most natural-sounding English voice this device has, instead of the default robot one. */
+let niceVoice = null;
+function pickVoice() { try { const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); if (!vs.length) return; const score = v => (/natural|neural|enhanced|premium|siri/i.test(v.name) ? 40 : 0) + (/google us english|samantha|ava|aria|jenny|allison|karen|moira|serena|zoe/i.test(v.name) ? 20 : 0) + (/en-us/i.test(v.lang) ? 5 : 0) + (v.localService ? 0 : 3) - (/zarvox|trinoo|whisper|bad news|bells|boing|bubbles|cellos|wobble|organ|superstar|jester|albert|fred|junior|ralph|kathy|hysterical|pipe/i.test(v.name) ? 100 : 0); niceVoice = vs.slice().sort((a, b) => score(b) - score(a))[0]; } catch (e) {} }
+try { if (window.speechSynthesis) { pickVoice(); speechSynthesis.addEventListener('voiceschanged', pickVoice); } } catch (e) {}
+function utter(text) { const u = new SpeechSynthesisUtterance(text); if (!niceVoice) pickVoice(); if (niceVoice) { u.voice = niceVoice; u.lang = niceVoice.lang; } u.pitch = 1.05; return u; }
+function speak(s) { try { if (!S.voiceOff && window.speechSynthesis) { speechSynthesis.cancel(); const u = utter(s.replace(/×/g, ' times ').replace(/÷/g, ' divided by ')); u.rate = .95; speechSynthesis.speak(u); } } catch (e) {} }
 function stopVoice() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
 function addWatch(kidId, sec) { if (!kidId || sec <= 0) return; S.watch ||= {}; const k = S.watch[kidId] ||= {}; const d = dayISO(0); k[d] = (k[d] || 0) + sec; save(); }
 const watchOn = (kidId, d) => S.watch?.[kidId]?.[d] || 0;
@@ -2410,7 +2415,7 @@ function sciSay(text, done) {
   ui.sciSpeaking = true; robotTalk(true);
   try {
     if (!S.voiceOff && window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
-      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = .93;
+      speechSynthesis.cancel(); const u = utter(text); u.rate = .93;
       u.onend = () => setTimeout(fin, 500); u.onerror = () => setTimeout(fin, fallback);
       speechSynthesis.speak(u); setTimeout(fin, fallback + 6000); return;
     }
@@ -2793,7 +2798,7 @@ const ART_ACTS = {
   'art-del': () => { if (ui.confirm !== 'art') { ui.confirm = 'art'; return; } const list = artList(ui.kid), i = list.findIndex(x => x.id === ui.art);
     if (i >= 0) list.splice(i, 1); ui.art = null; ui.confirm = null; save(); },
   'art-idea': () => { const pool = ART_IDEAS.filter(x => x !== ui.artIdea); ui.artIdea = pool[Math.floor(Math.random() * pool.length)];
-    try { if (!S.voiceOff && window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance('How about drawing ' + ui.artIdea + '?')); } } catch (e) {} },
+    try { if (!S.voiceOff && window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(utter('How about drawing ' + ui.artIdea + '?')); } } catch (e) {} },
 };
 
 /*CHOICE-END*/
@@ -3535,7 +3540,7 @@ function orderCheck(o, k) {
   for (const [e, n] of o.tops || []) if (k.tops.filter(t => t.e === e).length !== n) miss.push(`exactly ${n} ${e}`);
   return miss;
 }
-function sayIt(text) { try { if (!S.voiceOff && window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } } catch (e) {} }
+function sayIt(text) { try { if (!S.voiceOff && window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(utter(text)); } } catch (e) {} }
 function sellPanel(kid) {
   const o = ui.order;
   return `<div class="order-card"><span class="order-who">${o.e}</span><div><b>${esc(o.who)}</b><p>${esc(orderText(o))}</p>
@@ -4028,7 +4033,7 @@ function readPageAloud() {
     else { ui.readAloud = false; render(); }
   };
   const say = (str, onWord, done) => {
-    const u = new SpeechSynthesisUtterance(str); u.rate = ui.readSlow ? .7 : .92;
+    const u = utter(str); u.rate = ui.readSlow ? .7 : .92;
     if (onWord) u.onboundary = e => { if (token === readToken && e.name !== 'sentence') onWord(e.charIndex); };
     u.onend = () => { if (token === readToken) done(); }; u.onerror = () => { if (token === readToken) done(); };
     speechSynthesis.speak(u);
