@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Kitchen Table: grown-ups assign K-5 math; kids do math, write and read books, learn science and social studies, then earn coins, stickers and Choice Time: coach dress-up, art, comics, music, puzzles, blocks, dancing and Balloon Pop.">
+<meta name="description" content="Kitchen Table: grown-ups assign K-5 math; kids do math, write and read books, learn science and social studies, then earn coins, stickers and Choice Time: art, coloring, comics, music, puzzles, memory, word search, mazes, a cake bakery, blocks, dancing and Balloon Pop, plus coach dress-up.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body><title>Kitchen Table</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -269,6 +269,26 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 @keyframes mvl{50%{transform:translateX(-30px) rotate(-14deg)}}@keyframes mvr{50%{transform:translateX(30px) rotate(14deg)}}
 @keyframes mvu{50%{transform:translateY(-40px) scale(1.05)}}@keyframes mvd{50%{transform:translateY(16px) scale(1.08,.88)}}@keyframes mvm{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .big-num{font:700 2.4rem var(--f-display);margin:6px 0}
+
+.mem-grid{display:grid;gap:10px;width:100%;max-width:640px;margin:10px auto}.mem-grid.c4{grid-template-columns:repeat(4,1fr)}.mem-grid.c5{grid-template-columns:repeat(5,1fr)}
+.mem-card{position:relative;aspect-ratio:3/4;padding:0;border-radius:14px;border:0;background:transparent;perspective:600px;box-shadow:none}
+.mem-card span{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;backface-visibility:hidden;transition:transform .35s}
+.mem-card .back{background:linear-gradient(135deg,#0f7c86,#3d6df2);color:#fff;font:700 2rem var(--f-display);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.mem-card .front{background:#fff;border:3px solid #0f7c86;font-size:clamp(1.8rem,6vw,3rem);transform:rotateY(180deg)}
+.mem-card.up .back{transform:rotateY(180deg)}.mem-card.up .front{transform:rotateY(0)}.mem-card.got .front{background:#e3f7ec;border-color:#1f9a63}
+.ws-wrap{width:100%;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.ws-grid{display:grid;gap:3px;width:min(100%,520px);user-select:none}
+.ws-cell{aspect-ratio:1;padding:0;min-height:0;border-radius:6px;font:700 clamp(.85rem,2.6vw,1.25rem) var(--f-display);background:var(--paper);box-shadow:none}
+.ws-cell.found{background:#bfeccf;border-color:#1f9a63}.ws-cell.sel{background:#ffe08a;border-color:#e8b923}
+.ws-words{display:flex;flex-direction:column;gap:6px;font:600 1.05rem var(--f-display)}.ws-words .found{text-decoration:line-through;color:var(--muted)}
+.maze-wrap{width:100%;max-width:560px;margin:8px auto;border-radius:14px;overflow:hidden;border:3px solid var(--line)}
+#maze-cv{display:block;width:100%;height:auto;touch-action:none}
+.cake{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.cake{grid-template-columns:1fr}}
+.cake-right{display:flex;flex-direction:column;gap:6px}
+#cake-cv{display:block;width:100%;height:auto;cursor:copy;touch-action:none}
+.swatch-btn{border-left:14px solid var(--c)!important}
+.cake-thumb,.color-thumb{width:100%;height:auto;border-radius:10px;background:#fff}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -615,7 +635,7 @@ function kidStats(id) {
     correct:mine.reduce((s, a) => s + a.results.filter(Boolean).length, 0), books:books.length,
     bigBook:books.some(b => b.pages.filter(p => p.trim()).length >= 5), read:(S.reads?.[id] || []).length, libRead:(S.reads?.[id] || []).filter(x => x.startsWith('lib-')).length,
     levels:gp.reduce((s, p) => s + Object.keys(p.beat).length, 0), gamesBeat:gp.filter(p => Object.keys(p.beat).length).length,
-    champ:gp.some(p => p.beat[LEVELS]), watched:(S.watched?.[id] || []).length, presents:S.presents?.[id] || 0, sciLessons:sciLessonsDone(id, 'science'), sciTopics:sciTopicsDone(id, 'science'), socLessons:sciLessonsDone(id, 'social'), socTopics:sciTopicsDone(id, 'social'), art:(S.art?.[id] || []).filter(d => d.img).length, seriesDone:VIDEO_SERIES.filter(([, ids]) => ids.every(v => (S.watched?.[id] || []).includes(v))).length };
+    champ:gp.some(p => p.beat[LEVELS]), watched:(S.watched?.[id] || []).length, presents:S.presents?.[id] || 0, sciLessons:sciLessonsDone(id, 'science'), sciTopics:sciTopicsDone(id, 'science'), socLessons:sciLessonsDone(id, 'social'), socTopics:sciTopicsDone(id, 'social'), art:(S.art?.[id] || []).filter(d => d.img && (!d.page || d.colored)).length, seriesDone:VIDEO_SERIES.filter(([, ids]) => ids.every(v => (S.watched?.[id] || []).includes(v))).length };
 }
 const earnedBadges = id => { const k = kidStats(id); return BADGES.filter(b => b.test(k)).map(b => b.id); };
 function logEvt(kidId, type, text) { S.log ||= []; S.log.unshift({ kidId, type, text, t:Date.now() }); if (S.log.length > 300) S.log.length = 300; }
@@ -2582,7 +2602,7 @@ Object.assign(ICON, {
   choice:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="3"/></svg>',
   art:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.8 2-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><path d="M7.5 11h.01M10 7h.01M14.5 7h.01M17 10.5h.01" stroke-width="3"/></svg>'
 });
-const CHOICE_TABS = ['choice', 'games', 'videos', 'art', 'dress', 'music', 'comic', 'puzzle', 'blocks', 'dance'];
+const CHOICE_TABS = ['choice', 'games', 'videos', 'art', 'music', 'comic', 'puzzle', 'blocks', 'dance', 'coloring', 'memory', 'words', 'maze', 'bakery'];
 // What the kid still has to do today before Choice Time opens
 function choiceLeft(kidId) {
   const out = [];
@@ -2606,7 +2626,7 @@ function choiceSteps(kidId) {
 function choiceLockedView(kid) {
   const steps = choiceSteps(kid.id);
   return `<div class="stage"><div class="lock-big">${ICON.lock}</div><h2>Choice Time is almost here!</h2>
-    <p class="muted">Do these first. Then all of Choice Time opens up: Balloon Pop, dress-up, art, comics, music, puzzles, blocks, dancing and videos.</p>
+    <p class="muted">Do these first. Then all of Choice Time opens up: Balloon Pop, art, coloring, comics, music, puzzles, memory, word search, mazes, the cake bakery, blocks, dancing and videos.</p>
     <div class="choice-steps">${steps.map(s => `<div class="choice-step ${s.done ? 'done' : ''}"><span class="tick">${s.done ? '✓' : ''}</span><span>${esc(s.text)}</span>
       ${s.done ? '<span class="small muted">Done</span>' : `<button class="primary" data-act="tab" data-id="${s.tab}">Go</button>`}</div>`).join('')}</div></div>`;
 }
@@ -2623,12 +2643,16 @@ function choiceHome(kid) {
     <p class="muted">Pick anything you want to do.</p>
     <div class="choice-grid">
       ${tile('games', '🎈', 'Balloon Pop', `Pop balloons, win presents · ${S.presents?.[kid.id] || 0} so far`, 'var(--t-games)')}
-      ${tile('dress', '👑', 'Dress up your coach', `Spend your coins · ${coinState(kid.id).bal} coins`, '#d9407f')}
       ${tile('art', '🎨', 'Art', art ? `${n(art, 'drawing')} so far` : 'Paint, spray and stamp', 'var(--t-art)')}
+      ${tile('coloring', '🖍️', 'Coloring book', `${COLOR_PAGES.length} pages to color`, '#d9407f')}
       ${tile('comic', '💬', 'Comic maker', `${n(comicList(kid.id).length, 'comic')}`, '#e8690f')}
       ${tile('music', '🎵', 'Music maker', `${n((S.songs?.[kid.id] || []).length, 'song')}`, '#3d6df2')}
       ${tile('puzzle', '🧩', 'Jigsaw puzzles', `${n(S.puzzles?.[kid.id] || 0, 'puzzle')} finished`, '#1f9a63')}
       ${tile('blocks', '🧱', 'Block builder', `${n((S.builds?.[kid.id] || []).length, 'build')}`, '#c2410c')}
+      ${tile('memory', '🃏', 'Memory match', `${n(S.memWins?.[kid.id] || 0, 'win')}`, '#0f7c86')}
+      ${tile('words', '🔎', 'Word search', `${S.wsWins?.[kid.id] || 0} finished`, '#4a8c2a')}
+      ${tile('maze', '🏁', 'Maze', `${n(S.mazeWins?.[kid.id] || 0, 'maze')} done`, '#b8602a')}
+      ${tile('bakery', '🎂', 'Cake bakery', `${n((S.cakes?.[kid.id] || []).length, 'cake')}`, '#e0457b')}
       ${tile('dance', '🕺', 'Dance party', `Best score: ${S.danceBest?.[kid.id] || 0}`, '#7a3fb8')}
       ${tile('videos', '📺', 'Videos', S.videos?.on ? `${Math.ceil(videoRemain(kid.id) / 60)} min left today` : 'Turned off by a grown-up', 'var(--t-videos)')}
     </div>`;
@@ -2721,6 +2745,7 @@ function artFill(c, x, y, hex) {
   const W = ART_W, H = ART_H; if (x < 0 || y < 0 || x >= W || y >= H) return;
   const im = c.getImageData(0, 0, W, H), p = im.data, i0 = (y * W + x) * 4;
   const tr = p[i0], tg = p[i0 + 1], tb = p[i0 + 2];
+  if (tr + tg + tb < 150 && artTarget()?.page) return;   // keep coloring-book lines black
   const n = parseInt(hex.slice(1), 16), fr = n >> 16 & 255, fg = n >> 8 & 255, fb = n & 255;
   if (Math.abs(tr - fr) + Math.abs(tg - fg) + Math.abs(tb - fb) < 12) return;
   const near = i => Math.abs(p[i] - tr) + Math.abs(p[i + 1] - tg) + Math.abs(p[i + 2] - tb) < 110;
@@ -2746,7 +2771,7 @@ function artFill(c, x, y, hex) {
 function artSave(cv) {
   const d = artTarget(); if (!d) return;
   if (artBuf && artBuf.id === d.id) artBuf.cv.getContext('2d').drawImage(cv, 0, 0);
-  d.img = cv.toDataURL('image/jpeg', .82); d.t = Date.now(); save();
+  d.img = cv.toDataURL('image/jpeg', .82); d.t = Date.now(); d.colored = true; save();
   const s = document.getElementById('art-saved'); if (s) s.textContent = window.saveFailed ? 'Could not save. This device is out of space.' : 'Saved';
 }
 const ART_ACTS = {
@@ -2888,6 +2913,7 @@ function greatDayCheck(kidId) {
 function funHeader(kid, earned) {
   const cs = coinState(kid.id);
   return `<div class="fun-top"><button class="coin-pill" data-act="tab" data-id="coins" aria-pressed="${ui.tab === 'coins'}" title="My coins">${coinIcon}<b>${cs.bal}</b></button>
+    <button class="book-btn" data-act="tab" data-id="dress" aria-pressed="${ui.tab === 'dress'}">👑 Dress up</button>
     <button class="book-btn" data-act="tab" data-id="stickers" aria-pressed="${ui.tab === 'stickers'}">📒 Stickers <b>${earned.length}</b></button>
     <button class="book-btn" data-act="tab" data-id="stamps" aria-pressed="${ui.tab === 'stamps'}">📮 Stamps <b>${stampList(kid.id).length}</b></button></div>`;
 }
@@ -3246,7 +3272,7 @@ function funRoute(kid) {
   if (ui.tab === 'coins') return walletView(kid);
   if (ui.tab === 'stickers') return stickerBookView(kid, earnedBadges(kid.id));
   if (ui.tab === 'stamps') return stampBookView(kid);
-  if (ui.tab === 'dress') return choiceBack + dressView(kid);
+  if (ui.tab === 'dress') return dressView(kid);
   if (ui.tab === 'music') return choiceBack + musicView(kid);
   if (ui.tab === 'comic') return ui.comicPanel && artTarget() ? artStudio(artTarget()) : (ui.comic ? '' : choiceBack) + comicView(kid);
   if (ui.tab === 'puzzle') return (ui.puz ? '' : choiceBack) + puzzleView(kid);
@@ -3263,6 +3289,253 @@ function funAfterRender() {
 }
 
 /*FUN-END*/
+/*MORE-START*/
+/* ---------- More Choice Time: coloring, memory, word search, maze, bakery ---------- */
+BADGES.push(
+  { id:'colorist', name:'Color Champ',   cat:'fun', color:'#d9407f', how:'Color a page from the coloring book', test:k => k.colored >= 1 },
+  { id:'memory',   name:'Memory Whiz',   cat:'fun', color:'#3d6df2', how:'Win a memory match game',             test:k => k.memWins >= 1 },
+  { id:'words',    name:'Word Finder',   cat:'fun', color:'#1f9a63', how:'Finish a word search',                test:k => k.wsWins >= 1 },
+  { id:'maze',     name:'Maze Runner',   cat:'fun', color:'#e8690f', how:'Get through a maze',                  test:k => k.mazeWins >= 1 },
+  { id:'maze10',   name:'Maze Master',   cat:'fun', color:'#7a3fb8', how:'Get through 10 mazes',                test:k => k.mazeWins >= 10 },
+  { id:'baker',    name:'Baker',         cat:'fun', color:'#c2410c', how:'Save a cake in the bakery',           test:k => k.cakes >= 1 });
+Object.assign(STICKER_ART, { colorist:'🖍️', memory:'🃏', words:'🔎', maze:'🏁', maze10:'🗺️', baker:'🎂' });
+const _kidStats2 = kidStats;
+kidStats = function (id) {
+  const k = _kidStats2(id);
+  return Object.assign(k, { colored:(S.art?.[id] || []).filter(d => d.page && d.colored).length, memWins:S.memWins?.[id] || 0, wsWins:S.wsWins?.[id] || 0,
+    mazeWins:S.mazeWins?.[id] || 0, cakes:(S.cakes?.[id] || []).length });
+};
+const bump = (key, kid) => { S[key] ||= {}; S[key][kid] = (S[key][kid] || 0) + 1; };
+
+/* Coloring book: line pictures that open in the Art studio with the Fill tool */
+const COLOR_PAGES = [['house', 'House'], ['flower', 'Flower'], ['fish', 'Fish'], ['rocket', 'Rocket'], ['butterfly', 'Butterfly'], ['castle', 'Castle'],
+  ['m1', 'Pattern 1'], ['m2', 'Pattern 2'], ['m3', 'Pattern 3'], ['m4', 'Pattern 4']];
+function colorPageDraw(c, id) {
+  const W = 800, H = 600; c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.strokeStyle = '#1d1d1d'; c.lineWidth = 5; c.lineJoin = c.lineCap = 'round';
+  const P = () => c.beginPath(), S_ = () => c.stroke(), circ = (x, y, r) => { P(); c.arc(x, y, r, 0, 7); S_(); }, ell = (x, y, rx, ry, a = 0) => { P(); c.ellipse(x, y, rx, ry, a, 0, 7); S_(); };
+  const poly = (pts, close = true) => { P(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (close) c.closePath(); S_(); }, rect = (x, y, w, h) => { P(); c.rect(x, y, w, h); S_(); };
+  const star = (x, y, r) => poly(Array.from({ length:10 }, (_, i) => [x + Math.cos(i * Math.PI / 5 - Math.PI / 2) * (i % 2 ? r * .45 : r), y + Math.sin(i * Math.PI / 5 - Math.PI / 2) * (i % 2 ? r * .45 : r)]));
+  if (id === 'house') { poly([[0, 500], [800, 500]], false); rect(220, 290, 300, 210); poly([[200, 300], [370, 160], [540, 300]]); rect(340, 390, 70, 110); rect(250, 330, 60, 55); rect(430, 330, 60, 55);
+    poly([[280, 330], [280, 385]], false); poly([[460, 330], [460, 385]], false); rect(460, 190, 40, 70); circ(680, 110, 55);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; poly([[680 + Math.cos(a) * 70, 110 + Math.sin(a) * 70], [680 + Math.cos(a) * 95, 110 + Math.sin(a) * 95]], false); }
+    rect(620, 380, 30, 120); circ(635, 340, 65); ell(110, 110, 70, 30); ell(160, 95, 50, 30); }
+  if (id === 'flower') { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ell(400 + Math.cos(a) * 85, 210 + Math.sin(a) * 85, 60, 32, a); } circ(400, 210, 50);
+    poly([[400, 260], [400, 470]], false); ell(340, 380, 55, 22, -.5); ell(460, 360, 55, 22, .5); poly([[300, 460], [500, 460], [470, 580], [330, 580]]); rect(290, 440, 220, 25);
+    ell(120, 120, 40, 18); circ(700, 500, 30); star(680, 120, 40); }
+  if (id === 'fish') { ell(380, 300, 190, 120); poly([[560, 300], [700, 200], [700, 400]]); circ(260, 270, 22); circ(260, 270, 6); poly([[330, 200], [400, 140], [460, 205]], false);
+    P(); c.arc(300, 300, 120, -.6, .6); S_(); P(); c.arc(380, 300, 120, -.6, .6); S_(); circ(150, 160, 20); circ(120, 100, 14); circ(160, 50, 10);
+    for (const x of [80, 700]) { P(); c.moveTo(x, 600); c.bezierCurveTo(x - 40, 520, x + 40, 480, x, 400); S_(); } poly([[0, 560], [800, 560]], false); }
+  if (id === 'rocket') { P(); c.moveTo(400, 60); c.bezierCurveTo(500, 140, 500, 330, 470, 430); c.lineTo(330, 430); c.bezierCurveTo(300, 330, 300, 140, 400, 60); c.closePath(); S_();
+    circ(400, 220, 45); poly([[330, 340], [250, 460], [335, 430]]); poly([[470, 340], [550, 460], [465, 430]]); poly([[350, 430], [400, 560], [450, 430]]); poly([[375, 430], [400, 500], [425, 430]]);
+    circ(140, 170, 60); ell(140, 170, 110, 25, -.3); star(650, 120, 40); star(680, 420, 30); star(120, 470, 28); circ(560, 260, 12); }
+  if (id === 'butterfly') { ell(290, 220, 130, 110, -.4); ell(510, 220, 130, 110, .4); ell(310, 410, 90, 80, .4); ell(490, 410, 90, 80, -.4); ell(400, 320, 22, 150);
+    circ(400, 150, 28); P(); c.moveTo(390, 125); c.quadraticCurveTo(350, 40, 320, 50); S_(); P(); c.moveTo(410, 125); c.quadraticCurveTo(450, 40, 480, 50); S_();
+    circ(270, 220, 40); circ(530, 220, 40); circ(310, 410, 30); circ(490, 410, 30); }
+  if (id === 'castle') { poly([[0, 540], [800, 540]], false); rect(250, 280, 300, 260); rect(150, 200, 110, 340); rect(540, 200, 110, 340);
+    for (const x of [150, 540]) poly([[x - 10, 200], [x + 55, 90], [x + 120, 200]]); poly([[355, 280], [400, 180], [445, 280]]);
+    P(); c.moveTo(350, 540); c.lineTo(350, 440); c.arc(400, 440, 50, Math.PI, 0); c.lineTo(450, 540); S_(); rect(180, 270, 50, 60); rect(570, 270, 50, 60); rect(300, 330, 50, 50); rect(450, 330, 50, 50);
+    for (let x = 250; x < 550; x += 50) rect(x, 255, 30, 25); poly([[205, 90], [205, 40], [250, 55], [205, 70]], false); poly([[595, 90], [595, 40], [640, 55], [595, 70]], false); }
+  if (id[0] === 'm') { const seed = +id[1], cx = 400, cy = 300;
+    circ(cx, cy, 40); const rings = [[80, 8 + seed * 2], [140, 10 + seed * 2], [205, 12 + seed * 2], [265, 16 + seed * 2]];
+    rings.forEach(([r, n], k) => { circ(cx, cy, r);
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + (k % 2 ? Math.PI / n : 0), mid = r - (k ? (r - rings[k - 1][0]) / 2 : 20);
+        if ((k + seed) % 3 === 0) ell(cx + Math.cos(a) * mid, cy + Math.sin(a) * mid, (k ? (r - rings[k - 1][0]) / 2 : 20) - 4, Math.PI * mid / n * .8, a);
+        else if ((k + seed) % 3 === 1) { circ(cx + Math.cos(a) * mid, cy + Math.sin(a) * mid, Math.min(Math.PI * mid / n * .75, (k ? (r - rings[k - 1][0]) / 2 : 20) - 6)); }
+        else poly([[cx + Math.cos(a) * (k ? rings[k - 1][0] : 40), cy + Math.sin(a) * (k ? rings[k - 1][0] : 40)], [cx + Math.cos(a + Math.PI / n) * r, cy + Math.sin(a + Math.PI / n) * r]], false); } });
+    for (const [x, y] of [[60, 60], [740, 60], [60, 540], [740, 540]]) star(x, y, 40); }
+}
+function coloringView(kid) {
+  return `<div class="row between"><h2>Coloring book</h2><span class="small muted">Pick a page. It opens in Art with the Fill tool ready.</span></div>
+    <div class="puz-pics">${COLOR_PAGES.map(([id, name]) => `<button class="puz-pic" data-act="color-pick" data-id="${id}"><canvas class="color-thumb" data-page="${id}" width="800" height="600"></canvas><span>${name}</span></button>`).join('')}</div>`;
+}
+
+/* Memory match */
+const MEM_SETS = ['🐶', '🐱', '🐹', '🦊', '🐼', '🐸', '🦁', '🐵', '🦄', '🐙', '🐢', '🦋'];
+function memNew(pairs) { const pick = MEM_SETS.slice().sort(() => Math.random() - .5).slice(0, pairs), cards = [...pick, ...pick].sort(() => Math.random() - .5);
+  return { pairs, cards, open:[], got:[], moves:0, wait:false, won:false }; }
+function memoryView(kid) {
+  const m = ui.mem;
+  if (!m) return `<div class="row between"><h2>Memory match</h2><span class="pill going">${S.memWins?.[kid.id] || 0} wins</span></div>
+    <p class="muted">Flip two cards at a time and find all the matching pairs.</p>
+    <div class="row">${[[6, 'Easy (12 cards)'], [8, 'Medium (16 cards)'], [10, 'Hard (20 cards)']].map(([n, l]) => `<button class="primary" data-act="mem-start" data-id="${n}">${l}</button>`).join('')}</div>`;
+  return `<div class="row between"><button class="ghost" data-act="mem-quit">← New game</button><span class="small muted">${m.got.length / 2} of ${m.pairs} pairs · ${m.moves} tries</span></div>
+    ${m.won ? `<div class="stage"><h2>You found them all in ${m.moves} tries!</h2>${m.paid ? `<p class="muted">+${m.paid} coins</p>` : ''}<button class="primary" data-act="mem-start" data-id="${m.pairs}">Play again</button></div>` : ''}
+    <div class="mem-grid c${m.pairs > 8 ? 5 : 4}">${m.cards.map((e, i) => { const up = m.open.includes(i) || m.got.includes(i);
+      return `<button class="mem-card ${up ? 'up' : ''} ${m.got.includes(i) ? 'got' : ''}" data-act="mem-flip" data-id="${i}" aria-label="${up ? e : 'Hidden card'}"><span class="back">?</span><span class="front">${e}</span></button>`; }).join('')}</div>`;
+}
+
+/* Word search */
+const WS_THEMES = { Animals:['TIGER', 'ZEBRA', 'HORSE', 'SHEEP', 'MOUSE', 'SNAKE', 'EAGLE', 'SHARK', 'PANDA', 'OTTER'], Space:['MOON', 'STAR', 'COMET', 'ORBIT', 'EARTH', 'MARS', 'ROCKET', 'PLANET', 'SUN', 'ALIEN'],
+  Food:['PIZZA', 'APPLE', 'BREAD', 'GRAPE', 'PASTA', 'TACO', 'MANGO', 'CHEESE', 'SALAD', 'HONEY'], Sports:['SOCCER', 'TENNIS', 'GOAL', 'SKATE', 'SWIM', 'BAT', 'RACE', 'JUMP', 'KICK', 'TEAM'],
+  Math:['PLUS', 'MINUS', 'EQUAL', 'SHAPE', 'ADD', 'COUNT', 'GRAPH', 'TIMES', 'ANGLE', 'SUM'] };
+function wsNew(theme, hard) {
+  const n = hard ? 12 : 10, dirs = hard ? [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1]] : [[0, 1], [1, 0]];
+  for (let tries = 0; tries < 50; tries++) {
+    const grid = Array.from({ length:n }, () => Array(n).fill('')), words = [], pool = WS_THEMES[theme].slice().sort(() => Math.random() - .5);
+    for (const w of pool) { if (words.length >= (hard ? 8 : 6)) break;
+      for (let t = 0; t < 120; t++) { const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)], r = Math.floor(Math.random() * n), c = Math.floor(Math.random() * n);
+        const er = r + dr * (w.length - 1), ec = c + dc * (w.length - 1); if (er < 0 || er >= n || ec < 0 || ec >= n) continue;
+        if ([...w].every((ch, i) => !grid[r + dr * i][c + dc * i] || grid[r + dr * i][c + dc * i] === ch)) { [...w].forEach((ch, i) => grid[r + dr * i][c + dc * i] = ch); words.push({ w, r, c, dr, dc, found:false }); break; } } }
+    if (words.length >= (hard ? 7 : 5)) { const AB = 'ABCDEFGHIJKLMNOPRSTUVWY'; grid.forEach(row => row.forEach((x, i) => { if (!x) row[i] = AB[Math.floor(Math.random() * AB.length)]; }));
+      return { theme, n, grid, words, sel:null, won:false }; } }
+}
+function wordsView(kid) {
+  const w = ui.ws;
+  if (!w) return `<div class="row between"><h2>Word search</h2><span class="pill going">${S.wsWins?.[kid.id] || 0} finished</span></div>
+    <p class="muted">Pick a topic. Tap the first letter of a word, then tap its last letter.</p>
+    <div class="row"><span class="muted">How hard?</span><button data-act="ws-hard" data-id="0" aria-pressed="${!ui.wsHard}">Easy</button><button data-act="ws-hard" data-id="1" aria-pressed="${!!ui.wsHard}">Hard (diagonal and backward)</button></div>
+    <div class="choice-grid">${Object.keys(WS_THEMES).map(t => `<button class="choice-tile" style="--c:#1f9a63;min-height:80px" data-act="ws-start" data-id="${t}"><b>${t}</b></button>`).join('')}</div>`;
+  const on = new Set(); w.words.filter(x => x.found).forEach(x => { for (let i = 0; i < x.w.length; i++) on.add((x.r + x.dr * i) * w.n + x.c + x.dc * i); });
+  return `<div class="row between"><button class="ghost" data-act="ws-quit">← Pick a topic</button><span class="small muted">${w.theme}: ${w.words.filter(x => x.found).length} of ${w.words.length} found</span></div>
+    ${w.won ? `<div class="stage"><h2>You found every word!</h2>${w.paid ? `<p class="muted">+${w.paid} coins</p>` : ''}<button class="primary" data-act="ws-start" data-id="${w.theme}">Play again</button></div>` : ''}
+    <div class="ws-wrap"><div class="ws-grid" style="grid-template-columns:repeat(${w.n},1fr)">${w.grid.flat().map((ch, i) => `<button class="ws-cell ${on.has(i) ? 'found' : ''} ${w.sel === i ? 'sel' : ''}" data-act="ws-tap" data-id="${i}">${ch}</button>`).join('')}</div>
+    <div class="ws-words">${w.words.map(x => `<span class="${x.found ? 'found' : ''}">${x.w}</span>`).join('')}</div></div>
+    ${ui.wsMsg ? `<p class="small muted">${esc(ui.wsMsg)}</p>` : ''}`;
+}
+
+/* Maze */
+function mazeNew(n) {
+  const cell = Array.from({ length:n * n }, () => 15), seen = new Uint8Array(n * n), stack = [0]; seen[0] = 1;   // walls: 1 up, 2 right, 4 down, 8 left
+  const D = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]];
+  while (stack.length) { const k = stack[stack.length - 1], x = k % n, y = Math.floor(k / n);
+    const opts = D.filter(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < n && ny < n && !seen[ny * n + nx]; });
+    if (!opts.length) { stack.pop(); continue; } const [dx, dy, w, ow] = opts[Math.floor(Math.random() * opts.length)], nk = (y + dy) * n + x + dx;
+    cell[k] &= ~w; cell[nk] &= ~ow; seen[nk] = 1; stack.push(nk); }
+  return { n, cell, x:0, y:0, steps:0, won:false };
+}
+function mazeView(kid) {
+  const m = ui.maze;
+  if (!m) return `<div class="row between"><h2>Maze</h2><span class="pill going">${S.mazeWins?.[kid.id] || 0} mazes done</span></div>
+    <p class="muted">Help your coach get to the flag. Use the arrow buttons, the arrow keys, or swipe on the maze.</p>
+    <div class="row">${[[6, 'Small'], [10, 'Medium'], [14, 'Big'], [18, 'Giant']].map(([n, l]) => `<button class="primary" data-act="maze-start" data-id="${n}">${l}</button>`).join('')}</div>`;
+  return `<div class="row between"><button class="ghost" data-act="maze-quit">← Pick a size</button><span class="small muted"><span class="maze-steps">${m.steps}</span> steps</span></div>
+    ${m.won ? `<div class="stage"><h2>You made it!</h2>${m.paid ? `<p class="muted">+${m.paid} coins</p>` : ''}<button class="primary" data-act="maze-start" data-id="${m.n}">Next maze</button></div>` : ''}
+    <div class="maze-wrap"><canvas id="maze-cv" aria-label="Maze"></canvas></div>
+    ${m.won ? '' : `<div class="dance-pad">${[['left', '←'], ['up', '↑'], ['down', '↓'], ['right', '→']].map(([d, a]) => `<button class="dance-btn" data-maze="${d}" aria-label="${d}">${a}</button>`).join('')}</div>`}`;
+}
+let mazeImg = null;
+function mazeDraw() {
+  const cv = document.getElementById('maze-cv'), m = ui.maze; if (!cv || !m) return; const S2 = 600, s = S2 / m.n; cv.width = cv.height = S2; const c = cv.getContext('2d');
+  c.fillStyle = '#fffaf0'; c.fillRect(0, 0, S2, S2); c.font = `${s * .7}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🏁', S2 - s / 2, S2 - s / 2);
+  c.strokeStyle = '#1d2b4f'; c.lineWidth = Math.max(3, s * .1); c.lineCap = 'round';
+  m.cell.forEach((w, k) => { const x = (k % m.n) * s, y = Math.floor(k / m.n) * s; c.beginPath();
+    if (w & 1) { c.moveTo(x, y); c.lineTo(x + s, y); } if (w & 2) { c.moveTo(x + s, y); c.lineTo(x + s, y + s); } if (w & 4) { c.moveTo(x, y + s); c.lineTo(x + s, y + s); } if (w & 8) { c.moveTo(x, y); c.lineTo(x, y + s); } c.stroke(); });
+  const co = coachFor(ui.kid); if (!mazeImg || mazeImg.dataset.src !== co.img) { mazeImg = new Image(); mazeImg.dataset.src = co.img; mazeImg.onload = mazeDraw; mazeImg.src = co.img; }
+  if (mazeImg.complete && mazeImg.naturalWidth) c.drawImage(mazeImg, m.x * s + s * .05, m.y * s + s * .05, s * .9, s * .9);
+  else { c.fillStyle = co.c; c.beginPath(); c.arc(m.x * s + s / 2, m.y * s + s / 2, s * .35, 0, 7); c.fill(); }
+}
+function mazeMove(dir) {
+  const m = ui.maze; if (!m || m.won) return; const k = m.y * m.n + m.x, w = m.cell[k], d = { up:[0, -1, 1], right:[1, 0, 2], down:[0, 1, 4], left:[-1, 0, 8] }[dir]; if (!d || (w & d[2])) return;
+  m.x += d[0]; m.y += d[1]; m.steps++;
+  if (m.x === m.n - 1 && m.y === m.n - 1) { m.won = true; bump('mazeWins', ui.kid); m.paid = earnCoins(ui.kid, Math.max(2, Math.round(m.n / 3)), 'getting through a maze', true); logEvt(ui.kid, 'art', `Finished a ${m.n} by ${m.n} maze`); save(); render(); return; }
+  mazeDraw(); const st = document.querySelector('.maze-steps'); if (st) st.textContent = m.steps;
+}
+document.addEventListener('keydown', e => { const m = { ArrowLeft:'left', ArrowUp:'up', ArrowDown:'down', ArrowRight:'right' }[e.key]; if (m && document.getElementById('maze-cv')) { e.preventDefault(); mazeMove(m); } });
+document.addEventListener('pointerdown', e => { const b = e.target.closest?.('[data-maze]'); if (b) { e.preventDefault(); mazeMove(b.dataset.maze); } });
+function setupMaze() {
+  const cv = document.getElementById('maze-cv'); if (!cv) return; mazeDraw(); let sx = 0, sy = 0;
+  cv.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+  cv.addEventListener('pointerup', e => { const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+    mazeMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); });
+}
+
+/* Cake bakery */
+const CAKE_COLORS = [['#f7d9a8', 'Vanilla'], ['#6b3f2a', 'Chocolate'], ['#ff9fb5', 'Strawberry'], ['#9fd8a8', 'Mint'], ['#a9c8ff', 'Blueberry'], ['#ffe066', 'Lemon']];
+const CAKE_FROST = [['#ffffff', 'White'], ['#ffc2d6', 'Pink'], ['#8a5a3c', 'Chocolate'], ['#c6b4ff', 'Purple'], ['#9be7ff', 'Blue'], ['#fff0a3', 'Yellow']];
+const CAKE_TOPS = ['🍓', '🍒', '🫐', '🍫', '🍬', '🕯️', '🌸', '⭐', '🍪', '🧁', '🎉', '🦄'];
+function cakeNew() { return { id:null, tiers:2, color:CAKE_COLORS[0][0], frost:CAKE_FROST[1][0], drip:true, sprinkles:true, tops:[], name:'My cake' }; }
+function cakeDraw(c, k, W, H) {
+  c.clearRect(0, 0, W, H); const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fff4f8'); g.addColorStop(1, '#ffe3ec'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const u = W / 600; c.fillStyle = '#e6e9f0'; c.beginPath(); c.ellipse(W / 2, H * .9, 230 * u, 26 * u, 0, 0, 7); c.fill(); c.fillStyle = '#cfd5e2'; c.fillRect(W / 2 - 230 * u, H * .9, 460 * u, 8 * u);
+  let base = H * .9; const widths = [380, 290, 200];
+  for (let t = 0; t < k.tiers; t++) { const w = widths[t] * u, h = 95 * u, x = W / 2 - w / 2, y = base - h;
+    c.fillStyle = k.color; c.beginPath(); c.roundRect(x, y, w, h, 12 * u); c.fill(); c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(x, y + h * .75, w, h * .25);
+    c.fillStyle = k.frost; c.beginPath(); c.roundRect(x - 6 * u, y - 10 * u, w + 12 * u, 26 * u, 13 * u); c.fill();
+    if (k.drip) for (let i = 0; i < 9; i++) { const dx = x + (i + .5) * w / 9, dh = (18 + (i * 37 % 5) * 9) * u; c.beginPath(); c.roundRect(dx - 9 * u, y, 18 * u, dh, 9 * u); c.fill(); }
+    if (k.sprinkles) { const cols = ['#ff5d8f', '#3d6df2', '#f6c445', '#1f9a63', '#7a3fb8']; for (let i = 0; i < 26; i++) { c.fillStyle = cols[i % 5]; const sx = x + 14 * u + ((i * 53) % 100) / 100 * (w - 28 * u), sy = y + 40 * u + ((i * 29) % 100) / 100 * (h - 55 * u);
+      c.save(); c.translate(sx, sy); c.rotate(i); c.fillRect(-5 * u, -1.5 * u, 10 * u, 3 * u); c.restore(); } }
+    base = y - 10 * u; }
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${46 * u}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  k.tops.forEach(t => c.fillText(t.e, t.x * W, t.y * H));
+}
+function bakeryView(kid) {
+  const k = ui.cake ||= cakeNew(), list = S.cakes?.[kid.id] || [], top = ui.cakeTop || '🍓';
+  const opt = (act, val, cur, label, sw) => `<button data-act="${act}" data-id="${val}" aria-pressed="${cur == val}" ${sw ? `class="swatch-btn" style="--c:${val}"` : ''}>${label}</button>`;
+  return `<div class="row between"><h2>Cake bakery</h2><span class="small muted">Make a cake, then tap it to add toppings</span></div>
+    <div class="cake">
+      <div class="cake-left"><div class="art-wrap"><canvas id="cake-cv" aria-label="Your cake"></canvas></div>
+        <div class="row"><label class="field" style="max-width:220px">Cake name<input data-fun="cake-name" value="${esc(k.name)}" maxlength="30"></label>
+          <button class="primary" data-act="cake-save">${k.id ? 'Save changes' : 'Save cake'}</button><button data-act="cake-new">New cake</button><button class="ghost" data-act="cake-undo">Undo topping</button></div>
+        ${ui.cakeMsg ? `<p class="small">${esc(ui.cakeMsg)}</p>` : ''}</div>
+      <div class="cake-right">
+        <b>Layers</b><div class="seg-row">${[1, 2, 3].map(n => opt('cake-tiers', n, k.tiers, n)).join('')}</div>
+        <b>Cake flavor</b><div class="seg-row">${CAKE_COLORS.map(([c, l]) => opt('cake-color', c, k.color, l, true)).join('')}</div>
+        <b>Frosting</b><div class="seg-row">${CAKE_FROST.map(([c, l]) => opt('cake-frost', c, k.frost, l, true)).join('')}</div>
+        <div class="seg-row"><button data-act="cake-drip" aria-pressed="${k.drip}">Drips</button><button data-act="cake-spr" aria-pressed="${k.sprinkles}">Sprinkles</button></div>
+        <b>Toppings (tap the cake)</b><div class="seg-row">${CAKE_TOPS.map(e => `<button class="stamp" data-act="cake-top" data-id="${e}" aria-pressed="${top === e}">${e}</button>`).join('')}</div></div></div>
+    ${list.length ? `<h3>My bakery</h3><div class="art-grid">${list.slice().reverse().map(x => `<div class="art-thumb"><canvas class="cake-thumb" data-id="${x.id}" width="300" height="250"></canvas><b class="small">${esc(x.name)}</b>
+      <div class="row"><button data-act="cake-load" data-id="${x.id}">Open</button><button class="ghost danger" data-act="cake-del" data-id="${x.id}">${ui.confirm === 'cake' + x.id ? 'Sure?' : 'Delete'}</button></div></div>`).join('')}</div>` : ''}`;
+}
+function setupCake() {
+  document.querySelectorAll('.cake-thumb').forEach(cv => { const k = (S.cakes?.[ui.kid] || []).find(x => x.id === cv.dataset.id); if (k) cakeDraw(cv.getContext('2d'), k, cv.width, cv.height); });
+  const cv = document.getElementById('cake-cv'), k = ui.cake; if (!cv || !k) return; cv.width = 600; cv.height = 500; const c = cv.getContext('2d'); cakeDraw(c, k, 600, 500);
+  cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); if (k.tops.length >= 40) k.tops.shift();
+    k.tops.push({ e:ui.cakeTop || '🍓', x:(e.clientX - r.left) / r.width, y:(e.clientY - r.top) / r.height }); cakeDraw(c, k, 600, 500); });
+}
+document.addEventListener('input', e => { if (e.target.dataset?.fun === 'cake-name' && ui.cake) ui.cake.name = e.target.value; });
+
+const MORE_ACTS = {
+  'color-pick': id => { const list = artList(ui.kid); if (list.length >= ART_MAX) { ui.tab = 'art'; return; }
+    const cv = document.createElement('canvas'); cv.width = ART_W; cv.height = ART_H; colorPageDraw(cv.getContext('2d'), id);
+    const d = { id:'art' + Date.now().toString(36), img:cv.toDataURL('image/png'), t:Date.now(), page:id }; list.push(d); bump('colorPages', ui.kid);
+    ui.tab = 'art'; ui.art = d.id; Object.assign(artPen(), { tool:'fill', col:'#f6c445' }); logEvt(ui.kid, 'art', `Opened a coloring page: ${COLOR_PAGES.find(p => p[0] === id)[1]}`); save(); },
+  'mem-start': n => { ui.mem = memNew(+n); },
+  'mem-quit': () => { ui.mem = null; },
+  'mem-flip': i => { const m = ui.mem; i = +i; if (!m || m.wait || m.won || m.open.includes(i) || m.got.includes(i)) return; m.open.push(i);
+    if (m.open.length === 2) { m.moves++; const [a, b] = m.open;
+      if (m.cards[a] === m.cards[b]) { m.got.push(a, b); m.open = []; puzTone();
+        if (m.got.length === m.cards.length) { m.won = true; bump('memWins', ui.kid); m.paid = earnCoins(ui.kid, { 6:2, 8:3, 10:4 }[m.pairs] || 2, 'winning memory match', true); logEvt(ui.kid, 'art', `Won memory match in ${m.moves} tries`); save(); } }
+      else { m.wait = true; setTimeout(() => { m.open = []; m.wait = false; render(); }, 900); } } },
+  'ws-hard': v => { ui.wsHard = v === '1'; },
+  'ws-start': t => { ui.ws = wsNew(t, !!ui.wsHard); ui.wsMsg = null; },
+  'ws-quit': () => { ui.ws = null; },
+  'ws-tap': i => { const w = ui.ws; i = +i; if (!w || w.won) return; ui.wsMsg = null;
+    if (w.sel === null || w.sel === i) { w.sel = w.sel === i ? null : i; return; }
+    const r1 = Math.floor(w.sel / w.n), c1 = w.sel % w.n, r2 = Math.floor(i / w.n), c2 = i % w.n; w.sel = null;
+    const hit = w.words.find(x => !x.found && ((x.r === r1 && x.c === c1 && x.r + x.dr * (x.w.length - 1) === r2 && x.c + x.dc * (x.w.length - 1) === c2) ||
+      (x.r === r2 && x.c === c2 && x.r + x.dr * (x.w.length - 1) === r1 && x.c + x.dc * (x.w.length - 1) === c1)));
+    if (!hit) { ui.wsMsg = 'Not a word. Tap the first letter of a word, then its last letter.'; return; }
+    hit.found = true; puzTone();
+    if (w.words.every(x => x.found)) { w.won = true; bump('wsWins', ui.kid); w.paid = earnCoins(ui.kid, w.n > 10 ? 5 : 3, 'finishing a word search', true); logEvt(ui.kid, 'art', `Finished a ${w.theme} word search`); save(); } },
+  'maze-start': n => { ui.maze = mazeNew(+n); },
+  'maze-quit': () => { ui.maze = null; },
+  'cake-tiers': n => { ui.cake.tiers = +n; }, 'cake-color': c => { ui.cake.color = c; }, 'cake-frost': c => { ui.cake.frost = c; },
+  'cake-drip': () => { ui.cake.drip = !ui.cake.drip; }, 'cake-spr': () => { ui.cake.sprinkles = !ui.cake.sprinkles; }, 'cake-top': e => { ui.cakeTop = e; },
+  'cake-undo': () => { ui.cake.tops.pop(); }, 'cake-new': () => { ui.cake = cakeNew(); ui.cakeMsg = null; },
+  'cake-save': () => { const k = ui.cake; S.cakes ||= {}; const list = S.cakes[ui.kid] ||= []; const copy = JSON.parse(JSON.stringify(k));
+    if (k.id && list.find(x => x.id === k.id)) list.splice(list.findIndex(x => x.id === k.id), 1, copy);
+    else { if (list.length >= 20) { ui.cakeMsg = 'Your bakery has 20 cakes, the most it can hold. Delete one first.'; return; } k.id = copy.id = 'ck' + Date.now().toString(36); list.push(copy);
+      if (k.tops.length >= 3) earnCoins(ui.kid, 3, 'baking a cake', true); logEvt(ui.kid, 'art', `Baked a cake: ${k.name}`); }
+    ui.cakeMsg = 'Saved to your bakery!'; save(); },
+  'cake-load': id => { const x = (S.cakes?.[ui.kid] || []).find(k => k.id === id); if (x) { ui.cake = JSON.parse(JSON.stringify(x)); ui.cakeMsg = null; } },
+  'cake-del': id => { if (ui.confirm !== 'cake' + id) { ui.confirm = 'cake' + id; return; } ui.confirm = null; const list = S.cakes?.[ui.kid] || [], i = list.findIndex(k => k.id === id);
+    if (i >= 0) list.splice(i, 1); if (ui.cake?.id === id) ui.cake.id = null; save(); },
+};
+function moreRoute(kid) {
+  if (ui.tab === 'coloring') return choiceBack + coloringView(kid);
+  if (ui.tab === 'memory') return (ui.mem ? '' : choiceBack) + memoryView(kid);
+  if (ui.tab === 'words') return (ui.ws ? '' : choiceBack) + wordsView(kid);
+  if (ui.tab === 'maze') return (ui.maze ? '' : choiceBack) + mazeView(kid);
+  if (ui.tab === 'bakery') return choiceBack + bakeryView(kid);
+  return null;
+}
+function moreAfterRender() {
+  document.querySelectorAll('.color-thumb').forEach(cv => colorPageDraw(cv.getContext('2d'), cv.dataset.page));
+  if (document.getElementById('maze-cv')) setupMaze();
+  if (document.getElementById('cake-cv') || document.querySelector('.cake-thumb')) setupCake();
+}
+
+/*MORE-END*/
 function header() {
   return `<header>
     <div class="brand"><div class="brand-mark" aria-hidden="true">K</div>
@@ -3429,7 +3702,7 @@ function kidsView() {
   else if (ui.tab === 'games') { ui.gameSel ||= GAMES[0]?.id; body = ui.play ? playView() : levelsView(); }
   else if (ui.tab === 'videos') body = ui.video ? playerView() : choiceBack + videosHome(kid);
   else if (ui.tab === 'art') body = ui.art ? artView(kid) : choiceBack + artView(kid);
-  else { const f = funRoute(kid); if (f !== null) body = f; }
+  else { const f = funRoute(kid) ?? moreRoute(kid); if (f !== null) body = f; }
   coinCheck(kid.id, kidStats(kid.id)); greatDayCheck(kid.id);
   const earned = earnedBadges(kid.id);
   S.seen ||= {}; const seen = S.seen[kid.id] || [];
@@ -3849,7 +4122,7 @@ function render() {
   if (document.getElementById('vid-cv')) startVideo();
   if (document.getElementById('draw-cv')) setupDraw();
   if (document.getElementById('art-cv')) setupArt();
-  funAfterRender();
+  funAfterRender(); moreAfterRender();
   if (!S.setup && S.mode === 'kids' && (ui.tab === 'science' || ui.tab === 'social')) sciAfterRender();
   if (ui.readAloud && ui.reading && document.querySelector('.reader')) readPageAloud(); else if (ui.reading === null && readToken) { }
 }
@@ -3905,7 +4178,7 @@ const acts = {
     else { S.mode = 'kids'; ui.unlocked = false; ui.report = null; }
     ui.confirm = null; ui.readAloud = false; stopReading(); sciHush(); ui.sci = null; save(); },
   'pick-kid': id => { leaveBook(); ui.readAloud = false; stopReading(); sciHush(); ui.sci = null; ui.kid = id; ui.work = ui.book = ui.reading = ui.gameSel = ui.play = ui.video = ui.art = null; ui.artIdea = null; ui.fb = null; },
-  tab: id => { leaveBook(); ui.readAloud = false; stopReading(); sciHush(); ui.sci = null; ui.tab = id; ui.work = ui.book = ui.reading = ui.gameSel = ui.play = ui.video = ui.art = null; ui.puz = ui.comic = ui.comicPanel = ui.danceDone = null; ui.dressMsg = null; ui.fb = null; ui.confirm = null; },
+  tab: id => { leaveBook(); ui.readAloud = false; stopReading(); sciHush(); ui.sci = null; ui.tab = id; ui.work = ui.book = ui.reading = ui.gameSel = ui.play = ui.video = ui.art = null; ui.puz = ui.comic = ui.comicPanel = ui.danceDone = ui.mem = ui.ws = ui.maze = null; ui.dressMsg = null; ui.fb = null; ui.confirm = null; },
   'clear-samples': () => {
     const ids = S.kids.filter(k=>k.sample).map(k=>k.id);
     S.kids = S.kids.filter(k=>!k.sample); S.assignments = S.assignments.filter(a=>!a.sample); S.books = S.books.filter(b=>!b.sample);
@@ -3966,7 +4239,7 @@ const acts = {
   'game-next': () => { ui.play.level++; },
   'game-levels': () => { ui.play = null; running = null; }
 };
-Object.assign(acts, SCI_ACTS, ART_ACTS, FUN_ACTS);
+Object.assign(acts, SCI_ACTS, ART_ACTS, FUN_ACTS, MORE_ACTS);
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   e.preventDefault(); ui.flash = null; acts[b.dataset.act]?.(b.dataset.id); render();
