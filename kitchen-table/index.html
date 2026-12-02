@@ -289,6 +289,10 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 #cake-cv{display:block;width:100%;height:auto;cursor:copy;touch-action:none}
 .swatch-btn{border-left:14px solid var(--c)!important}
 .cake-thumb,.color-thumb{width:100%;height:auto;border-radius:10px;background:#fff}
+.order-card{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:18px;background:#fff7d6;border:2px solid #e8b923;margin:8px 0}
+.order-card p{margin:2px 0 8px;font-size:1.05rem}.order-who{font-size:3.2rem;line-height:1}.order-card>div{flex:1}
+.order-chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:3px 10px;border-radius:99px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:.9rem;border-left:12px solid var(--c,var(--line))}
+.sell-msg{padding:8px 12px;border-radius:12px;background:#ffe3e3;color:#8a1f1f}.sell-msg.ok{background:#dff6e6;color:#1d6b3a}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -3047,8 +3051,45 @@ function comicView(kid) {
 }
 
 /* ---------- Jigsaw puzzles ---------- */
+// Ready-made puzzle pictures, painted by the page so they always show up
+const PUZ_SCENES = [
+  ['dino', 'Dinosaur land', ['#ffcf8a', '#ffe9c2'], '#7cc242', [['🌋', 620, 250, 230], ['🦖', 250, 390, 250], ['🦕', 560, 450, 200], ['🌴', 90, 330, 160], ['🌴', 730, 420, 120], ['🥚', 400, 520, 70], ['☀️', 110, 90, 110], ['🦴', 700, 550, 60]]],
+  ['space', 'Outer space', ['#0d1030', '#2b2f7a'], null, [['🪐', 620, 150, 190], ['🌍', 180, 420, 200], ['🚀', 420, 330, 170], ['🌙', 140, 110, 110], ['🛸', 640, 440, 130], ['👽', 470, 520, 80], ['⭐', 330, 90, 60], ['⭐', 760, 300, 50], ['✨', 280, 230, 60]]],
+  ['ocean', 'Under the sea', ['#3fb6e8', '#0b5e9a'], '#f2d98a', [['🐳', 560, 170, 230], ['🐙', 230, 420, 170], ['🐢', 590, 430, 150], ['🐠', 160, 170, 110], ['🦈', 360, 260, 130], ['🪸', 80, 520, 120], ['🪸', 740, 520, 110], ['🫧', 420, 80, 70], ['🐚', 420, 550, 60]]],
+  ['farm', 'On the farm', ['#9ad9ff', '#d8f1ff'], '#8fd16a', [['🏡', 620, 280, 210], ['🐄', 230, 420, 190], ['🐖', 470, 480, 130], ['🐑', 690, 480, 130], ['🐔', 100, 520, 90], ['🚜', 380, 330, 130], ['🌻', 50, 380, 90], ['☀️', 90, 90, 110]]],
+  ['jungle', 'Jungle', ['#bff0a8', '#5cb85c'], '#3f8f3a', [['🦁', 250, 400, 220], ['🐘', 580, 400, 230], ['🐒', 140, 150, 130], ['🦜', 650, 130, 120], ['🐍', 420, 540, 100], ['🌴', 400, 220, 180], ['🌿', 740, 300, 110]]],
+  ['castle', 'Dragon castle', ['#c9a8ff', '#ffd6e8'], '#7cc242', [['🏰', 520, 300, 300], ['🐉', 190, 200, 210], ['👑', 140, 460, 110], ['⭐', 720, 90, 70], ['🌳', 760, 450, 120], ['🛡️', 300, 500, 90]]],
+  ['pets', 'Pet party', ['#ffd1dc', '#fff0f5'], '#ffb3c7', [['🐶', 200, 330, 190], ['🐱', 420, 360, 170], ['🐹', 620, 380, 150], ['🐰', 680, 200, 130], ['🎂', 390, 520, 120], ['🎈', 100, 110, 120], ['🎈', 560, 100, 110], ['🎁', 120, 520, 100]]],
+  ['sports', 'Sports day', ['#7ec8ff', '#c9ecff'], '#3aa357', [['🏆', 400, 230, 220], ['⚽', 150, 450, 140], ['🏀', 330, 480, 120], ['🏈', 500, 470, 120], ['⚾', 650, 480, 100], ['🎾', 740, 380, 80], ['🥇', 160, 160, 120], ['🏟️', 650, 180, 150]]],
+  ['unicorn', 'Rainbow unicorn', ['#ffe3f1', '#d8ecff'], '#b5f5b0', [['🌈', 400, 170, 330], ['🦄', 400, 420, 230], ['☁️', 120, 120, 130], ['☁️', 690, 120, 130], ['✨', 160, 380, 90], ['🌸', 680, 500, 90], ['🌸', 110, 520, 80]]],
+  ['city', 'Busy city', ['#9fd3ff', '#e2f3ff'], '#8a8f9c', [['🏙️', 400, 230, 330], ['🚒', 170, 490, 150], ['🚌', 420, 500, 150], ['🚓', 650, 500, 130], ['🚁', 680, 110, 110], ['☀️', 90, 90, 100]]],
+  ['winter', 'Snow day', ['#cfe9ff', '#f4fbff'], '#ffffff', [['⛄', 250, 380, 220], ['🐧', 560, 430, 160], ['🎄', 700, 300, 200], ['🛷', 420, 520, 110], ['❄️', 120, 110, 80], ['❄️', 470, 140, 90], ['❄️', 330, 60, 60]]],
+  ['garden', 'Bug garden', ['#d7f5c4', '#f7fff0'], '#7cc242', [['🦋', 220, 170, 170], ['🐞', 560, 430, 140], ['🐝', 600, 150, 120], ['🌷', 120, 450, 160], ['🌻', 360, 400, 190], ['🍄', 740, 470, 120], ['🐛', 430, 550, 90], ['🌸', 760, 250, 90]]],
+];
+const puzCache = {};
+function puzSceneSrc(sc) {
+  if (puzCache[sc[0]]) return puzCache[sc[0]];
+  const cv = document.createElement('canvas'); cv.width = 800; cv.height = 600; const c = cv.getContext('2d');
+  const g = c.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, sc[2][0]); g.addColorStop(1, sc[2][1]); c.fillStyle = g; c.fillRect(0, 0, 800, 600);
+  if (sc[0] === 'space') { c.fillStyle = '#fff'; for (let i = 0; i < 80; i++) c.fillRect((i * 97) % 800, (i * 53) % 600, 2, 2); }
+  if (sc[3]) { c.fillStyle = sc[3]; c.beginPath(); c.moveTo(0, 470); c.quadraticCurveTo(200, 420, 400, 465); c.quadraticCurveTo(600, 510, 800, 450); c.lineTo(800, 600); c.lineTo(0, 600); c.fill(); }
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const [e, x, y, sz] of sc[4]) { c.font = `${sz}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.fillText(e, x, y); }
+  return puzCache[sc[0]] = cv.toDataURL('image/jpeg', .88);
+}
+// Coach pictures are copied onto a colored card, so the puzzle works even if the image file is slow to load
+function puzCoachSrc(co) {
+  const key = 'coach-' + co.id; if (puzCache[key]) return puzCache[key];
+  if (!puzCache[key + '-loading']) { puzCache[key + '-loading'] = true; const img = new Image();
+    img.onload = () => { try { const cv = document.createElement('canvas'); cv.width = 800; cv.height = 600; const c = cv.getContext('2d');
+      const g = c.createRadialGradient(400, 300, 60, 400, 300, 480); g.addColorStop(0, '#ffffff'); g.addColorStop(1, co.c); c.fillStyle = g; c.fillRect(0, 0, 800, 600);
+      c.drawImage(img, 150, 20, 560, 560); puzCache[key] = cv.toDataURL('image/jpeg', .88); if (ui.tab === 'puzzle' && !ui.puz) render(); } catch (e) {} };
+    img.src = co.img; }
+  return null;
+}
 function puzzlePics(kidId) {
-  return [...COACHES.map(c => ({ id:'coach-' + c.id, src:c.img, name:'Coach ' + c.name, sq:true, bg:c.c })),
+  return [...PUZ_SCENES.map(sc => ({ id:'scene-' + sc[0], src:puzSceneSrc(sc), name:sc[1] })),
+    ...COACHES.map(co => ({ id:'coach-' + co.id, src:puzCoachSrc(co), name:'Coach ' + co.name })).filter(x => x.src),
     ...artList(kidId).filter(d => d.img).slice(-12).reverse().map((d, i) => ({ id:d.id, src:d.img, name:'My drawing ' + (i + 1) }))];
 }
 function puzzleView(kid) {
@@ -3060,7 +3101,7 @@ function puzzleView(kid) {
   const pics = puzzlePics(kid.id), lvl = ui.puzN || 3;
   return `<div class="row between"><h2>Jigsaw puzzles</h2><span class="pill going">${S.puzzles?.[kid.id] || 0} finished</span></div>
     <div class="row"><span class="muted">How hard?</span>${[[3, 'Easy (9)'], [4, 'Medium (16)'], [5, 'Hard (25)']].map(([n, l]) => `<button data-act="puz-n" data-id="${n}" aria-pressed="${lvl === n}">${l}</button>`).join('')}</div>
-    <p class="muted">Pick a picture. Your drawings from Art show up here too!</p>
+    <p class="muted">Pick a picture. Your drawings from Art show up here too, at the end!</p>
     <div class="puz-pics">${pics.map(x => `<button class="puz-pic" data-act="puz-start" data-id="${x.id}"><img src="${x.src}" alt="" style="${x.sq ? `background:${x.bg}` : ''}"><span>${esc(x.name)}</span></button>`).join('')}</div>`;
 }
 function setupPuzzle() {
@@ -3297,13 +3338,15 @@ BADGES.push(
   { id:'words',    name:'Word Finder',   cat:'fun', color:'#1f9a63', how:'Finish a word search',                test:k => k.wsWins >= 1 },
   { id:'maze',     name:'Maze Runner',   cat:'fun', color:'#e8690f', how:'Get through a maze',                  test:k => k.mazeWins >= 1 },
   { id:'maze10',   name:'Maze Master',   cat:'fun', color:'#7a3fb8', how:'Get through 10 mazes',                test:k => k.mazeWins >= 10 },
-  { id:'baker',    name:'Baker',         cat:'fun', color:'#c2410c', how:'Save a cake in the bakery',           test:k => k.cakes >= 1 });
-Object.assign(STICKER_ART, { colorist:'🖍️', memory:'🃏', words:'🔎', maze:'🏁', maze10:'🗺️', baker:'🎂' });
+  { id:'baker',    name:'Baker',         cat:'fun', color:'#c2410c', how:'Save a cake in the bakery',           test:k => k.cakes >= 1 },
+  { id:'seller',   name:'Cake Seller',   cat:'fun', color:'#e0457b', how:'Sell 5 cakes to customers',           test:k => k.cakesSold >= 5 },
+  { id:'bakeboss', name:'Bakery Boss',   cat:'fun', color:'#7a3fb8', how:'Sell 25 cakes to customers',          test:k => k.cakesSold >= 25 });
+Object.assign(STICKER_ART, { colorist:'🖍️', memory:'🃏', words:'🔎', maze:'🏁', maze10:'🗺️', baker:'🎂', seller:'🧁', bakeboss:'👩‍🍳' });
 const _kidStats2 = kidStats;
 kidStats = function (id) {
   const k = _kidStats2(id);
   return Object.assign(k, { colored:(S.art?.[id] || []).filter(d => d.page && d.colored).length, memWins:S.memWins?.[id] || 0, wsWins:S.wsWins?.[id] || 0,
-    mazeWins:S.mazeWins?.[id] || 0, cakes:(S.cakes?.[id] || []).length });
+    mazeWins:S.mazeWins?.[id] || 0, cakes:(S.cakes?.[id] || []).length, cakesSold:S.cakesSold?.[id] || 0 });
 };
 const bump = (key, kid) => { S[key] ||= {}; S[key][kid] = (S[key][kid] || 0) + 1; };
 
@@ -3458,14 +3501,66 @@ function cakeDraw(c, k, W, H) {
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${46 * u}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
   k.tops.forEach(t => c.fillText(t.e, t.x * W, t.y * H));
 }
+const CUSTOMERS = [['👵', 'Grandma Rose'], ['👴', 'Grandpa Joe'], ['🧒', 'Sam'], ['👧', 'Lily'], ['👦', 'Max'], ['👩‍🚒', 'Firefighter Kim'], ['👨‍🍳', 'Chef Leo'], ['🧑‍🚀', 'Astronaut Ava'],
+  ['👸', 'Princess Mia'], ['🤴', 'Prince Ollie'], ['🧙', 'Wizard Zed'], ['🦸', 'Super Sara'], ['🐶', 'Coach Dog'], ['🐱', 'Coach Cat'], ['🐹', 'Coach Hamster']];
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+function cakeOrder(sold) {
+  const [e, who] = pickOne(CUSTOMERS), o = { e, who, color:pickOne(CAKE_COLORS)[0], frost:pickOne(CAKE_FROST)[0], t0:Date.now() };
+  if (sold >= 1) o.tiers = 1 + Math.floor(Math.random() * 3);
+  if (sold >= 2) { o.tops = [[pickOne(CAKE_TOPS.slice(0, 9)), 1 + Math.floor(Math.random() * 3)]];
+    if (sold >= 6 && Math.random() < .6) { let t; do t = pickOne(CAKE_TOPS.slice(0, 9)); while (t === o.tops[0][0]); o.tops.push([t, 1 + Math.floor(Math.random() * 2)]); } }
+  if (sold >= 4) { o.drip = Math.random() < .5; o.sprinkles = Math.random() < .5; }
+  return o;
+}
+const flavorName = c => CAKE_COLORS.find(x => x[0] === c)[1], frostName = c => CAKE_FROST.find(x => x[0] === c)[1];
+function orderText(o) {
+  let t = `Hi! I'd like a ${o.tiers ? `${o.tiers}-layer ` : ''}${flavorName(o.color).toLowerCase()} cake with ${frostName(o.frost).toLowerCase()} frosting`;
+  const extra = []; if (o.drip !== undefined) extra.push(o.drip ? 'drips' : 'no drips'); if (o.sprinkles !== undefined) extra.push(o.sprinkles ? 'sprinkles' : 'no sprinkles');
+  if (extra.length) t += `, ${extra.join(' and ')}`;
+  if (o.tops) t += `, and ${o.tops.map(([e, n]) => `${n} ${e}`).join(' and ')} on top`;
+  return t + ', please!';
+}
+function orderSay(o) { // spoken words for the topping emoji
+  const names = { '🍓':'strawberr', '🍒':'cherr', '🫐':'blueberr', '🍫':'chocolate bar', '🍬':'cand', '🕯️':'candle', '🌸':'flower', '⭐':'star', '🍪':'cookie' };
+  return orderText(o).replace(/(\d) (\S+)/gu, (m, n, e) => { const w = names[e]; if (!w) return m; const many = +n > 1;
+    return `${n} ${w.endsWith('r') || w.endsWith('d') ? w + (many ? 'ies' : 'y') : w + (many ? 's' : '')}`; });
+}
+function orderCheck(o, k) {
+  const miss = [];
+  if (k.color !== o.color) miss.push(`a ${flavorName(o.color).toLowerCase()} cake`);
+  if (k.frost !== o.frost) miss.push(`${frostName(o.frost).toLowerCase()} frosting`);
+  if (o.tiers && k.tiers !== o.tiers) miss.push(`${o.tiers} layer${o.tiers > 1 ? 's' : ''}`);
+  if (o.drip !== undefined && k.drip !== o.drip) miss.push(o.drip ? 'drips' : 'no drips');
+  if (o.sprinkles !== undefined && k.sprinkles !== o.sprinkles) miss.push(o.sprinkles ? 'sprinkles' : 'no sprinkles');
+  for (const [e, n] of o.tops || []) if (k.tops.filter(t => t.e === e).length !== n) miss.push(`exactly ${n} ${e}`);
+  return miss;
+}
+function sayIt(text) { try { if (!S.voiceOff && window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } } catch (e) {} }
+function sellPanel(kid) {
+  const o = ui.order;
+  return `<div class="order-card"><span class="order-who">${o.e}</span><div><b>${esc(o.who)}</b><p>${esc(orderText(o))}</p>
+      <div class="order-chips"><span class="chip" style="--c:${o.color}">${flavorName(o.color)} cake</span><span class="chip" style="--c:${o.frost}">${frostName(o.frost)} frosting</span>
+        ${o.tiers ? `<span class="chip">${o.tiers} layer${o.tiers > 1 ? 's' : ''}</span>` : ''}${o.drip !== undefined ? `<span class="chip">${o.drip ? 'Drips' : 'No drips'}</span>` : ''}
+        ${o.sprinkles !== undefined ? `<span class="chip">${o.sprinkles ? 'Sprinkles' : 'No sprinkles'}</span>` : ''}${(o.tops || []).map(([e, n]) => `<span class="chip">${n} × ${e}</span>`).join('')}</div></div>
+      <button class="ghost" data-act="order-say" title="Hear the order again">🔊</button></div>
+    ${ui.sellMsg ? `<p class="sell-msg ${ui.sellMsg.ok ? 'ok' : ''}">${esc(ui.sellMsg.t)}</p>` : ''}`;
+}
 function bakeryView(kid) {
+  const sell = ui.cakeMode === 'sell';
+  const tabs = `<div class="seg-row"><button data-act="cake-mode" data-id="make" aria-pressed="${!sell}">🎂 Make cakes</button><button data-act="cake-mode" data-id="sell" aria-pressed="${sell}">🪙 Sell cakes</button></div>`;
+  if (sell) { ui.order ||= cakeOrder(S.cakesSold?.[kid.id] || 0); ui.cake ||= cakeNew(); }
+  return tabs + (sell ? `<div class="row between"><h2>Cake shop</h2><span class="pill going">${S.cakesSold?.[kid.id] || 0} cakes sold</span></div>` + sellPanel(kid) : '') + bakeryMain(kid, sell);
+}
+function bakeryMain(kid, sell) {
   const k = ui.cake ||= cakeNew(), list = S.cakes?.[kid.id] || [], top = ui.cakeTop || '🍓';
   const opt = (act, val, cur, label, sw) => `<button data-act="${act}" data-id="${val}" aria-pressed="${cur == val}" ${sw ? `class="swatch-btn" style="--c:${val}"` : ''}>${label}</button>`;
-  return `<div class="row between"><h2>Cake bakery</h2><span class="small muted">Make a cake, then tap it to add toppings</span></div>
+  return `${sell ? '' : `<div class="row between"><h2>Cake bakery</h2><span class="small muted">Make a cake, then tap it to add toppings</span></div>`}
     <div class="cake">
       <div class="cake-left"><div class="art-wrap"><canvas id="cake-cv" aria-label="Your cake"></canvas></div>
-        <div class="row"><label class="field" style="max-width:220px">Cake name<input data-fun="cake-name" value="${esc(k.name)}" maxlength="30"></label>
-          <button class="primary" data-act="cake-save">${k.id ? 'Save changes' : 'Save cake'}</button><button data-act="cake-new">New cake</button><button class="ghost" data-act="cake-undo">Undo topping</button></div>
+        ${sell ? `<div class="row"><button class="primary big" data-act="order-give">Give cake to ${esc(ui.order.who)}</button><button class="ghost" data-act="cake-undo">Undo topping</button>
+          <button class="ghost" data-act="cake-reset">Start over</button><button class="ghost" data-act="order-next">Next customer</button></div>`
+        : `<div class="row"><label class="field" style="max-width:220px">Cake name<input data-fun="cake-name" value="${esc(k.name)}" maxlength="30"></label>
+          <button class="primary" data-act="cake-save">${k.id ? 'Save changes' : 'Save cake'}</button><button data-act="cake-new">New cake</button><button class="ghost" data-act="cake-undo">Undo topping</button></div>`}
         ${ui.cakeMsg ? `<p class="small">${esc(ui.cakeMsg)}</p>` : ''}</div>
       <div class="cake-right">
         <b>Layers</b><div class="seg-row">${[1, 2, 3].map(n => opt('cake-tiers', n, k.tiers, n)).join('')}</div>
@@ -3473,7 +3568,7 @@ function bakeryView(kid) {
         <b>Frosting</b><div class="seg-row">${CAKE_FROST.map(([c, l]) => opt('cake-frost', c, k.frost, l, true)).join('')}</div>
         <div class="seg-row"><button data-act="cake-drip" aria-pressed="${k.drip}">Drips</button><button data-act="cake-spr" aria-pressed="${k.sprinkles}">Sprinkles</button></div>
         <b>Toppings (tap the cake)</b><div class="seg-row">${CAKE_TOPS.map(e => `<button class="stamp" data-act="cake-top" data-id="${e}" aria-pressed="${top === e}">${e}</button>`).join('')}</div></div></div>
-    ${list.length ? `<h3>My bakery</h3><div class="art-grid">${list.slice().reverse().map(x => `<div class="art-thumb"><canvas class="cake-thumb" data-id="${x.id}" width="300" height="250"></canvas><b class="small">${esc(x.name)}</b>
+    ${!sell && list.length ? `<h3>My bakery</h3><div class="art-grid">${list.slice().reverse().map(x => `<div class="art-thumb"><canvas class="cake-thumb" data-id="${x.id}" width="300" height="250"></canvas><b class="small">${esc(x.name)}</b>
       <div class="row"><button data-act="cake-load" data-id="${x.id}">Open</button><button class="ghost danger" data-act="cake-del" data-id="${x.id}">${ui.confirm === 'cake' + x.id ? 'Sure?' : 'Delete'}</button></div></div>`).join('')}</div>` : ''}`;
 }
 function setupCake() {
@@ -3485,6 +3580,18 @@ function setupCake() {
 document.addEventListener('input', e => { if (e.target.dataset?.fun === 'cake-name' && ui.cake) ui.cake.name = e.target.value; });
 
 const MORE_ACTS = {
+  'cake-mode': m => { ui.cakeMode = m; ui.sellMsg = null; ui.cake = m === 'sell' ? { ...cakeNew(), tiers:1, drip:false, sprinkles:false, color:CAKE_COLORS[0][0], frost:CAKE_FROST[0][0] } : cakeNew();
+    if (m === 'sell') { ui.order = cakeOrder(S.cakesSold?.[ui.kid] || 0); sayIt(orderSay(ui.order)); } },
+  'order-say': () => { if (ui.order) sayIt(orderSay(ui.order)); },
+  'cake-reset': () => { ui.cake = { ...cakeNew(), tiers:1, drip:false, sprinkles:false, color:CAKE_COLORS[0][0], frost:CAKE_FROST[0][0] }; ui.sellMsg = null; },
+  'order-next': () => { ui.order = cakeOrder(S.cakesSold?.[ui.kid] || 0); ui.cake = { ...cakeNew(), tiers:1, drip:false, sprinkles:false, color:CAKE_COLORS[0][0], frost:CAKE_FROST[0][0] }; ui.sellMsg = null; sayIt(orderSay(ui.order)); },
+  'order-give': () => { const o = ui.order, miss = orderCheck(o, ui.cake);
+    if (miss.length) { ui.sellMsg = { t:`${o.who} says: "Hmm, that's not quite what I asked for. I wanted ${miss.join(', ')}."` }; sayIt(ui.sellMsg.t.replace(/^[^:]+says: /, '')); return; }
+    bump('cakesSold', ui.kid); const reqs = 2 + (o.tiers ? 1 : 0) + (o.drip !== undefined ? 2 : 0) + (o.tops || []).length, fast = Date.now() - o.t0 < 60000;
+    const paid = earnCoins(ui.kid, reqs + 2 + (fast ? 2 : 0), `selling a cake to ${o.who}`, true); logEvt(ui.kid, 'art', `Sold a cake to ${o.who}`);
+    const next = cakeOrder(S.cakesSold[ui.kid]); ui.sellMsg = { ok:true, t:`${o.who} says: "Yum! Thank you!"${paid ? ` You got ${paid} coins${fast ? ', with a tip for being fast' : ''}.` : ''} Here comes ${next.who}!` };
+    sayIt(`Yum! Thank you!`); ui.order = next; ui.cake = { ...cakeNew(), tiers:1, drip:false, sprinkles:false, color:CAKE_COLORS[0][0], frost:CAKE_FROST[0][0] };
+    setTimeout(() => sayIt(orderSay(next)), 1600); save(); },
   'color-pick': id => { const list = artList(ui.kid); if (list.length >= ART_MAX) { ui.tab = 'art'; return; }
     const cv = document.createElement('canvas'); cv.width = ART_W; cv.height = ART_H; colorPageDraw(cv.getContext('2d'), id);
     const d = { id:'art' + Date.now().toString(36), img:cv.toDataURL('image/png'), t:Date.now(), page:id }; list.push(d); bump('colorPages', ui.kid);
