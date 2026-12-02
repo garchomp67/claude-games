@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:image" content="thumbnail.png">
-<meta name="description" content="Catch, battle and evolve over 1,500 creatures in a huge browser adventure, with Mega Evolution and hidden items.">
+<meta name="description" content="Catch, battle and evolve over 1,500 creatures in a huge browser adventure, with Mega Evolution, legendaries, mythicals and teams.">
 <title>Wildgrove Tamers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -158,6 +158,11 @@ canvas#screen:focus{outline:none}
   <div class="screen">
     <canvas id="screen" width="480" height="352" aria-label="Game screen" tabindex="0"></canvas>
     <button type="button" class="focusnote" id="focusNote" hidden>Click here to use your keyboard</button>
+    <div class="overlay" id="teamPick" hidden>
+      <h2>Join a team!</h2>
+      <p>Pick one of three teams. Moves of your team's type hit 25% harder!</p>
+      <div class="starters" id="teamBtns"></div>
+    </div>
     <div class="overlay" id="starterPick" hidden>
       <h2>Choose your first partner</h2>
       <p>Pick one creature to start your journey. You'll find more in the tall grass.</p>
@@ -173,7 +178,7 @@ canvas#screen:focus{outline:none}
         <span></span><button type="button" data-d="down" aria-label="Down">▼</button><span></span>
       </div>
       <div class="status">
-        <div class="counts"><span class="coin" id="coinCount">Coins 0</span><span id="orbCount">Orbs 0</span><span id="berryCount">Berries 0</span><span id="badgeCount">Badges 0/9</span><span class="coin" id="keyCount" hidden>Keys 0</span><span class="coin" id="megaCount" hidden>Mega Stones 0</span><button type="button" class="logbtn" id="dexCount" aria-expanded="false" aria-controls="dex">Grove Log 0/605</button><button type="button" class="logbtn" id="mapBtn" aria-pressed="false">Big map</button><button type="button" class="logbtn" id="friendsBtn" aria-expanded="false" aria-controls="friendsDeck">Friends</button><button type="button" class="logbtn" id="boxBtn" aria-expanded="false" aria-controls="boxDeck">Team &amp; Box</button><button type="button" class="logbtn" id="typeBtn" aria-expanded="false" aria-controls="typeChart">Type chart</button></div>
+        <div class="counts"><span class="coin" id="coinCount">Coins 0</span><span id="orbCount">Orbs 0</span><span id="berryCount">Berries 0</span><span id="badgeCount">Badges 0/9</span><span class="coin" id="keyCount" hidden>Keys 0</span><span class="coin" id="megaCount" hidden>Mega Stones 0</span><span id="teamChip" hidden></span><button type="button" class="logbtn" id="dexCount" aria-expanded="false" aria-controls="dex">Grove Log 0/605</button><button type="button" class="logbtn" id="mapBtn" aria-pressed="false">Big map</button><button type="button" class="logbtn" id="friendsBtn" aria-expanded="false" aria-controls="friendsDeck">Friends</button><button type="button" class="logbtn" id="boxBtn" aria-expanded="false" aria-controls="boxDeck">Team &amp; Box</button><button type="button" class="logbtn" id="typeBtn" aria-expanded="false" aria-controls="typeChart">Type chart</button></div>
         <div class="team" id="team"></div>
         <p class="hint" id="hint">Walk into the dark tall grass to find wild creatures. The blue spring heals your team.</p>
       </div>
@@ -670,6 +675,92 @@ const HIDDEN = (() => {
   return out;
 })();
 const HIDDEN_NAMES = {mega: ['Mega Stone', 'Mega Stones'], great: ['Great Orb', 'Great Orbs'], superb: ['Super Berry', 'Super Berries'], revive: ['Revive Seed', 'Revive Seeds'], orbs: ['Capture Orb', 'Capture Orbs']};
+
+/* Special places: glowing altars for legendaries, and mythicals in hard places, hidden spots and secret events */
+const SPECIAL = (() => {
+  const out = [], taken = new Set(HIDDEN.map(h => h.layer + h.x + ',' + h.y)), R = mulberry32(31337);
+  const maps = {over: [MAP, MW, MH], cave: [CAVE, CW, CH], island: [ISLAND, IW, IH], mountain: [MTN, MTW, MTH]};
+  const SPECIAL_TILES = new Set(['P','M','D','H','U','Q','S','Y','E','O','A','N','L','Z','c','l','V','m']);
+  const land = (L, x, y) => { const [M] = maps[L]; const ch = M[y] && M[y][x]; return !!ch && !WALK_BLOCK.includes(ch) && ch !== 'w' && !SPECIAL_TILES.has(ch); };
+  const box = (x0, y0, x1, y1) => (x, y) => x > x0 && y > y0 && x < x1 && y < y1;
+  function bfs(L, sx, sy, inside, ok) { const [, W, H] = maps[L], dist = new Map(), q = [[sx, sy]]; dist.set(sx + ',' + sy, 0);
+    while (q.length) { const [x, y] = q.shift(), d = dist.get(x + ',' + y);
+      for (const [a, b] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x + a, ny = y + b, k = nx + ',' + ny; if (nx < 1 || ny < 1 || nx >= W - 1 || ny >= H - 1 || dist.has(k) || !inside(nx, ny) || !ok(nx, ny)) continue; dist.set(k, d + 1); q.push([nx, ny]); } }
+    return dist; }
+  const free = (L, x, y) => !taken.has(L + x + ',' + y) && !out.some(o => o.layer === L && Math.abs(o.x - x) + Math.abs(o.y - y) < 6);
+  function farthest(L, sx, sy, inside, avoid) {
+    const dist = bfs(L, sx, sy, inside, (x, y) => land(L, x, y) || (maps[L][0][y][x] === 'w'));
+    let best = null; dist.forEach((d, k) => { const [x, y] = k.split(',').map(Number); if (!land(L, x, y) || !free(L, x, y) || (avoid && avoid(x, y))) return; if (!best || d > best[2]) best = [x, y, d]; });
+    return best;
+  }
+  function deepWater(L, inside) {   // the water tile farthest from any shore
+    const [M, W, H] = maps[L], dist = new Map(), q = [];
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (inside(x, y) && M[y][x] === 'w' && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, b]) => M[y + b][x + a] !== 'w')) { dist.set(x + ',' + y, 0); q.push([x, y]); }
+    while (q.length) { const [x, y] = q.shift(), d = dist.get(x + ',' + y); for (const [a, b] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x + a, ny = y + b, k = nx + ',' + ny; if (!inside(nx, ny) || dist.has(k) || M[ny][nx] !== 'w') continue; dist.set(k, d + 1); q.push([nx, ny]); } }
+    let best = null; dist.forEach((d, k) => { const [x, y] = k.split(',').map(Number); if (free(L, x, y) && (!best || d > best[2])) best = [x, y, d]; }); return best;
+  }
+  function tucked(L, inside, x0, y0, x1, y1) {
+    const [M] = maps[L];
+    for (let tries = 0; tries < 30000; tries++) { const x = x0 + Math.floor(R()*(x1 - x0)), y = y0 + Math.floor(R()*(y1 - y0));
+      if (!inside(x, y) || !land(L, x, y) || !free(L, x, y)) continue;
+      if ([[1,0],[-1,0],[0,1],[0,-1]].filter(([a, b]) => WALK_BLOCK.includes(M[y + b][x + a])).length >= (tries < 20000 ? 3 : 2)) return [x, y]; }
+    return null;
+  }
+  function near(L, x, y, minD) { const d = bfs(L, x, y, () => true, (a, b) => land(L, a, b) || (a === x && b === y)); let best = null;
+    d.forEach((v, k) => { const [a, b] = k.split(',').map(Number); if (v >= minD && land(L, a, b) && free(L, a, b) && (!best || v < best[2])) best = [a, b, v]; }); return best; }
+  const region = z => { const c = z % 3, r = Math.floor(z / 3); return box(c*RW, r*RH, (c + 1)*RW, (r + 1)*RH); };
+  const pad = z => { const t = TELEPORTS.find(t => t.zone === z); return [t.x, t.y + 1]; };
+  const add = (sp, layer, spot, kind, extra) => { if (!spot) return; out.push(Object.assign({sp, layer, x: spot[0], y: spot[1], kind}, extra || {})); };
+  // legendaries on altars
+  [['cosmora', 0], ['petalune', 3], ['spectrion', 4], ['tempestra', 5], ['bastionyx', 6], ['voltara', 8]].forEach(([sp, z]) => { const [x, y] = pad(z); add(sp, 'over', farthest('over', x, y, region(z)), 'legend'); });
+  add('leviacor', 'over', deepWater('over', region(2)), 'legend');
+  // mythicals in hard places
+  add('marinette', 'over', deepWater('over', region(1)), 'hard');
+  { const [x, y] = pad(2); add('thornelle', 'over', farthest('over', x, y, region(2)), 'hard'); }
+  add('frostfae', 'mountain', farthest('mountain', MTN_ARRIVE[0], MTN_ARRIVE[1], () => true, (x, y) => { let near = false; MTN.forEach((row, yy) => { const zx = row.indexOf('Z'); if (zx >= 0 && Math.abs(zx - x) + Math.abs(yy - y) < 6) near = true; }); return near; }), 'hard');
+  add('cindrix', 'island', farthest('island', ISLAND_ARRIVE[0], ISLAND_ARRIVE[1] - 1, () => true), 'hard');
+  add('infernagon', 'island', farthest('island', ISLAND_ARRIVE[0], ISLAND_ARRIVE[1] - 1, () => true), 'legend');
+  { const g = GYMS[0]; add('geodyll', 'cave', farthest('cave', g.ladder[0], g.ladder[1] + 1, () => true), 'hard'); }
+  // mythicals in hidden spots (no altar, only a faint purple twinkle)
+  [['umbrelle', 4], ['zappix', 5], ['embertail', 7], ['aqualith', 2]].forEach(([sp, z]) => { const c = z % 3, r = Math.floor(z / 3); add(sp, 'over', tucked('over', region(z), c*RW + 4, r*RH + 4, (c + 1)*RW - 4, (r + 1)*RH - 4), 'hidden'); });
+  // mythicals that only appear during a secret event
+  { let sx = null; for (let d = 0; d < 40 && !sx; d++) for (let y = START[1] - d; y <= START[1] + d && !sx; y++) for (let x = START[0] - d; x <= START[0] + d; x++) if (MAP[y] && MAP[y][x] === 'S') { sx = [x, y]; break; }
+    add('noctilume', 'over', near('over', sx[0], sx[1], 2), 'event', {ev: 'night'}); }
+  add('festibun', 'over', near('over', START[0], START[1], 4), 'event', {ev: 'weekend'});
+  add('aeternix', 'over', near('over', BOSS.door[0], BOSS.door[1] + 1, 3), 'event', {ev: 'legends'});
+  { const [x, y] = pad(8); add('prismora', 'over', near('over', x, y, 4), 'event', {ev: 'crystals'}); }
+  { const [x, y] = pad(0); add('glintwisp', 'over', near('over', x, y, 4), 'event', {ev: 'hidden'}); }
+  return out;
+})();
+function eventOn(ev) {
+  const now = new Date(), h = now.getHours(), day = now.getDay();
+  if (ev === 'night') return h >= 20 || h < 6;
+  if (ev === 'weekend') return day === 0 || day === 6;
+  if (ev === 'legends') return LEGEND_KEYS.every(k => S.caught.includes(k));
+  if (ev === 'crystals') return (S.smashed || 0) >= 100;
+  if (ev === 'hidden') return HIDDEN.every(h => (S.found || []).includes(h.id));
+  return false;
+}
+const spotLive = o => !S.caught.includes(o.sp) && (o.kind !== 'event' || eventOn(o.ev));
+function specialAt(x, y) { return SPECIAL.find(o => o.layer === S.layer && o.x === x && o.y === y && spotLive(o)); }
+function drawSpecialSpots(t, x0, y0) {
+  SPECIAL.forEach(o => {
+    if (o.layer !== S.layer || o.x < x0 - 1 || o.x > x0 + VW + 1 || o.y < y0 - 1 || o.y > y0 + VH + 1 || !spotLive(o)) return;
+    const X = o.x*TS + 16, Y = o.y*TS + 16;
+    if (o.kind === 'hidden') {   // only a faint purple twinkle now and then
+      const a = Math.pow(Math.max(0, Math.sin(t/610 + o.x)), 16); if (a < 0.05) return;
+      ctx.save(); ctx.globalAlpha = a*0.85; ctx.fillStyle = '#d08aff'; ctx.beginPath(); ctx.arc(X, Y - 2, 3 + a*6, 0, Math.PI*2); ctx.fill(); ctx.restore(); return;
+    }
+    const legend = o.kind === 'legend', glow = legend ? '#ffd35a' : '#ff7ad9', pulse = 0.6 + Math.sin(t/300)*0.4;
+    ctx.save();
+    const g = ctx.createRadialGradient(X, Y, 2, X, Y, 26); g.addColorStop(0, glow + 'cc'); g.addColorStop(1, glow + '00'); ctx.fillStyle = g; ctx.globalAlpha = 0.5 + pulse*0.5; ctx.beginPath(); ctx.arc(X, Y, 26, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#8a8478'; ctx.strokeStyle = '#3a3448'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X - 11, Y + 12); ctx.lineTo(X + 11, Y + 12); ctx.lineTo(X + 8, Y + 4); ctx.lineTo(X - 8, Y + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.shadowColor = glow; ctx.shadowBlur = 8 + pulse*8; ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.moveTo(X, Y - 14 - pulse*2); ctx.lineTo(X + 6, Y - 3); ctx.lineTo(X, Y + 4); ctx.lineTo(X - 6, Y - 3); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  });
+}
 function hiddenAt(x, y) { const id = S.layer.charAt(0) + ':' + x + ',' + y; return HIDDEN.find(h => h.id === id && !(S.found || []).includes(h.id)); }
 function pickHidden(h) {
   S.found = [...(S.found || []), h.id];
@@ -803,14 +894,14 @@ Object.assign(SP, {
   grizzum:{n:'Grizzum',t:'PLAIN',b:[80,82,66,40],col:'#8a6040',f:['roundears','claws'],big:1,xp:150,learn:LR('PLAIN',9,16)}
 });
 Object.assign(SP, {
-  solarion:{n:'Solarion',t:'EMBER',legend:1,b:[100,118,95,105],col:'#e8572a',c2:'#ffd35a',f:['titan','greatwings','mightyhorns','flame','armor','legs','orbs'],big:1,xp:320,learn:[[1,'kiln'],[1,'inferno'],[1,'quakeslam'],[1,'sunfire']]},
-  abyssalor:{n:'Abyssalor',t:'TIDE',legend:1,b:[110,105,110,90],col:'#1f4f8a',c2:'#5fd0e8',f:['titan','fin','tailspike','armor','muscle','teeth','orbs'],big:1,xp:320,learn:[[1,'undertow'],[1,'tsunami'],[1,'blizzard'],[1,'abyss']]},
-  verdantus:{n:'Verdantus',t:'BLOOM',legend:1,b:[115,100,110,85],col:'#3f8a46',c2:'#ffd35a',f:['titan','antlers','petals','muscle','legs','armor'],big:1,xp:320,learn:[[1,'pollen'],[1,'solarbloom'],[1,'quakeslam'],[1,'worldbloom']]},
-  thundrake:{n:'Thundrake',t:'SPARK',legend:1,b:[95,115,90,120],col:'#3a3a6a',c2:'#ffe14a',f:['titan','greatwings','zigbolts','bolttail','muscle','legs'],big:1,xp:320,learn:[[1,'arc'],[1,'thunderclap'],[1,'cyclone'],[1,'stormcrash']]},
-  frostmaw:{n:'Frostmaw',t:'FROST',legend:1,b:[110,112,108,85],col:'#7fc8e8',c2:'#ffffff',f:['titan','icicle','tusks','muscle','legs','armor','mightyhorns'],big:1,xp:320,learn:[[1,'blizzard'],[1,'glacier'],[1,'quakeslam'],[1,'absolute']]},
-  blizzaron:{n:'Blizzaron',t:'FROST',legend:1,where:'Legendary · waits at the tippy top of Frostspire Mountain · Lv 500',b:[108,118,102,112],col:'#9fd8f5',c2:'#ffffff',f:['titan','greatwings','crown','icicle','muscle','orbs'],big:1,xp:360,learn:[[1,'blizzard'],[1,'glacier'],[1,'cyclone'],[1,'whiteout']]},
-  magmaroth:{n:'Magmaroth',t:'LAVA',legend:1,where:'Legendary · a 1 in 100 chance in the Volcano Crater on Lava Island · Lv 500',b:[118,122,108,92],col:'#3a1a10',c2:'#ff7a1f',f:['titan','lava','mightyhorns','muscle','legs','tailspike','armor'],big:1,xp:360,learn:[[1,'lavaplume'],[1,'eruption'],[1,'quakeslam'],[1,'corefire']]},
-  nocturnix:{n:'Nocturnix',t:'SHADE',legend:1,b:[100,118,92,112],col:'#2e2448',c2:'#b080ff',f:['titan','greatwings','mightyhorns','tailspike','orbs'],big:1,xp:320,learn:[[1,'nighthowl'],[1,'phantom'],[1,'thunderclap'],[1,'eclipse']]}
+  solarion:{n:'Solarion',t:'EMBER',legend:1,b:[100,118,95,105],col:'#e8572a',c2:'#ffd35a',f:['bird','spikemane','flame','orbs'],big:1,xp:320,learn:[[1,'kiln'],[1,'inferno'],[1,'quakeslam'],[1,'sunfire']]},
+  abyssalor:{n:'Abyssalor',t:'TIDE',legend:1,b:[110,105,110,90],col:'#1f4f8a',c2:'#5fd0e8',f:['serpent','fin','teeth','orbs'],big:1,xp:320,learn:[[1,'undertow'],[1,'tsunami'],[1,'blizzard'],[1,'abyss']]},
+  verdantus:{n:'Verdantus',t:'BLOOM',legend:1,b:[115,100,110,85],col:'#3f8a46',c2:'#ffd35a',f:['tree','antlers','petals'],big:1,xp:320,learn:[[1,'pollen'],[1,'solarbloom'],[1,'quakeslam'],[1,'worldbloom']]},
+  thundrake:{n:'Thundrake',t:'SPARK',legend:1,b:[95,115,90,120],col:'#3a3a6a',c2:'#ffe14a',f:['wyrm','greatwings','zigbolts','bolttail'],big:1,xp:320,learn:[[1,'arc'],[1,'thunderclap'],[1,'cyclone'],[1,'stormcrash']]},
+  frostmaw:{n:'Frostmaw',t:'FROST',legend:1,b:[110,112,108,85],col:'#7fc8e8',c2:'#ffffff',f:['beast','tusks','icicle','mightyhorns'],big:1,xp:320,learn:[[1,'blizzard'],[1,'glacier'],[1,'quakeslam'],[1,'absolute']]},
+  blizzaron:{n:'Blizzaron',t:'FROST',legend:1,where:'Legendary · waits at the tippy top of Frostspire Mountain · Lv 500',b:[108,118,102,112],col:'#9fd8f5',c2:'#ffffff',f:['gem','greatwings','crown','icicle'],big:1,xp:360,learn:[[1,'blizzard'],[1,'glacier'],[1,'cyclone'],[1,'whiteout']]},
+  magmaroth:{n:'Magmaroth',t:'LAVA',legend:1,where:'Legendary · a 1 in 100 chance in the Volcano Crater on Lava Island · Lv 500',b:[118,122,108,92],col:'#3a1a10',c2:'#ff7a1f',f:['golem','lava','mightyhorns','armor'],big:1,xp:360,learn:[[1,'lavaplume'],[1,'eruption'],[1,'quakeslam'],[1,'corefire']]},
+  nocturnix:{n:'Nocturnix',t:'SHADE',legend:1,b:[100,118,92,112],col:'#2e2448',c2:'#b080ff',f:['crescent','bat','orbs'],big:1,xp:320,learn:[[1,'nighthowl'],[1,'phantom'],[1,'thunderclap'],[1,'eclipse']]}
 });
 Object.assign(SP, {
   stormplume:{n:'Stormplume',t:'GALE',b:[62,70,58,92],col:'#6f5aa8',c2:'#cfc2f5',f:['tall','bat','beak','zigbolts'],big:1,xp:140,learn:LR('GALE',9,16)},
@@ -1010,7 +1101,58 @@ const MT_ZONES = (() => {
   ];
 })();
 /* Legendaries are super big and super strong */
-Object.values(SP).filter(v => v.legend).forEach(v => { v.b = v.b.map(x => Math.round(x*1.5)); v.sz = 1.45; });
+
+/* More legendaries (each waits on a glowing altar in a special place) and 14 mythicals
+   (5 appear only during secret events, 5 hide in hard-to-reach places, 4 in hidden spots) */
+const MYTHIC_LV = 600;
+Object.assign(SP, {
+  tempestra:{n:'Tempestra',t:'GALE',legend:1,b:[98,110,92,122],col:'#8a73c9',c2:'#e8e0ff',f:['manta','tailspike','orbs'],big:1,xp:330,learn:[[1,'dive'],[1,'cyclone'],[1,'thunderclap'],[1,'megaslam']]},
+  cosmora:{n:'Cosmora',t:'PLAIN',legend:1,b:[110,104,110,100],col:'#2a2f5a',c2:'#ffe9a8',f:['orb','orbs','crown'],big:1,xp:330,learn:[[1,'slam'],[1,'megaslam'],[1,'phantom'],[1,'cyclone']]},
+  infernagon:{n:'Infernagon',t:'LAVA',legend:1,b:[108,124,100,98],col:'#c23a12',c2:'#ffb347',f:['blaze','lava','mightyhorns','greatwings'],big:1,xp:330,learn:[[1,'lavaplume'],[1,'eruption'],[1,'inferno'],[1,'quakeslam']]},
+  leviacor:{n:'Leviacor',t:'TIDE',legend:1,b:[118,100,112,90],col:'#3fa0c8',c2:'#c8f4ff',f:['jelly','orbs','crystal'],big:1,xp:330,learn:[[1,'undertow'],[1,'tsunami'],[1,'glacier'],[1,'arc']]},
+  voltara:{n:'Voltara',t:'SPARK',legend:1,b:[96,116,90,124],col:'#f2c12e',c2:'#fff7c0',f:['star8','zigbolts','orbs'],big:1,xp:330,learn:[[1,'arc'],[1,'thunderclap'],[1,'cyclone'],[1,'megaslam']]},
+  spectrion:{n:'Spectrion',t:'SHADE',legend:1,b:[100,120,94,112],col:'#4b3a7a',c2:'#d0a8ff',f:['ghost','crown','bat','orbs'],big:1,xp:330,learn:[[1,'nighthowl'],[1,'phantom'],[1,'blizzard'],[1,'megaslam']]},
+  bastionyx:{n:'Bastionyx',t:'STONE',legend:1,b:[122,112,126,72],col:'#7a6a58',c2:'#ffd35a',f:['square','armor','rock','muscle','legs'],big:1,xp:330,learn:[[1,'slide'],[1,'quakeslam'],[1,'eruption'],[1,'megaslam']]},
+  petalune:{n:'Petalune',t:'BLOOM',legend:1,b:[106,108,104,108],col:'#e88ab8',c2:'#fff0f6',f:['pear','petals','leaf','crown'],big:1,xp:330,learn:[[1,'pollen'],[1,'solarbloom'],[1,'cyclone'],[1,'phantom']]},
+  noctilume:{n:'Noctilume',t:'SHADE',legend:1,mythic:1,b:[96,108,92,118],col:'#26306a',c2:'#d8e4ff',f:['crescent','bat','orbs'],big:1,xp:300,learn:[[1,'nighthowl'],[1,'phantom'],[1,'blizzard'],[1,'cyclone']]},
+  festibun:{n:'Festibun',t:'PLAIN',legend:1,mythic:1,b:[104,100,98,110],col:'#f4a8c8',c2:'#ffe14a',f:['tall','ears','petals'],big:1,xp:300,learn:[[1,'slam'],[1,'megaslam'],[1,'solarbloom'],[1,'arc']]},
+  aeternix:{n:'Aeternix',t:'PLAIN',legend:1,mythic:1,b:[112,112,112,112],col:'#f6f1e4',c2:'#ffd35a',f:['orb','crown','greatwings'],big:1,xp:320,learn:[[1,'megaslam'],[1,'eruption'],[1,'tsunami'],[1,'thunderclap']]},
+  prismora:{n:'Prismora',t:'STONE',legend:1,mythic:1,b:[100,104,116,92],col:'#b8d8ff',c2:'#ff9ad9',f:['gem','crystal','orbs'],big:1,xp:300,learn:[[1,'slide'],[1,'quakeslam'],[1,'arc'],[1,'glacier']]},
+  glintwisp:{n:'Glintwisp',t:'GALE',legend:1,mythic:1,b:[90,104,88,128],col:'#fff3b0',c2:'#7fd0e8',f:['star','wing','orbs'],big:1,xp:300,learn:[[1,'dive'],[1,'cyclone'],[1,'arc'],[1,'phantom']]},
+  frostfae:{n:'Frostfae',t:'FROST',legend:1,mythic:1,b:[96,104,96,112],col:'#c8ecff',c2:'#ffffff',f:['drip','icicle','wing'],big:1,xp:300,learn:[[1,'blizzard'],[1,'glacier'],[1,'cyclone'],[1,'pollen']]},
+  cindrix:{n:'Cindrix',t:'EMBER',legend:1,mythic:1,b:[94,114,90,120],col:'#ff7a3a',c2:'#ffe14a',f:['blaze','ears','tail'],big:1,xp:300,learn:[[1,'kiln'],[1,'inferno'],[1,'thunderclap'],[1,'dive']]},
+  geodyll:{n:'Geodyll',t:'STONE',legend:1,mythic:1,b:[112,108,120,80],col:'#8a7d6e',c2:'#9fe0ff',f:['golem','crystal','rock'],big:1,xp:300,learn:[[1,'slide'],[1,'quakeslam'],[1,'glacier'],[1,'megaslam']]},
+  marinette:{n:'Marinette',t:'TIDE',legend:1,mythic:1,b:[100,100,100,112],col:'#2f7fbf',c2:'#a8f0ff',f:['manta','fin'],big:1,xp:300,learn:[[1,'undertow'],[1,'tsunami'],[1,'cyclone'],[1,'blizzard']]},
+  thornelle:{n:'Thornelle',t:'BLOOM',legend:1,mythic:1,b:[110,104,108,92],col:'#5a8a3a',c2:'#ffb8d8',f:['tree','leaf','petals'],big:1,xp:300,learn:[[1,'pollen'],[1,'solarbloom'],[1,'quakeslam'],[1,'nighthowl']]},
+  zappix:{n:'Zappix',t:'SPARK',legend:1,mythic:1,b:[90,110,86,130],col:'#ffd23a',c2:'#3a3a6a',f:['bird','bolt'],big:1,xp:300,learn:[[1,'arc'],[1,'thunderclap'],[1,'dive'],[1,'cyclone']]},
+  umbrelle:{n:'Umbrelle',t:'SHADE',legend:1,mythic:1,b:[98,108,98,110],col:'#5a4a8a',c2:'#ff8ab8',f:['ghost','cap'],big:1,xp:300,learn:[[1,'nighthowl'],[1,'phantom'],[1,'pollen'],[1,'megaslam']]},
+  embertail:{n:'Embertail',t:'EMBER',legend:1,mythic:1,b:[104,116,96,108],col:'#d9572e',c2:'#ffd35a',f:['beast','flame','tail'],big:1,xp:300,learn:[[1,'kiln'],[1,'inferno'],[1,'quakeslam'],[1,'slam']]},
+  aqualith:{n:'Aqualith',t:'TIDE',legend:1,mythic:1,b:[106,104,108,100],col:'#3fb0a8',c2:'#d6ecff',f:['serpent','crystal','fin'],big:1,xp:300,learn:[[1,'undertow'],[1,'tsunami'],[1,'glacier'],[1,'quakeslam']]}
+});
+Object.values(SP).filter(v => v.legend).forEach(v => { v.b = v.b.map(x => Math.round(x*1.5)); v.sz = v.mythic ? 1.25 : 1.45; });
+SP.tempestra.where = "Legendary \u00b7 on a glowing altar in the far corner of Breezy Bluffs \u00b7 Lv 500";
+SP.cosmora.where = "Legendary \u00b7 on a glowing altar in the far corner of Sunny Meadow \u00b7 Lv 500";
+SP.infernagon.where = "Legendary \u00b7 on a glowing altar at the far end of Lava Island \u00b7 Lv 500";
+SP.leviacor.where = "Legendary \u00b7 in the deepest water of Misty Marsh (swim out!) \u00b7 Lv 500";
+SP.voltara.where = "Legendary \u00b7 on a glowing altar in the far corner of Crystal Peak \u00b7 Lv 500";
+SP.spectrion.where = "Legendary \u00b7 on a glowing altar in the far corner of Old Orchard \u00b7 Lv 500";
+SP.bastionyx.where = "Legendary \u00b7 on a glowing altar in the far corner of Stony Ridge \u00b7 Lv 500";
+SP.petalune.where = "Legendary \u00b7 on a glowing altar in the far corner of Whisper Thicket \u00b7 Lv 500";
+SP.noctilume.where = "Mythical \u00b7 appears only at night (8 pm to 6 am) beside the spring in Sunny Meadow \u00b7 Lv 600";
+SP.festibun.where = "Mythical \u00b7 appears only on weekends near the middle of Sunny Meadow \u00b7 Lv 600";
+SP.aeternix.where = "Mythical \u00b7 appears by the BOSS building after you catch all 16 legendaries \u00b7 Lv 600";
+SP.prismora.where = "Mythical \u00b7 appears near the Crystal Peak teleport hole after you smash 100 crystals \u00b7 Lv 600";
+SP.glintwisp.where = "Mythical \u00b7 appears near the Sunny Meadow teleport hole after you find every hidden item \u00b7 Lv 600";
+SP.frostfae.where = "Mythical \u00b7 hides in the hardest-to-reach corner of Frostspire Mountain \u00b7 Lv 600";
+SP.cindrix.where = "Mythical \u00b7 hides at the far end of Lava Island \u00b7 Lv 600";
+SP.geodyll.where = "Mythical \u00b7 hides in the deepest dead end of the Underground Caves \u00b7 Lv 600";
+SP.marinette.where = "Mythical \u00b7 in the deepest water of Lakeshore (swim out!) \u00b7 Lv 600";
+SP.thornelle.where = "Mythical \u00b7 hides in the farthest corner of Misty Marsh \u00b7 Lv 600";
+SP.zappix.where = "Mythical \u00b7 hidden somewhere in Breezy Bluffs (look for a purple twinkle) \u00b7 Lv 600";
+SP.umbrelle.where = "Mythical \u00b7 hidden somewhere in Old Orchard (look for a purple twinkle) \u00b7 Lv 600";
+SP.embertail.where = "Mythical \u00b7 hidden somewhere in Ember Hollow (look for a purple twinkle) \u00b7 Lv 600";
+SP.aqualith.where = "Mythical \u00b7 hidden somewhere in Misty Marsh (look for a purple twinkle) \u00b7 Lv 600";
+const LEGEND_KEYS = Object.keys(SP).filter(k => SP[k].legend && !SP[k].mythic && !SP[k].megaOf);
 
 /* Mega Evolution: 80 special creatures can Mega Evolve. Each one needs its own Mega Stone (Pyrewyrm needs a Pyrewyrmite). */
 const MEGA_LIST = (() => {
@@ -1174,6 +1316,53 @@ function drawMon(c, key, cx, cy, s, face, t) {
     aura.addColorStop(0, (sp.c2 || lt) + 'aa'); aura.addColorStop(1, (sp.c2 || lt) + '00');
     c.fillStyle = aura; c.beginPath(); c.arc(cx, cy, s*2.1*pulse, 0, Math.PI*2); c.fill();
   }
+
+  // big creatures' bodies that sit behind the head
+  const tube = (pts, w, fill) => { c.lineCap = 'round'; c.lineJoin = 'round'; const path = () => { c.beginPath(); pts.forEach(([px, py], i) => i ? c.lineTo(px, py) : c.moveTo(px, py)); };
+    path(); c.strokeStyle = dk; c.lineWidth = w + Math.max(4, s*0.12); c.stroke(); path(); c.strokeStyle = fill; c.lineWidth = w; c.stroke();
+    c.lineCap = 'butt'; c.lineWidth = Math.max(2, s*0.06); c.strokeStyle = dk; };
+  if (has('serpent')) {
+    const w = Math.sin(t/420)*s*0.06;
+    tube([[cx - face*s*1.75, cy - s*0.55 + w], [cx - face*s*1.55, cy + s*0.25], [cx - face*s*0.6, cy + s*0.95], [cx + face*s*0.55, cy + s*0.95], [cx + face*s*0.95, cy + s*0.45], [cx + face*s*0.25, cy + s*0.2]], s*0.42, shade(col, -0.05));
+    c.fillStyle = lt; [[-1.05, 0.65], [-0.15, 0.98], [0.7, 0.85]].forEach(([dx, dy]) => { c.beginPath(); c.ellipse(cx + face*dx*s, cy + dy*s, s*0.16, s*0.08, 0, 0, Math.PI*2); c.fill(); });
+  }
+  if (has('wyrm')) {
+    const w = Math.sin(t/380)*s*0.07;
+    tube([[cx - face*s*0.2, cy + s*0.4], [cx - face*s*0.95, cy + s*0.75], [cx - face*s*1.6, cy + s*0.35], [cx - face*s*1.95, cy - s*0.35 + w]], s*0.55, shade(col, -0.05));
+    c.fillStyle = sp.c2 || lt; [[-0.75, 0.42], [-1.3, 0.38], [-1.75, -0.05]].forEach(([dx, dy]) => { const x = cx + face*dx*s, y = cy + dy*s; c.beginPath(); c.moveTo(x - s*0.12, y - s*0.15); c.lineTo(x - face*s*0.05, y - s*0.5); c.lineTo(x + s*0.12, y - s*0.15); c.closePath(); c.fill(); c.stroke(); });
+  }
+  if (has('beast')) {
+    c.fillStyle = shade(col, -0.08);
+    for (const lx of [-1.55, -1.15, -0.55, -0.15]) { rrect(c, cx + face*lx*s - s*0.16, cy + s*0.45, s*0.32, s*0.62, s*0.1); c.fill(); c.stroke(); }
+    c.beginPath(); c.ellipse(cx - face*s*0.85, cy + s*0.35, s*1.05, s*0.6, 0, 0, Math.PI*2); c.fill(); c.stroke();
+    c.fillStyle = lt; c.beginPath(); c.ellipse(cx - face*s*0.8, cy + s*0.6, s*0.7, s*0.22, 0, 0, Math.PI*2); c.fill();
+  }
+  if (has('bird')) for (const g of [-1, 1]) {
+    const flap = Math.sin(t/240)*0.12;
+    for (let k = 0; k < 5; k++) { c.save(); c.translate(cx + g*s*0.55, cy - s*0.1); c.rotate(g*(-0.35 - k*0.32 + flap));
+      c.fillStyle = k % 2 ? shade(col, 0.15) : (sp.c2 || lt); c.beginPath(); c.ellipse(0, -s*0.85, s*0.2, s*0.75, 0, 0, Math.PI*2); c.fill(); c.stroke(); c.restore(); }
+  }
+  if (has('bird')) for (let k = -1; k <= 1; k++) { c.save(); c.translate(cx - face*s*0.3, cy + s*0.7); c.rotate(-face*(0.9 + k*0.3)); c.fillStyle = k ? shade(col, -0.1) : (sp.c2 || lt); c.beginPath(); c.ellipse(0, s*0.55, s*0.14, s*0.6, 0, 0, Math.PI*2); c.fill(); c.stroke(); c.restore(); }
+  if (has('tree')) {
+    const leafy = shade(sp.c2 && sp.c2 !== '#ffd35a' ? '#3f8a46' : col, 0.1);
+    c.fillStyle = shade(col, 0.15);
+    [[-0.75,-0.95,0.55],[0,-1.3,0.62],[0.75,-0.95,0.55],[-1.05,-0.35,0.45],[1.05,-0.35,0.45]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(cx + dx*s, cy + dy*s + Math.sin(t/700 + dx)*s*0.03, r*s, 0, Math.PI*2); c.fill(); c.stroke(); });
+    c.strokeStyle = '#6a4a2a'; c.lineWidth = s*0.12; c.lineCap = 'round';
+    for (const g of [-1, 0, 1]) { c.beginPath(); c.moveTo(cx + g*s*0.35, cy + s*0.85); c.quadraticCurveTo(cx + g*s*0.7, cy + s*1.0, cx + g*s*0.95, cy + s*1.08); c.stroke(); }
+    c.lineCap = 'butt'; c.lineWidth = Math.max(2, s*0.06); c.strokeStyle = dk; void leafy;
+  }
+  if (has('golem')) {
+    c.fillStyle = shade(col, -0.1);
+    for (const g of [-1, 1]) { rrect(c, cx + g*s*1.05 - s*0.3, cy - s*0.45, s*0.6, s*0.95, s*0.14); c.fill(); c.stroke(); c.beginPath(); c.arc(cx + g*s*1.05, cy + s*0.68, s*0.33, 0, Math.PI*2); c.fill(); c.stroke(); }
+  }
+  if (has('gem')) for (let k = 0; k < 4; k++) {
+    const a = t/900 + k*Math.PI/2, x = cx + Math.cos(a)*s*1.45, y = cy + Math.sin(a)*s*0.7;
+    c.fillStyle = sp.c2 || lt; c.beginPath(); c.moveTo(x, y - s*0.22); c.lineTo(x + s*0.12, y); c.lineTo(x, y + s*0.22); c.lineTo(x - s*0.12, y); c.closePath(); c.fill(); c.stroke();
+  }
+  if (has('manta')) tube([[cx - face*s*0.4, cy + s*0.45], [cx - face*s*1.2, cy + s*0.75], [cx - face*s*1.9, cy + s*0.55 + Math.sin(t/300)*s*0.1]], s*0.12, shade(col, -0.1));
+  if (has('orb')) { c.strokeStyle = sp.c2 || lt; c.lineWidth = s*0.16; c.beginPath(); c.ellipse(cx, cy, s*1.55, s*0.42, -0.25, Math.PI, Math.PI*2); c.stroke(); c.lineWidth = Math.max(2, s*0.06); c.strokeStyle = dk; }
+  if (has('blaze')) { flame(c, cx, cy - s*0.55, s*1.05, t); }
+  if (has('crescent')) { c.fillStyle = sp.c2 || '#fff'; for (let k = 0; k < 5; k++) { const a = k*1.3 + t/1500, x = cx + Math.cos(a)*s*1.5, y = cy + Math.sin(a)*s*1.0, r = s*(0.05 + 0.04*Math.abs(Math.sin(t/300 + k))); c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.fill(); } }
   if (has('flame')) flame(c, cx - face*s*1.0, cy - s*0.15, s*0.42, t);
   if (has('wing')) for (const g of [-1, 1]) {
     c.fillStyle = shade(col, 0.25); c.beginPath();
@@ -1283,6 +1472,16 @@ function drawMon(c, key, cx, cy, s, face, t) {
     for (let i = 0; i < 10; i++) { const r = i % 2 ? s*0.55 : s*1.15, a = -Math.PI/2 + rot + i*Math.PI/5; (i ? c.lineTo : c.moveTo).call(c, cx + Math.cos(a)*r, cy + s*0.1 + Math.sin(a)*r); }
     c.closePath();
   }
+  else if (has('serpent') || has('beast')) c.ellipse(cx + face*s*0.05, cy - s*0.12, s*0.82, s*0.72, 0, 0, Math.PI*2);
+  else if (has('wyrm')) { c.ellipse(cx, cy - s*0.1, s*0.82, s*0.74, 0, 0, Math.PI*2); }
+  else if (has('bird')) { c.moveTo(cx, cy - s*1.1); c.bezierCurveTo(cx + s*0.95, cy - s*0.65, cx + s*0.9, cy + s*0.85, cx, cy + s*0.92); c.bezierCurveTo(cx - s*0.9, cy + s*0.85, cx - s*0.95, cy - s*0.65, cx, cy - s*1.1); }
+  else if (has('tree')) rrect(c, cx - s*0.66, cy - s*0.62, s*1.32, s*1.5, s*0.32);
+  else if (has('golem')) { [[-0.85,-0.55],[-0.55,-0.95],[0.55,-0.95],[0.85,-0.55],[0.75,0.88],[-0.75,0.88]].forEach(([dx, dy], i) => (i ? c.lineTo : c.moveTo).call(c, cx + dx*s, cy + dy*s)); c.closePath(); }
+  else if (has('gem')) { [[0,-1.2],[0.88,-0.55],[0.88,0.55],[0,1.15],[-0.88,0.55],[-0.88,-0.55]].forEach(([dx, dy], i) => (i ? c.lineTo : c.moveTo).call(c, cx + dx*s, cy + dy*s)); c.closePath(); }
+  else if (has('crescent')) { c.arc(cx, cy, s*1.05, 0, Math.PI*2, false); c.moveTo(cx - face*s*0.95 + s*0.78, cy - s*0.15); c.arc(cx - face*s*0.95, cy - s*0.15, s*0.78, 0, Math.PI*2, true); }
+  else if (has('manta')) { c.moveTo(cx, cy - s*0.78); c.quadraticCurveTo(cx + s*1.1, cy - s*0.55, cx + s*1.75, cy - s*0.05 + Math.sin(t/260)*s*0.12); c.quadraticCurveTo(cx + s*0.9, cy + s*0.35, cx, cy + s*0.72); c.quadraticCurveTo(cx - s*0.9, cy + s*0.35, cx - s*1.75, cy - s*0.05 + Math.sin(t/260)*s*0.12); c.quadraticCurveTo(cx - s*1.1, cy - s*0.55, cx, cy - s*0.78); }
+  else if (has('orb')) c.arc(cx, cy, s*0.98, 0, Math.PI*2);
+  else if (has('blaze')) { const w = Math.sin(t/180)*s*0.08; c.moveTo(cx, cy - s*1.3 + w); c.bezierCurveTo(cx + s*0.35, cy - s*0.85, cx + s*0.95, cy - s*0.55, cx + s*0.88, cy + s*0.25); c.bezierCurveTo(cx + s*0.82, cy + s*0.95, cx - s*0.82, cy + s*0.95, cx - s*0.88, cy + s*0.25); c.bezierCurveTo(cx - s*0.95, cy - s*0.4, cx - s*0.45, cy - s*0.55, cx - s*0.2, cy - s*0.9); c.quadraticCurveTo(cx - s*0.05, cy - s*0.7, cx, cy - s*1.3 + w); }
   else if (has('titan')) {
     c.moveTo(cx - s*0.55, cy + s*0.78);
     c.bezierCurveTo(cx - s*0.75, cy + s*0.2, cx - s*1.15, cy - s*0.15, cx - s*0.95, cy - s*0.55);
@@ -1301,7 +1500,7 @@ function drawMon(c, key, cx, cy, s, face, t) {
     puffs.forEach(([dx, dy, r]) => { c.beginPath(); c.arc(cx + dx*s, cy + dy*s + Math.sin(t/400 + dx*3)*s*0.03, r*s, 0, Math.PI*2); c.stroke(); });
     c.lineWidth = lw;
     puffs.forEach(([dx, dy, r]) => { c.beginPath(); c.arc(cx + dx*s, cy + dy*s + Math.sin(t/400 + dx*3)*s*0.03, r*s, 0, Math.PI*2); c.fill(); });
-  } else { c.fill(); c.stroke(); }
+  } else if (has('crescent')) { c.fill('evenodd'); c.stroke(); } else { c.fill(); c.stroke(); }
   const look = lookOf(key, sp);
   if (look.pat !== 2) { c.globalAlpha = .5; c.fillStyle = lt; c.beginPath(); c.ellipse(cx + face*s*0.1, cy + s*0.32, s*0.48, s*0.34, 0, 0, Math.PI*2); c.fill(); c.globalAlpha = 1; }
   if (look.pat === 1) { c.fillStyle = shade(col, -0.22); [[-0.55,-0.35,0.14],[0.5,-0.5,0.1],[-0.3,0.45,0.11],[0.6,0.3,0.13],[0.05,-0.62,0.08]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(cx + dx*s, cy + dy*s, r*s, 0, Math.PI*2); c.fill(); }); }
@@ -1311,6 +1510,14 @@ function drawMon(c, key, cx, cy, s, face, t) {
   if (look.pat === 5) { c.fillStyle = look.c2; c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s*0.07 : s*0.16, a = -Math.PI/2 + i*Math.PI/5; c.lineTo(cx + face*s*0.2 + Math.cos(a)*r, cy - s*0.55 + Math.sin(a)*r); } c.closePath(); c.fill(); }
   if (look.pat === 6) { c.fillStyle = shade(col, 0.45); c.beginPath(); c.ellipse(cx - face*s*0.45, cy - s*0.1, s*0.3, s*0.45, face*0.4, 0, Math.PI*2); c.fill(); }
   // front features
+  // front details of the big body shapes
+  if (has('wyrm')) { c.fillStyle = col; c.beginPath(); c.moveTo(cx + face*s*0.55, cy - s*0.32); c.lineTo(cx + face*s*1.3, cy - s*0.08); c.lineTo(cx + face*s*1.22, cy + s*0.26); c.lineTo(cx + face*s*0.5, cy + s*0.34); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = dk; c.beginPath(); c.arc(cx + face*s*1.1, cy - s*0.02, s*0.05, 0, Math.PI*2); c.fill(); }
+  if (has('bird')) { c.fillStyle = '#f2b13a'; c.strokeStyle = '#a8701a'; c.beginPath(); c.moveTo(cx + face*s*0.55, cy - s*0.02); c.lineTo(cx + face*s*1.0, cy + s*0.12); c.lineTo(cx + face*s*0.55, cy + s*0.26); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = dk; }
+  if (has('orb')) { c.strokeStyle = sp.c2 || lt; c.lineWidth = s*0.16; c.beginPath(); c.ellipse(cx, cy, s*1.55, s*0.42, -0.25, 0, Math.PI); c.stroke(); c.lineWidth = Math.max(2, s*0.06); c.strokeStyle = dk; }
+  if (has('gem')) { c.strokeStyle = shade(col, -0.3); c.lineWidth = Math.max(1.5, s*0.035); c.beginPath(); c.moveTo(cx, cy - s*1.2); c.lineTo(cx, cy - s*0.55); c.moveTo(cx - s*0.88, cy - s*0.55); c.lineTo(cx + s*0.88, cy - s*0.55); c.moveTo(cx - s*0.88, cy + s*0.55); c.lineTo(cx, cy + s*1.15); c.lineTo(cx + s*0.88, cy + s*0.55); c.stroke(); c.lineWidth = Math.max(2, s*0.06); c.strokeStyle = dk; }
+  if (has('golem')) { c.strokeStyle = shade(col, -0.35); c.beginPath(); c.moveTo(cx - s*0.4, cy - s*0.6); c.lineTo(cx - s*0.2, cy - s*0.35); c.lineTo(cx - s*0.35, cy - s*0.15); c.moveTo(cx + s*0.5, cy + s*0.5); c.lineTo(cx + s*0.3, cy + s*0.7); c.stroke(); c.strokeStyle = dk; }
+  if (has('tree')) { c.strokeStyle = shade(col, -0.3); c.lineWidth = Math.max(1.5, s*0.04); for (const g of [-0.35, 0.35]) { c.beginPath(); c.moveTo(cx + g*s, cy + s*0.4); c.lineTo(cx + g*s*0.8, cy + s*0.8); c.stroke(); } c.lineWidth = Math.max(2, s*0.06); c.strokeStyle = dk; }
   if (has('flame')) { c.fillStyle = col; for (const g of [-1, 1]) { c.beginPath(); c.moveTo(cx + g*s*0.2, cy - s*0.78); c.lineTo(cx + g*s*0.45, cy - s*1.15); c.lineTo(cx + g*s*0.6, cy - s*0.62); c.closePath(); c.fill(); c.stroke(); } }
   if (has('leaf')) {
     c.strokeStyle = '#2f6b33'; c.beginPath(); c.moveTo(cx, cy - s*0.82); c.lineTo(cx + face*s*0.05, cy - s*1.15); c.stroke();
@@ -1450,7 +1657,7 @@ function drawMon(c, key, cx, cy, s, face, t) {
     c.fillStyle = '#fff'; c.beginPath(); c.arc(x - s*0.04, y - s*0.04, s*0.05, 0, Math.PI*2); c.fill();
   }
   if (has('crown')) {
-    const top = has('titan') ? cy - s*0.82 : has('tall') ? cy - s*1.12 : has('pear') ? cy - s*0.95 : has('square') ? cy - s*0.82 : cy - s*0.88;
+    const top = has('gem') ? cy - s*1.15 : has('bird') ? cy - s*1.05 : has('orb') ? cy - s*0.95 : has('ghost') ? cy - s*0.98 : has('titan') ? cy - s*0.82 : has('tall') ? cy - s*1.12 : has('pear') ? cy - s*0.95 : has('square') ? cy - s*0.82 : cy - s*0.88;
     c.fillStyle = '#f2c14a'; c.strokeStyle = '#7a5a14';
     c.beginPath(); c.moveTo(cx - s*0.38, top + s*0.05); c.lineTo(cx - s*0.42, top - s*0.32); c.lineTo(cx - s*0.2, top - s*0.14); c.lineTo(cx, top - s*0.4); c.lineTo(cx + s*0.2, top - s*0.14); c.lineTo(cx + s*0.42, top - s*0.32); c.lineTo(cx + s*0.38, top + s*0.05); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#d9534f'; c.beginPath(); c.arc(cx, top - s*0.08, s*0.06, 0, Math.PI*2); c.fill();
@@ -1890,6 +2097,7 @@ function drawMap(t) {
   if (mtn && !S.caught.includes('blizzaron')) { const X = 25*TS + 16, Y = 4*TS + 12; drawMon(ctx, 'blizzaron', X, Y, 13, 1, t); }
   if (land) GYMS.forEach(gym => { if (gym.x + 3 >= x0 && gym.x <= x0 + VW + 1 && gym.y + 3 >= y0 && gym.y <= y0 + VH + 1) drawGym(gym, t); });
   drawHiddenGlints(t, x0, y0);
+  drawSpecialSpots(t, x0, y0);
   if (S.party.length) { drawPlayer(t);
     if (tile(S.px, S.py) === 'w') { const X = S.px*TS, Y = S.py*TS; ctx.fillStyle = inCave() ? '#2b5579' : '#4a90c2'; ctx.fillRect(X + 3, Y + 20, 26, 12);
       ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5; const r = 6 + (t/120 % 8); ctx.beginPath(); ctx.ellipse(X + 16, Y + 22, r + 6, r/2.5 + 1, 0, 0, Math.PI*2); ctx.stroke(); } }
@@ -1990,7 +2198,19 @@ function frame(t) {
 }
 
 /* ---------- UI: map deck ---------- */
+const TEAMS = {TIDE: {n: 'Team Water', c: '#3a8ee8', ink: '#fff'}, SPARK: {n: 'Team Electric', c: '#f2c12e', ink: '#2b2540'}, EMBER: {n: 'Team Red', c: '#e04a3a', ink: '#fff'}};
+function showTeamPick() {
+  const wrap = $('#teamBtns'); wrap.innerHTML = '';
+  Object.entries(TEAMS).forEach(([k, tm]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'starter'; b.style.borderColor = tm.c;
+    b.innerHTML = `<span style="display:block;width:56px;height:56px;border-radius:50%;background:${tm.c};border:3px solid #2b2540;margin:6px auto"></span><span>${tm.n}</span><small>${TYPES[k].n} moves +25%</small>`;
+    b.addEventListener('click', () => { S.team = k; $('#teamPick').hidden = true; renderStatus(); save(); $('#hint').textContent = `Welcome to ${tm.n}! Your ${TYPES[k].n} moves now hit 25% harder.`; });
+    wrap.appendChild(b);
+  });
+  $('#teamPick').hidden = false;
+}
 function renderStatus() {
+  { const tc = $('#teamChip'), tm = S.team && TEAMS[S.team]; tc.hidden = !tm; if (tm) { tc.textContent = tm.n; tc.style.background = tm.c; tc.style.color = tm.ink; } }
   $('#coinCount').textContent = 'Coins ' + S.coins;
   $('#orbCount').textContent = 'Orbs ' + (S.orbs + S.great);
   $('#berryCount').textContent = 'Berries ' + (S.berries + S.superb);
@@ -2318,6 +2538,8 @@ function tryMove(d) {
   const fromZone = zoneAt(S.px, S.py);
   S.px = nx; S.py = ny; moving = true; setTimeout(() => moving = false, 140);
   { const h = hiddenAt(nx, ny); if (h) { pickHidden(h); save(); return; } }
+  { const o = specialAt(nx, ny); if (o) { save(); const m = makeMon(o.sp, SP[o.sp].mythic ? MYTHIC_LV : LEGEND_LV);
+      startBattle(m, o.kind === 'legend' ? `On a glowing altar, the legendary ${SP[o.sp].n} awoke!` : `Something shimmered... the mythical ${SP[o.sp].n} appeared!`); return; } }
   if (ch === 'H') {
     const gym = GYMS.find(gm => gm.hole[0] === nx && gm.hole[1] === ny);
     if (gym) { S.layer = 'cave'; S.px = gym.ladder[0]; S.py = gym.ladder[1] + 1; S.dir = 'down'; snapCam();
@@ -2387,7 +2609,7 @@ function smashCrystal(x, y) {
   const key = crystalKey(x, y); brokenSet.add(key); S.broken = [...brokenSet];
   const rich = inCave() || zoneAt(x, y).biome === 'crystal';
   const big = isGold(x, y), coins = (rich ? 15 : 8) + Math.floor(Math.random()*(rich ? 26 : 16)) + (big ? 90 : 0);
-  S.coins += coins;
+  S.coins += coins; S.smashed = (S.smashed || 0) + 1;
   const mega = Math.random() < 1/1000 ? CRYSTAL_STONES[Math.floor(Math.random()*CRYSTAL_STONES.length)] : null;   // rare: about 1 crystal in 1,000
   if (mega) giveStone(mega);
   for (let i = 0; i < 18; i++) { const a = Math.random()*Math.PI*2, v = 1.5 + Math.random()*3; sparks.push({x: x*TS + 16, y: y*TS + 16, vx: Math.cos(a)*v, vy: Math.sin(a)*v - 2, life: 1, col: ['#c9e0ff','#9cc4f5','#ffffff','#f2a541'][i % 4]}); }
@@ -2496,7 +2718,8 @@ function calcDmg(a, d, mv) {
   const sa = stats(a), sd = stats(d);
   const base = ((2*a.lv/5 + 2) * mv.p * sa.atk / sd.def) / 50 + 2;
   const e = eff(mv.t, SP[d.sp].t), stab = mv.t === SP[a.sp].t ? 1.5 : 1, crit = Math.random() < 0.0625;
-  return {dmg: Math.max(1, Math.floor(base * e * stab * (crit ? 1.5 : 1) * (0.85 + Math.random()*0.15))), e, crit};
+  const team = S.team && mv.t === S.team && S.party.includes(a) ? 1.25 : 1;   // team bonus
+  return {dmg: Math.max(1, Math.floor(base * e * stab * team * (crit ? 1.5 : 1) * (0.85 + Math.random()*0.15))), e, crit};
 }
 async function attack(att, def, mv, attIsMe) {
   await say(`${attIsMe ? nm(att) : foeName(att)} used ${mv.n}!`, 750);
@@ -2730,7 +2953,7 @@ function buildStarters() {
     b.insertAdjacentHTML('beforeend', `<span>${SP[k].n}</span><small>${TYPES[SP[k].t].n} type</small>`);
     b.addEventListener('click', () => {
       S.party = [makeMon(k, 5)]; markCaught(k); S.tripCrystal = true; S.tripBoss = true; S.keysBack = true; S.lv100 = true; S.giftMega = true; S.giftTypeTeam = true; S.giftGymStones = true; S.giftMoltaara = true; S.giftCode2222 = true; S.giftLegendStones = true; S.blizzBack = true; S.layer = 'over'; S.px = START[0]; S.py = START[1]; S.mapVer = MAP_VER; S.dir = 'down'; snapCam();
-      setMode('map'); $('#hint').textContent = `${SP[k].n} is ready! Walk into the dark tall grass to find wild creatures.`; save();
+      setMode('map'); $('#hint').textContent = `${SP[k].n} is ready! Walk into the dark tall grass to find wild creatures.`; save(); if (!S.team) showTeamPick();
     });
     wrap.appendChild(b); cards.push([c, k]);
   });
@@ -2838,6 +3061,59 @@ I18N.hant.exact["you get it when you catch it"] = "抓到牠的時候就會得�
 I18N.hant.exact["Pick a creature to share. Your friend scans the QR code with their phone camera, or types the code. It waits in their empty lockers to battle, gives them coins when they beat it, and they can catch a copy. You keep yours!"] = "選一隻怪獸分享。朋友用手機相機掃描 QR 碼，或輸入代碼。牠會在朋友的空置物櫃裡等著對戰，打敗牠可以得到金幣，還可以抓到一隻複製品。你的還是你的！"; I18N.hans.exact["Pick a creature to share. Your friend scans the QR code with their phone camera, or types the code. It waits in their empty lockers to battle, gives them coins when they beat it, and they can catch a copy. You keep yours!"] = "选一只怪兽分享。朋友用手机相机扫描 QR 码，或输入代码。牠会在朋友的空置物柜里等著对战，打败牠可以得到金币，还可以抓到一只复制品。你的还是你的！";
 TPL_SRC.unshift("^(.+) left behind its (.+)! Now it can Mega Evolve\\.$"); I18N.hant.tpl.unshift("$1 留下了 $2！現在牠可以超級進化了。"); I18N.hans.tpl.unshift("$1 留下了 $2！现在牠可以超级进化了。");
 TPL_SRC.unshift("^Your legendaries can Mega Evolve now! You got (.+)\\.$"); I18N.hant.tpl.unshift("你的傳說怪獸現在可以超級進化了！你得到了 $1。"); I18N.hans.tpl.unshift("你的传说怪兽现在可以超级进化了！你得到了 $1。");
+I18N.hant.hand["tempestra"] = "天穹鰩王"; I18N.hans.hand["tempestra"] = "天穹鳐王";
+I18N.hant.hand["cosmora"] = "宇宙靈球"; I18N.hans.hand["cosmora"] = "宇宙灵球";
+I18N.hant.hand["infernagon"] = "煉獄熔龍"; I18N.hans.hand["infernagon"] = "炼狱熔龙";
+I18N.hant.hand["leviacor"] = "深淵水母王"; I18N.hans.hand["leviacor"] = "深渊水母王";
+I18N.hant.hand["voltara"] = "雷霆星君"; I18N.hans.hand["voltara"] = "雷霆星君";
+I18N.hant.hand["spectrion"] = "幽冥鬼王"; I18N.hans.hand["spectrion"] = "幽冥鬼王";
+I18N.hant.hand["bastionyx"] = "要塞岩神"; I18N.hans.hand["bastionyx"] = "要塞岩神";
+I18N.hant.hand["petalune"] = "花月仙后"; I18N.hans.hand["petalune"] = "花月仙后";
+I18N.hant.hand["noctilume"] = "夜光月靈"; I18N.hans.hand["noctilume"] = "夜光月灵";
+I18N.hant.hand["festibun"] = "節慶兔"; I18N.hans.hand["festibun"] = "节庆兔";
+I18N.hant.hand["aeternix"] = "永恆原神"; I18N.hans.hand["aeternix"] = "永恒原神";
+I18N.hant.hand["prismora"] = "稜鏡晶靈"; I18N.hans.hand["prismora"] = "棱镜晶灵";
+I18N.hant.hand["glintwisp"] = "閃光精靈"; I18N.hans.hand["glintwisp"] = "闪光精灵";
+I18N.hant.hand["frostfae"] = "霜雪仙子"; I18N.hans.hand["frostfae"] = "霜雪仙子";
+I18N.hant.hand["cindrix"] = "燼火精"; I18N.hans.hand["cindrix"] = "烬火精";
+I18N.hant.hand["geodyll"] = "晶洞小巨人"; I18N.hans.hand["geodyll"] = "晶洞小巨人";
+I18N.hant.hand["marinette"] = "海浪仙魟"; I18N.hans.hand["marinette"] = "海浪仙𫚉";
+I18N.hant.hand["thornelle"] = "荊棘樹精"; I18N.hans.hand["thornelle"] = "荆棘树精";
+I18N.hant.hand["zappix"] = "電光雀"; I18N.hans.hand["zappix"] = "电光雀";
+I18N.hant.hand["umbrelle"] = "影傘精"; I18N.hans.hand["umbrelle"] = "影伞精";
+I18N.hant.hand["embertail"] = "焰尾獸"; I18N.hans.hand["embertail"] = "焰尾兽";
+I18N.hant.hand["aqualith"] = "水晶海蛇"; I18N.hans.hand["aqualith"] = "水晶海蛇";
+I18N.hant.exact["Join a team!"] = "加入隊伍！"; I18N.hans.exact["Join a team!"] = "加入队伍！";
+I18N.hant.exact["Pick one of three teams. Moves of your team's type hit 25% harder!"] = "選一個隊伍。和隊伍同屬性的招式威力多 25%！"; I18N.hans.exact["Pick one of three teams. Moves of your team's type hit 25% harder!"] = "选一个队伍。和队伍同属性的招式威力多 25%！";
+I18N.hant.exact["Team Water"] = "水之隊"; I18N.hans.exact["Team Water"] = "水之队";
+I18N.hant.exact["Team Electric"] = "電之隊"; I18N.hans.exact["Team Electric"] = "电之队";
+I18N.hant.exact["Team Red"] = "紅之隊"; I18N.hans.exact["Team Red"] = "红之队";
+I18N.hant.exact["Legendary \u00b7 on a glowing altar in the far corner of Breezy Bluffs \u00b7 Lv 500"] = "傳說 · 在微風崖遠方角落的發光祭壇上 · Lv 500"; I18N.hans.exact["Legendary \u00b7 on a glowing altar in the far corner of Breezy Bluffs \u00b7 Lv 500"] = "传说 · 在微风崖远方角落的发光祭坛上 · Lv 500";
+I18N.hant.exact["Legendary \u00b7 on a glowing altar in the far corner of Sunny Meadow \u00b7 Lv 500"] = "傳說 · 在陽光草原遠方角落的發光祭壇上 · Lv 500"; I18N.hans.exact["Legendary \u00b7 on a glowing altar in the far corner of Sunny Meadow \u00b7 Lv 500"] = "传说 · 在阳光草原远方角落的发光祭坛上 · Lv 500";
+I18N.hant.exact["Legendary \u00b7 on a glowing altar at the far end of Lava Island \u00b7 Lv 500"] = "傳說 · 在熔岩島最遠處的發光祭壇上 · Lv 500"; I18N.hans.exact["Legendary \u00b7 on a glowing altar at the far end of Lava Island \u00b7 Lv 500"] = "传说 · 在熔岩岛最远处的发光祭坛上 · Lv 500";
+I18N.hant.exact["Legendary \u00b7 in the deepest water of Misty Marsh (swim out!) \u00b7 Lv 500"] = "傳說 · 在迷霧沼澤最深的水裡（游過去！） · Lv 500"; I18N.hans.exact["Legendary \u00b7 in the deepest water of Misty Marsh (swim out!) \u00b7 Lv 500"] = "传说 · 在迷雾沼泽最深的水里（游过去！） · Lv 500";
+I18N.hant.exact["Legendary \u00b7 on a glowing altar in the far corner of Crystal Peak \u00b7 Lv 500"] = "傳說 · 在水晶峰遠方角落的發光祭壇上 · Lv 500"; I18N.hans.exact["Legendary \u00b7 on a glowing altar in the far corner of Crystal Peak \u00b7 Lv 500"] = "传说 · 在水晶峰远方角落的发光祭坛上 · Lv 500";
+I18N.hant.exact["Legendary \u00b7 on a glowing altar in the far corner of Old Orchard \u00b7 Lv 500"] = "傳說 · 在古老果園遠方角落的發光祭壇上 · Lv 500"; I18N.hans.exact["Legendary \u00b7 on a glowing altar in the far corner of Old Orchard \u00b7 Lv 500"] = "传说 · 在古老果园远方角落的发光祭坛上 · Lv 500";
+I18N.hant.exact["Legendary \u00b7 on a glowing altar in the far corner of Stony Ridge \u00b7 Lv 500"] = "傳說 · 在岩石山脊遠方角落的發光祭壇上 · Lv 500"; I18N.hans.exact["Legendary \u00b7 on a glowing altar in the far corner of Stony Ridge \u00b7 Lv 500"] = "传说 · 在岩石山脊远方角落的发光祭坛上 · Lv 500";
+I18N.hant.exact["Legendary \u00b7 on a glowing altar in the far corner of Whisper Thicket \u00b7 Lv 500"] = "傳說 · 在低語樹叢遠方角落的發光祭壇上 · Lv 500"; I18N.hans.exact["Legendary \u00b7 on a glowing altar in the far corner of Whisper Thicket \u00b7 Lv 500"] = "传说 · 在低语树丛远方角落的发光祭坛上 · Lv 500";
+I18N.hant.exact["Mythical \u00b7 appears only at night (8 pm to 6 am) beside the spring in Sunny Meadow \u00b7 Lv 600"] = "幻之怪獸 · 只在晚上（晚上 8 點到早上 6 點）出現在陽光草原的泉水旁 · Lv 600"; I18N.hans.exact["Mythical \u00b7 appears only at night (8 pm to 6 am) beside the spring in Sunny Meadow \u00b7 Lv 600"] = "幻之怪兽 · 只在晚上（晚上 8 点到早上 6 点）出现在阳光草原的泉水旁 · Lv 600";
+I18N.hant.exact["Mythical \u00b7 appears only on weekends near the middle of Sunny Meadow \u00b7 Lv 600"] = "幻之怪獸 · 只在週末出現在陽光草原中間附近 · Lv 600"; I18N.hans.exact["Mythical \u00b7 appears only on weekends near the middle of Sunny Meadow \u00b7 Lv 600"] = "幻之怪兽 · 只在周末出现在阳光草原中间附近 · Lv 600";
+I18N.hant.exact["Mythical \u00b7 appears by the BOSS building after you catch all 16 legendaries \u00b7 Lv 600"] = "幻之怪獸 · 抓到全部 16 隻傳說怪獸後，出現在首領建築旁 · Lv 600"; I18N.hans.exact["Mythical \u00b7 appears by the BOSS building after you catch all 16 legendaries \u00b7 Lv 600"] = "幻之怪兽 · 抓到全部 16 只传说怪兽后，出现在首领建筑旁 · Lv 600";
+I18N.hant.exact["Mythical \u00b7 appears near the Crystal Peak teleport hole after you smash 100 crystals \u00b7 Lv 600"] = "幻之怪獸 · 敲碎 100 顆水晶後，出現在水晶峰的傳送洞附近 · Lv 600"; I18N.hans.exact["Mythical \u00b7 appears near the Crystal Peak teleport hole after you smash 100 crystals \u00b7 Lv 600"] = "幻之怪兽 · 敲碎 100 颗水晶后，出现在水晶峰的传送洞附近 · Lv 600";
+I18N.hant.exact["Mythical \u00b7 appears near the Sunny Meadow teleport hole after you find every hidden item \u00b7 Lv 600"] = "幻之怪獸 · 找到所有隱藏道具後，出現在陽光草原的傳送洞附近 · Lv 600"; I18N.hans.exact["Mythical \u00b7 appears near the Sunny Meadow teleport hole after you find every hidden item \u00b7 Lv 600"] = "幻之怪兽 · 找到所有隐藏道具后，出现在阳光草原的传送洞附近 · Lv 600";
+I18N.hant.exact["Mythical \u00b7 hides in the hardest-to-reach corner of Frostspire Mountain \u00b7 Lv 600"] = "幻之怪獸 · 躲在霜尖山最難到達的角落 · Lv 600"; I18N.hans.exact["Mythical \u00b7 hides in the hardest-to-reach corner of Frostspire Mountain \u00b7 Lv 600"] = "幻之怪兽 · 躲在霜尖山最难到达的角落 · Lv 600";
+I18N.hant.exact["Mythical \u00b7 hides at the far end of Lava Island \u00b7 Lv 600"] = "幻之怪獸 · 躲在熔岩島的最遠處 · Lv 600"; I18N.hans.exact["Mythical \u00b7 hides at the far end of Lava Island \u00b7 Lv 600"] = "幻之怪兽 · 躲在熔岩岛的最远处 · Lv 600";
+I18N.hant.exact["Mythical \u00b7 hides in the deepest dead end of the Underground Caves \u00b7 Lv 600"] = "幻之怪獸 · 躲在地下洞窟最深的死路裡 · Lv 600"; I18N.hans.exact["Mythical \u00b7 hides in the deepest dead end of the Underground Caves \u00b7 Lv 600"] = "幻之怪兽 · 躲在地下洞窟最深的死路里 · Lv 600";
+I18N.hant.exact["Mythical \u00b7 in the deepest water of Lakeshore (swim out!) \u00b7 Lv 600"] = "幻之怪獸 · 在湖畔最深的水裡（游過去！） · Lv 600"; I18N.hans.exact["Mythical \u00b7 in the deepest water of Lakeshore (swim out!) \u00b7 Lv 600"] = "幻之怪兽 · 在湖畔最深的水里（游过去！） · Lv 600";
+I18N.hant.exact["Mythical \u00b7 hides in the farthest corner of Misty Marsh \u00b7 Lv 600"] = "幻之怪獸 · 躲在迷霧沼澤最遠的角落 · Lv 600"; I18N.hans.exact["Mythical \u00b7 hides in the farthest corner of Misty Marsh \u00b7 Lv 600"] = "幻之怪兽 · 躲在迷雾沼泽最远的角落 · Lv 600";
+I18N.hant.exact["Mythical \u00b7 hidden somewhere in Breezy Bluffs (look for a purple twinkle) \u00b7 Lv 600"] = "幻之怪獸 · 藏在微風崖的某處（找找紫色的閃光） · Lv 600"; I18N.hans.exact["Mythical \u00b7 hidden somewhere in Breezy Bluffs (look for a purple twinkle) \u00b7 Lv 600"] = "幻之怪兽 · 藏在微风崖的某处（找找紫色的闪光） · Lv 600";
+I18N.hant.exact["Mythical \u00b7 hidden somewhere in Old Orchard (look for a purple twinkle) \u00b7 Lv 600"] = "幻之怪獸 · 藏在古老果園的某處（找找紫色的閃光） · Lv 600"; I18N.hans.exact["Mythical \u00b7 hidden somewhere in Old Orchard (look for a purple twinkle) \u00b7 Lv 600"] = "幻之怪兽 · 藏在古老果园的某处（找找紫色的闪光） · Lv 600";
+I18N.hant.exact["Mythical \u00b7 hidden somewhere in Ember Hollow (look for a purple twinkle) \u00b7 Lv 600"] = "幻之怪獸 · 藏在餘燼谷的某處（找找紫色的閃光） · Lv 600"; I18N.hans.exact["Mythical \u00b7 hidden somewhere in Ember Hollow (look for a purple twinkle) \u00b7 Lv 600"] = "幻之怪兽 · 藏在余烬谷的某处（找找紫色的闪光） · Lv 600";
+I18N.hant.exact["Mythical \u00b7 hidden somewhere in Misty Marsh (look for a purple twinkle) \u00b7 Lv 600"] = "幻之怪獸 · 藏在迷霧沼澤的某處（找找紫色的閃光） · Lv 600"; I18N.hans.exact["Mythical \u00b7 hidden somewhere in Misty Marsh (look for a purple twinkle) \u00b7 Lv 600"] = "幻之怪兽 · 藏在迷雾沼泽的某处（找找紫色的闪光） · Lv 600";
+TPL_SRC.unshift("^(.+) moves \\+25%$"); I18N.hant.tpl.unshift("$1 招式 +25%"); I18N.hans.tpl.unshift("$1 招式 +25%");
+TPL_SRC.unshift("^Welcome to (.+)! Your (.+) moves now hit 25% harder\\.$"); I18N.hant.tpl.unshift("歡迎加入$1！你的$2招式威力多了 25%。"); I18N.hans.tpl.unshift("欢迎加入$1！你的$2招式威力多了 25%。");
+TPL_SRC.unshift("^On a glowing altar, the legendary (.+) awoke!$"); I18N.hant.tpl.unshift("發光的祭壇上，傳說的 $1 甦醒了！"); I18N.hans.tpl.unshift("发光的祭坛上，传说的 $1 苏醒了！");
+TPL_SRC.unshift("^Something shimmered\\.\\.\\. the mythical (.+) appeared!$"); I18N.hant.tpl.unshift("有東西閃了一下……幻之 $1 出現了！"); I18N.hans.tpl.unshift("有东西闪了一下……幻之 $1 出现了！");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
@@ -2995,6 +3271,7 @@ function start(data) {
   if (false && !S.giftLegendStones && S.party.length) { const legs = [...new Set([...S.party, ...S.box].map(m => m.sp).filter(k => SP[k].legend && SP[k].mega))]; legs.forEach(k => giveStone(k));
     if (legs.length) setTimeout(() => { $('#hint').textContent = `Your legendaries can Mega Evolve now! You got ${legs.map(k => stoneName(k)).join(', ')}.`; renderStatus(); }, 4600); }
   S.giftLegendStones = true; save(); Music.label();
+  if (S.party.length && !S.team && S.mode !== 'start') showTeamPick();
   { const hm = (location.hash || '').match(/challenge=([0-9A-Za-z_\-]+)/);
     if (hm && S.party.length) { const r = addFriendCode(decodeURIComponent(hm[1])); setTimeout(() => { $('#hint').textContent = r; }, 2000);
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
