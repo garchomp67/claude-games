@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Kitchen Table: grown-ups assign K-5 math; kids do math, write and read books, learn science and social studies, then earn Choice Time with Balloon Pop, videos and art.">
+<meta name="description" content="Kitchen Table: grown-ups assign K-5 math; kids do math, write and read books, learn science and social studies, then earn coins, stickers and Choice Time: coach dress-up, art, comics, music, puzzles, blocks, dancing and Balloon Pop.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body><title>Kitchen Table</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -167,6 +167,108 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .pageno{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem}
 .empty{border:3px dashed var(--line);border-radius:16px;padding:24px;text-align:center;color:var(--muted)}
 
+
+.fun-top{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.coin-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:2px solid #e8b923;background:#fff7d6;color:#7a5200;font-weight:700}
+.coin-pill b{font-size:1.05rem}.coin-pill .coin-svg{flex:none}
+.book-btn{display:inline-flex;gap:6px;align-items:center}
+.book-btn[aria-pressed="true"],.coin-pill[aria-pressed="true"]{background:var(--pencil-soft);border-color:var(--pencil)}
+.coin-toast{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:16px;background:#fff7d6;border:2px solid #e8b923;color:#5c3d00;animation:pop .4s}
+.coin-toast b{font-size:1.1rem}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.wallet{display:flex;flex-direction:column;gap:10px;margin:8px 0 16px}
+.wallet-row{display:flex;align-items:center;gap:16px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--paper)}
+.wallet-row>div:last-child{display:flex;flex-direction:column}
+.coin-stack{display:flex;min-width:200px}.coin-stack>span{margin-left:-46px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}.coin-stack>span:first-child{margin-left:0}
+.ghost-coin{opacity:.25;filter:grayscale(1)}
+.earn-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-bottom:12px}
+.earn-list span{padding:8px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.sticker{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#fff;font-size:36px;line-height:1;border:4px solid #fff;
+  box-shadow:0 0 0 3px var(--c),0 4px 8px rgba(0,0,0,.2);transform:rotate(var(--r))}
+.sticker.big{width:52px;height:52px;font-size:30px}
+.sticker.empty{background:transparent;border:3px dashed var(--line);box-shadow:none;color:var(--muted);font:700 1.6rem var(--f-display)}
+.book h3{margin:14px 0 6px}
+.stick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:12px}
+.stick-slot{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:14px 8px;border-radius:18px;border:2px dashed var(--line);background:var(--paper)}
+.stick-slot.got{border-style:solid;background:color-mix(in srgb,#fff7d6 60%,var(--paper))}
+.stick-slot b{font:600 1rem var(--f-display)}.stick-slot span:last-child{font-size:.8rem;color:var(--muted)}
+.stick-pick{font-size:1.6rem;padding:4px 10px;line-height:1.2}
+.stick-page{position:relative;margin-top:8px;height:360px;border-radius:18px;border:3px solid var(--line);background:repeating-linear-gradient(#fffdf6 0 31px,#e9eef8 31px 32px);overflow:hidden}
+.stick-page[data-sel]:not([data-sel=""]){cursor:copy}
+.stick-page span{position:absolute;transform:translate(-50%,-50%) rotate(var(--r));font-size:44px;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.25));pointer-events:none}
+.stamp-page{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;padding:16px;border-radius:18px;background:#fbf6ea;border:2px solid #e6dcc3}
+.stamp-ink{position:relative;display:flex;flex-direction:column;align-items:center;color:var(--c);transform:rotate(var(--r));opacity:.9}
+.stamp-ink svg{width:130px;height:130px}
+.stamp-ic{position:absolute;top:44px;font-size:38px;filter:saturate(.7)}
+.stamp-ink b{margin-top:-6px;text-align:center;font:600 .9rem var(--f-display);max-width:150px}
+.ct-ic{font-size:2.6rem;line-height:1}
+.choice-tile{min-height:140px}
+.cav{position:relative;border-radius:24px;background:color-mix(in srgb,var(--c) 14%,white);overflow:hidden;flex:none}
+.cav.round{border-radius:50%}
+.cav-in{position:absolute;inset:0}
+.cav.round .cav-in{transform:scale(1.12) translateY(5%)}
+.cav img{width:100%;height:100%;object-fit:contain;display:block;user-select:none}
+.cav-i{position:absolute;transform:translate(-50%,-50%);line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.cav-s{position:absolute;transform:translate(-50%,-50%);line-height:1;opacity:.85}
+.cav-fx{position:absolute;transform:translate(-50%,-50%);line-height:1;animation:twinkle 1.6s ease-in-out infinite}
+@keyframes twinkle{50%{transform:translate(-50%,-50%) scale(1.35);opacity:.55}}
+.coach-pic{display:grid;place-items:center}
+.coach-pic .cav{width:100%!important;height:100%!important;background:transparent}
+.dress{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:20px;align-items:start}
+@media (max-width:700px){.dress{grid-template-columns:1fr}}
+.dress-left{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cav.big{box-shadow:0 0 0 5px var(--c)}
+.seg-row{display:inline-flex;flex-wrap:wrap;gap:6px}
+.dress-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}
+.dress-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:16px;text-align:center}
+.dress-item .e{font-size:2.4rem;line-height:1}.dress-item.on{outline:4px solid var(--t-games);outline-offset:-2px}
+.dress-item .small{display:inline-flex;align-items:center;gap:4px}
+.mus-grid{display:grid;grid-template-columns:52px repeat(16,minmax(0,1fr));gap:3px;margin:10px 0;max-width:900px}
+.mus-lab{font-size:.75rem;font-weight:700;color:var(--muted);align-self:center}
+.mus-cell{height:28px;min-height:0;padding:0;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--c) 10%,white);box-shadow:none}
+.mus-cell.beat{border-left:3px solid color-mix(in srgb,var(--c) 40%,white)}
+.mus-cell.on{background:var(--c);border-color:var(--c)}
+.mus-cell.now{outline:3px solid #1d2b4f;outline-offset:-1px}
+.comic-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.comic-strip.mini{gap:3px;margin:0}
+.comic-cell{display:flex;flex-direction:column;gap:6px}
+.comic-panel{position:relative;aspect-ratio:4/3;border:4px solid #1d2b4f;border-radius:6px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.comic-strip.mini .comic-panel{border-width:2px}
+.comic-panel img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.bubble-say{position:absolute;max-width:46%;padding:6px 10px;border-radius:16px;background:#fff;border:2.5px solid #1d2b4f;font:600 .95rem var(--f-display);color:#1d2b4f;line-height:1.2;z-index:1}
+.comic-strip.mini .bubble-say{font-size:.45rem;padding:2px 4px;border-width:1px}
+.bubble-say.top-left{top:6%;left:5%}.bubble-say.top-right{top:6%;right:5%}.bubble-say.bottom-left{bottom:6%;left:5%}.bubble-say.bottom-right{bottom:6%;right:5%}
+.bubble-edit input{flex:1;min-width:0}
+.comic-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px}
+.comic-card{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px}
+.puz-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.puz-pic{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:14px}
+.puz-pic img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:#fff}
+.puz-area{position:relative;margin-top:8px;touch-action:none;user-select:none}
+.puz-board{position:absolute;border:3px dashed var(--line);border-radius:8px;box-sizing:border-box;background-color:rgba(255,255,255,.6)}
+.puz-piece{position:absolute;box-shadow:0 2px 6px rgba(0,0,0,.35);border-radius:4px;cursor:grab;touch-action:none;background-repeat:no-repeat}
+.puz-piece.drag{cursor:grabbing;box-shadow:0 8px 18px rgba(0,0,0,.4);transform:scale(1.04)}
+.puz-piece.locked{box-shadow:none;border-radius:0;cursor:default}
+.puz-full{max-width:min(100%,520px);border-radius:12px;object-fit:contain}
+.blk-pick{width:38px;height:38px;padding:0;border-radius:8px;background:var(--c);color:#fff;font-weight:800;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}
+.blk-pick[aria-pressed="true"]{outline:3px solid #1d2b4f;outline-offset:2px}
+#blk-cv{display:block;width:100%;height:auto;touch-action:none;cursor:pointer}
+.blk-thumb{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.dance{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px;margin:10px 0}
+.dance-side{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:220px}
+.dance-prompt{width:130px;height:130px;border-radius:28px;display:grid;place-items:center;font-size:5rem;font-weight:800;background:var(--paper);border:4px solid var(--line);color:#7a3fb8}
+.dance-prompt.show{animation:pop .2s}.dance-prompt.hit{background:#d9f7e6;border-color:#1f9a63;color:#1f9a63}
+.dance-bar{width:220px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.dance-bar i{display:block;height:100%;background:#7a3fb8;transition:width .3s}
+.dance-pad{display:grid;grid-template-columns:repeat(4,minmax(0,96px));gap:12px;justify-content:center;margin-top:8px}
+.dance-btn{height:90px;font-size:2.6rem;font-weight:800;border-radius:20px;touch-action:manipulation}
+.dance-btn.good{background:#1f9a63;color:#fff}.dance-btn.bad{background:#d9472f;color:#fff}
+.dance-coach{transition:transform .15s}
+.dance[data-on="true"] .dance-coach{animation:bounce .6s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-8px)}}
+.dance-coach.mv-left{animation:mvl .45s!important}.dance-coach.mv-right{animation:mvr .45s!important}.dance-coach.mv-up{animation:mvu .45s!important}.dance-coach.mv-down{animation:mvd .45s!important}.dance-coach.mv-miss{animation:mvm .4s!important}
+@keyframes mvl{50%{transform:translateX(-30px) rotate(-14deg)}}@keyframes mvr{50%{transform:translateX(30px) rotate(14deg)}}
+@keyframes mvu{50%{transform:translateY(-40px) scale(1.05)}}@keyframes mvd{50%{transform:translateY(16px) scale(1.08,.88)}}@keyframes mvm{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.big-num{font:700 2.4rem var(--f-display);margin:6px 0}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -2480,7 +2582,7 @@ Object.assign(ICON, {
   choice:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="3"/></svg>',
   art:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.8 2-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><path d="M7.5 11h.01M10 7h.01M14.5 7h.01M17 10.5h.01" stroke-width="3"/></svg>'
 });
-const CHOICE_TABS = ['choice', 'games', 'videos', 'art'];
+const CHOICE_TABS = ['choice', 'games', 'videos', 'art', 'dress', 'music', 'comic', 'puzzle', 'blocks', 'dance'];
 // What the kid still has to do today before Choice Time opens
 function choiceLeft(kidId) {
   const out = [];
@@ -2504,7 +2606,7 @@ function choiceSteps(kidId) {
 function choiceLockedView(kid) {
   const steps = choiceSteps(kid.id);
   return `<div class="stage"><div class="lock-big">${ICON.lock}</div><h2>Choice Time is almost here!</h2>
-    <p class="muted">Do these first. Then Balloon Pop, videos and art all open up.</p>
+    <p class="muted">Do these first. Then all of Choice Time opens up: Balloon Pop, dress-up, art, comics, music, puzzles, blocks, dancing and videos.</p>
     <div class="choice-steps">${steps.map(s => `<div class="choice-step ${s.done ? 'done' : ''}"><span class="tick">${s.done ? '✓' : ''}</span><span>${esc(s.text)}</span>
       ${s.done ? '<span class="small muted">Done</span>' : `<button class="primary" data-act="tab" data-id="${s.tab}">Go</button>`}</div>`).join('')}</div></div>`;
 }
@@ -2515,14 +2617,20 @@ function choiceNote(kidId) {
     : `<div class="row" style="justify-content:center"><button class="primary big" data-act="tab" data-id="choice">Choice Time is open! Go</button></div>`;
 }
 function choiceHome(kid) {
-  const tile = (id, title, sub, color) => `<button class="choice-tile" style="--c:${color}" data-act="tab" data-id="${id}">${ICON[id]}<b>${title}</b><span>${sub}</span></button>`;
-  const art = (S.art?.[kid.id] || []).length;
+  const tile = (id, icon, title, sub, color) => `<button class="choice-tile" style="--c:${color}" data-act="tab" data-id="${id}"><span class="ct-ic">${icon}</span><b>${title}</b><span>${sub}</span></button>`;
+  const art = (S.art?.[kid.id] || []).length, n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
   return `<div class="row between"><h2>Choice Time!</h2><span class="pill done">You earned it, ${esc(kid.name)}!</span></div>
     <p class="muted">Pick anything you want to do.</p>
     <div class="choice-grid">
-      ${tile('games', 'Balloon Pop', `Pop balloons, win presents · ${S.presents?.[kid.id] || 0} so far`, 'var(--t-games)')}
-      ${tile('videos', 'Videos', S.videos?.on ? `${Math.ceil(videoRemain(kid.id) / 60)} min left today` : 'Turned off by a grown-up', 'var(--t-videos)')}
-      ${tile('art', 'Art', art ? `${art} drawing${art === 1 ? '' : 's'} so far` : 'Paint, spray and stamp', 'var(--t-art)')}
+      ${tile('games', '🎈', 'Balloon Pop', `Pop balloons, win presents · ${S.presents?.[kid.id] || 0} so far`, 'var(--t-games)')}
+      ${tile('dress', '👑', 'Dress up your coach', `Spend your coins · ${coinState(kid.id).bal} coins`, '#d9407f')}
+      ${tile('art', '🎨', 'Art', art ? `${n(art, 'drawing')} so far` : 'Paint, spray and stamp', 'var(--t-art)')}
+      ${tile('comic', '💬', 'Comic maker', `${n(comicList(kid.id).length, 'comic')}`, '#e8690f')}
+      ${tile('music', '🎵', 'Music maker', `${n((S.songs?.[kid.id] || []).length, 'song')}`, '#3d6df2')}
+      ${tile('puzzle', '🧩', 'Jigsaw puzzles', `${n(S.puzzles?.[kid.id] || 0, 'puzzle')} finished`, '#1f9a63')}
+      ${tile('blocks', '🧱', 'Block builder', `${n((S.builds?.[kid.id] || []).length, 'build')}`, '#c2410c')}
+      ${tile('dance', '🕺', 'Dance party', `Best score: ${S.danceBest?.[kid.id] || 0}`, '#7a3fb8')}
+      ${tile('videos', '📺', 'Videos', S.videos?.on ? `${Math.ceil(videoRemain(kid.id) / 60)} min left today` : 'Turned off by a grown-up', 'var(--t-videos)')}
     </div>`;
 }
 const choiceBack = `<div class="row"><button class="ghost" data-act="tab" data-id="choice">← Choice Time</button></div>`;
@@ -2540,20 +2648,28 @@ function artPen() { return ui.artPen ||= { tool:'brush', col:'#3d6df2', size:8, 
 const artList = kidId => { S.art ||= {}; return S.art[kidId] ||= []; };
 function artView(kid) {
   const list = artList(kid.id);
-  if (ui.art) {
-    const d = list.find(x => x.id === ui.art); if (!d) { ui.art = null; return artView(kid); }
-    const pen = artPen();
-    return `<div class="row between"><button class="ghost" data-act="art-close">← My art</button><span class="small muted" id="art-saved">${window.saveFailed ? 'Could not save. This device is out of space.' : 'Saved'}</span></div>
+  if (ui.art) { const d = artTarget(); if (!d) { ui.art = null; return artView(kid); } return artStudio(d); }
+  return artWall(kid, list);
+}
+// The drawing being edited: an Art drawing, or a comic panel
+function artTarget() {
+  if (ui.comicPanel) { const c = (S.comics?.[ui.kid] || []).find(x => x.id === ui.comicPanel.c); return c?.panels[ui.comicPanel.p] || null; }
+  return ui.art ? artList(ui.kid).find(x => x.id === ui.art) || null : null;
+}
+function artStudio(d) {
+    const pen = artPen(), comic = !!ui.comicPanel;
+    return `<div class="row between">${comic ? `<button class="ghost" data-act="comic-panel-done">← Back to my comic</button><b>Panel ${ui.comicPanel.p + 1}</b>` : `<button class="ghost" data-act="art-close">← My art</button>`}<span class="small muted" id="art-saved">${window.saveFailed ? 'Could not save. This device is out of space.' : 'Saved'}</span></div>
       <div class="art-bar">${ART_TOOLS.map(([id, l]) => `<button data-act="art-tool" data-id="${id}" aria-pressed="${pen.tool === id}">${l}</button>`).join('')}</div>
       ${pen.tool === 'stamp' ? `<div class="art-bar">${ART_STAMPS.map(s => `<button class="stamp" data-act="art-stamp" data-id="${s}" aria-pressed="${pen.stamp === s}">${s}</button>`).join('')}</div>` : ''}
       ${pen.tool === 'rainbow' || pen.tool === 'eraser' || pen.tool === 'stamp' ? '' : `<div class="art-bar">${ART_COLORS.map(c => `<button class="swatch" style="--c:${c}" data-act="art-col" data-id="${c}" aria-label="Color" aria-pressed="${pen.col === c}"></button>`).join('')}</div>`}
       <div class="art-bar">${pen.tool === 'fill' ? '<span class="small muted">Tap a space to fill it with color.</span>' : [[4, 'Small'], [10, 'Medium'], [22, 'Big']].map(([sz, l]) => `<button class="size" data-act="art-size" data-id="${sz}" aria-pressed="${pen.size === sz}" aria-label="${l}"><i style="width:${Math.min(sz, 16) + 4}px;height:${Math.min(sz, 16) + 4}px"></i></button>`).join('')}
         <span class="tool-gap"></span><button data-act="art-undo">Undo</button>
         <button data-act="stylus" aria-pressed="${!!S.stylusOnly}">${S.stylusOnly ? 'Stylus only: on' : 'Stylus only: off'}</button>
-        <button class="ghost danger" data-act="art-del">${ui.confirm === 'art' ? 'Delete this drawing?' : 'Delete'}</button></div>
+        ${comic ? '' : `<button class="ghost danger" data-act="art-del">${ui.confirm === 'art' ? 'Delete this drawing?' : 'Delete'}</button>`}</div>
       ${ui.artIdea ? `<p class="art-idea">Idea: draw <b>${esc(ui.artIdea)}</b>!</p>` : ''}
       <div class="art-wrap"><canvas id="art-cv" aria-label="Drawing paper"></canvas></div>`;
-  }
+}
+function artWall(kid, list) {
   return `<div class="row between"><h2>Art studio</h2><span class="pill going">${list.length} drawing${list.length === 1 ? '' : 's'}</span></div>
     <div class="row"><button class="primary big" data-act="art-new" ${list.length >= ART_MAX ? 'disabled' : ''}>New drawing</button>
       <button data-act="art-idea">${ICON.art} Give me an idea</button>
@@ -2575,7 +2691,7 @@ function artBuffer(d) {
   return artBuf;
 }
 function setupArt() {
-  const cv = document.getElementById('art-cv'), d = artList(ui.kid).find(x => x.id === ui.art); if (!cv || !d) return;
+  const cv = document.getElementById('art-cv'), d = artTarget(); if (!cv || !d) return;
   cv.width = ART_W; cv.height = ART_H; const c = cv.getContext('2d', { willReadFrequently:true });
   c.lineCap = 'round'; c.lineJoin = 'round';
   const buf = artBuffer(d); c.drawImage(buf.cv, 0, 0);
@@ -2628,7 +2744,7 @@ function artFill(c, x, y, hex) {
   c.putImageData(im, 0, 0);
 }
 function artSave(cv) {
-  const d = artList(ui.kid).find(x => x.id === ui.art); if (!d) return;
+  const d = artTarget(); if (!d) return;
   if (artBuf && artBuf.id === d.id) artBuf.cv.getContext('2d').drawImage(cv, 0, 0);
   d.img = cv.toDataURL('image/jpeg', .82); d.t = Date.now(); save();
   const s = document.getElementById('art-saved'); if (s) s.textContent = window.saveFailed ? 'Could not save. This device is out of space.' : 'Saved';
@@ -2643,7 +2759,7 @@ const ART_ACTS = {
   'art-col': id => { const p = artPen(); p.col = id; if (p.tool === 'eraser' || p.tool === 'rainbow' || p.tool === 'stamp') p.tool = 'brush'; },
   'art-size': id => { artPen().size = +id; },
   'art-stamp': id => { artPen().stamp = id; },
-  'art-undo': () => { const d = artList(ui.kid).find(x => x.id === ui.art), last = artUndo.pop(); if (!d || !last || !artBuf || artBuf.id !== d.id) return;
+  'art-undo': () => { const d = artTarget(), last = artUndo.pop(); if (!d || !last || !artBuf || artBuf.id !== d.id) return;
     artBuf.cv.getContext('2d').putImageData(last, 0, 0); d.img = artBuf.cv.toDataURL('image/jpeg', .82); d.t = Date.now(); save(); },
   'art-del': () => { if (ui.confirm !== 'art') { ui.confirm = 'art'; return; } const list = artList(ui.kid), i = list.findIndex(x => x.id === ui.art);
     if (i >= 0) list.splice(i, 1); ui.art = null; ui.confirm = null; save(); },
@@ -2652,6 +2768,501 @@ const ART_ACTS = {
 };
 
 /*CHOICE-END*/
+/*FUN-START*/
+/* ---------- Coins, sticker book, stamp book ---------- */
+const PLAY_CAP = 30;   // most coins a kid can earn from Choice Time play in one day
+const COIN_RATES = [['setsDone', 10, 'math set'], ['perfect', 5, 'perfect math score'], ['read', 5, 'book read'], ['books', 5, 'book written'],
+  ['sciLessons', 5, 'science lesson'], ['socLessons', 5, 'social studies lesson'], ['sciTopics', 25, 'science topic'], ['socTopics', 25, 'social studies topic'],
+  ['presents', 1, 'Balloon Pop present'], ['levels', 3, 'Balloon Pop level'], ['art', 2, 'drawing']];
+function coinState(id) { S.coins ||= {}; return S.coins[id] ||= { bal:10, total:10, seen:{}, day:'', today:0 }; }
+function earnCoins(kidId, n, why, play) {
+  if (!kidId || n <= 0) return 0; const cs = coinState(kidId);
+  if (play) { if (cs.day !== dayISO(0)) { cs.day = dayISO(0); cs.today = 0; } n = Math.min(n, PLAY_CAP - cs.today); if (n <= 0) { ui.coinToast = { n:0, why:'You earned all your Choice Time coins today. Do lessons for more!' }; return 0; } cs.today += n; }
+  cs.bal += n; cs.total += n; ui.coinToast = { n, why }; save(); return n;
+}
+function coinCheck(kidId, k) {   // pay coins for new work, by comparing with what was already paid
+  const cs = coinState(kidId); let n = 0; const why = [];
+  for (const [key, rate, name] of COIN_RATES) { const v = +k[key] || 0, was = cs.seen[key] || 0;
+    if (v > was) { n += (v - was) * rate; why.push(`${v - was} ${name}${v - was > 1 ? 's' : ''}`); cs.seen[key] = v; } }
+  if (n) { cs.bal += n; cs.total += n; ui.coinToast = { n, why:why.join(', ') }; save(); }
+}
+// Claude Games coins: gold 100, silver 50, bronze 10, copper 1
+const COIN_KINDS = [[100, 'Gold', '#ffe58a', '#e8b923', '#9c6f00'], [50, 'Silver', '#ffffff', '#c9d0da', '#6f7987'], [10, 'Bronze', '#f6c08f', '#c97a3a', '#7a3f12'], [1, 'Copper', '#f7a98e', '#c8573a', '#7c2a16']];
+let coinUid = 0;
+function coinSvg(v, px, label = true) {
+  const k = COIN_KINDS.find(x => x[0] === v) || COIN_KINDS[0], id = 'cg' + (coinUid++);
+  return `<svg class="coin-svg" width="${px}" height="${px}" viewBox="0 0 100 100" aria-label="${k[1]} coin worth ${v}"><defs>
+    <radialGradient id="${id}g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${k[2]}"/><stop offset=".6" stop-color="${k[3]}"/><stop offset="1" stop-color="${k[4]}"/></radialGradient>
+    <path id="${id}a" d="M 20 52 A 30 30 0 0 1 80 52"/></defs>
+    <circle cx="50" cy="50" r="48" fill="${k[4]}"/><circle cx="50" cy="50" r="44" fill="url(#${id}g)"/>
+    <circle cx="50" cy="50" r="37" fill="none" stroke="${k[4]}" stroke-width="1.5" stroke-dasharray="2 2.5" opacity=".7"/>
+    ${label ? `<text font-size="10.5" font-weight="800" fill="${k[4]}" text-anchor="middle" letter-spacing=".6" font-family="Fredoka,system-ui,sans-serif"><textPath href="#${id}a" startOffset="50%">CLAUDE GAMES</textPath></text>
+    <text x="50" y="${v >= 100 ? 70 : 71}" font-size="${v >= 100 ? 26 : 30}" font-weight="800" fill="${k[4]}" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif">${v}</text>`
+      : `<text x="50" y="66" font-size="44" font-weight="800" fill="${k[4]}" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif">C</text>`}</svg>`;
+}
+const coinIcon = coinSvg(100, 20, false);
+function coinBreak(n) { return COIN_KINDS.map(([v]) => { const c = Math.floor(n / v); n -= c * v; return [v, c]; }); }
+function walletView(kid) {
+  const cs = coinState(kid.id), parts = coinBreak(cs.bal);
+  return `<div class="row between"><h2>${esc(kid.name)}'s coins</h2><span class="coin-pill">${coinIcon}<b>${cs.bal}</b></span></div>
+    <div class="wallet">${parts.map(([v, c]) => { const k = COIN_KINDS.find(x => x[0] === v);
+      return `<div class="wallet-row"><div class="coin-stack">${c ? Array.from({ length:Math.min(c, 8) }, (_, i) => `<span style="--i:${i}">${coinSvg(v, 74)}</span>`).join('') : `<span class="ghost-coin">${coinSvg(v, 74)}</span>`}</div>
+        <div><b>${c} ${k[1]}</b><span class="small muted">${k[1]} coins are worth ${v}</span></div></div>`; }).join('')}</div>
+    <h3>How to earn coins</h3>
+    <div class="earn-list"><span>Math set <b>+10</b></span><span>Perfect math score <b>+5</b></span><span>Science or Social Studies lesson <b>+5</b></span><span>Finish a whole topic <b>+25</b></span>
+      <span>Read a book to the end <b>+5</b></span><span>Write a book <b>+5</b></span><span>Great day stamp <b>+10</b></span><span>New sticker <b>+5</b></span>
+      <span>Balloon Pop level <b>+3</b>, each present <b>+1</b></span><span>Puzzles, songs, comics, blocks and dancing: up to <b>${PLAY_CAP}</b> a day</span></div>
+    <div class="row"><button class="primary" data-act="tab" data-id="dress">Spend coins on your coach</button></div>`;
+}
+
+// Stickers replace badges: same goals, each with a picture
+const STICKER_ART = { first:'🐣', perfect:'💯', five:'🤖', fifty:'🧠', author:'✏️', story:'📖', reader:'📗', worm:'🐛', libfive:'🧭', libfifteen:'🦸', liball:'🏛️',
+  gameon:'🎈', levelup:'🚀', viewer:'🎬', series:'📺', gifts10:'🎁', gifts50:'🎉', gifts150:'🥳', scifirst:'🧪', scitopic:'🔬', sci3:'🧑‍🔬', socfirst:'🏺', soctopic:'🌍',
+  artist:'🎨', gallery:'🖼️', champ:'🏆' };
+BADGES.push(
+  { id:'coins100', name:'Piggy Bank',     cat:'fun', color:'#c27a0a', how:'Earn 100 coins',                 test:k => k.coinsTotal >= 100 },
+  { id:'coins500', name:'Treasure Chest', cat:'fun', color:'#7a3fb8', how:'Earn 500 coins',                 test:k => k.coinsTotal >= 500 },
+  { id:'dress',    name:'Fashion Star',   cat:'fun', color:'#d9407f', how:'Buy something for your coach',   test:k => k.dressed >= 1 },
+  { id:'dress10',  name:'Big Closet',     cat:'fun', color:'#0f7c86', how:'Own 10 things for your coach',   test:k => k.dressed >= 10 },
+  { id:'dj',       name:'Music Maker',    cat:'fun', color:'#3d6df2', how:'Save a song in Music',           test:k => k.songs >= 1 },
+  { id:'comic',    name:'Comic Artist',   cat:'fun', color:'#e8690f', how:'Finish a comic',                 test:k => k.comics >= 1 },
+  { id:'puzzle',   name:'Puzzle Solver',  cat:'fun', color:'#1f9a63', how:'Finish a jigsaw puzzle',         test:k => k.puzzles >= 1 },
+  { id:'puzzle10', name:'Puzzle Master',  cat:'fun', color:'#d9472f', how:'Finish 10 jigsaw puzzles',       test:k => k.puzzles >= 10 },
+  { id:'builder',  name:'Builder',        cat:'fun', color:'#c2410c', how:'Save a build in Blocks',         test:k => k.builds >= 1 },
+  { id:'dancer',   name:'Dance Star',     cat:'fun', color:'#7a3fb8', how:'Score 20 in a dance party',      test:k => k.danceBest >= 20 },
+  { id:'stamp5',   name:'Stamp Collector', cat:'fun', color:'#0f7c86', how:'Collect 5 stamps',              test:k => k.stamps >= 5 },
+  { id:'greatday', name:'Great Day',      cat:'fun', color:'#1f9a63', how:'Finish all your work for a day', test:k => k.greatDays >= 1 });
+Object.assign(STICKER_ART, { coins100:'🐷', coins500:'💰', dress:'👑', dress10:'👗', dj:'🎵', comic:'💬', puzzle:'🧩', puzzle10:'🏅', builder:'🧱', dancer:'🕺', stamp5:'📬', greatday:'🌟' });
+const _kidStats = kidStats;
+kidStats = function (id) {
+  const k = _kidStats(id);
+  return Object.assign(k, { coinsTotal:coinState(id).total, dressed:closet(id).own.length, songs:(S.songs?.[id] || []).length,
+    comics:(S.comics?.[id] || []).filter(c => c.paid).length, puzzles:S.puzzles?.[id] || 0, builds:(S.builds?.[id] || []).length,
+    danceBest:S.danceBest?.[id] || 0, stamps:stampList(id).length, greatDays:(S.greatDays?.[id] || []).length });
+};
+function stickerArt(b, got, big) { return `<span class="sticker ${got ? '' : 'empty'} ${big ? 'big' : ''}" style="--c:${b.color};--r:${(b.id.length * 7 % 13) - 6}deg">${got ? STICKER_ART[b.id] || '⭐' : '?'}</span>`; }
+const STICKER_GROUPS = [['math', 'Math'], ['write', 'Writing'], ['read', 'Reading'], ['science', 'Science'], ['social', 'Social Studies'], ['games', 'Balloon Pop'], ['videos', 'Videos'], ['art', 'Art'], ['fun', 'Choice Time']];
+function stickerBookView(kid, earned) {
+  const page = S.stickerPage?.[kid.id] || [], sel = ui.stickSel;
+  return `<div class="row between"><h2>${esc(kid.name)}'s sticker book</h2><span class="pill going">${earned.length} of ${BADGES.length} stickers</span></div>
+    <p class="muted">Do your work and try new things to collect stickers. Each new sticker gives you 5 coins.</p>
+    <div class="book">${STICKER_GROUPS.map(([cat, name]) => { const list = BADGES.filter(b => b.cat === cat); if (!list.length) return '';
+      return `<h3>${name}</h3><div class="stick-grid">${list.map(b => { const got = earned.includes(b.id);
+        return `<div class="stick-slot ${got ? 'got' : ''}">${stickerArt(b, got)}<b>${esc(b.name)}</b><span>${esc(b.how)}</span></div>`; }).join('')}</div>`; }).join('')}</div>
+    <h3 style="margin-top:18px">Decorate my page</h3>
+    <p class="small muted">${earned.length ? 'Pick a sticker, then tap the page to stick it on.' : 'Collect a sticker first, then you can stick it here.'}</p>
+    <div class="row">${earned.map(id => `<button class="stick-pick" data-act="stick-sel" data-id="${id}" aria-pressed="${sel === id}">${STICKER_ART[id] || '⭐'}</button>`).join('')}
+      ${page.length ? `<button class="ghost" data-act="stick-undo">Undo</button><button class="ghost danger" data-act="stick-clear">${ui.confirm === 'stick' ? 'Clear the whole page?' : 'Clear page'}</button>` : ''}</div>
+    <div class="stick-page" id="stick-page" data-sel="${sel || ''}">${page.map(p => `<span style="left:${p.x}%;top:${p.y}%;--r:${p.r}deg">${STICKER_ART[p.id] || '⭐'}</span>`).join('')}</div>`;
+}
+// Stamps: one for each topic finished, each book read and each great day
+function stampList(kidId) {
+  const out = [];
+  for (const t of SCIENCE_TOPICS) if ((sciProg(kidId, t.id).done || 0) >= 15) { const soc = topicSubj(t.id) === 'social';
+    out.push({ icon:soc ? '🌎' : '🔬', top:soc ? 'SOCIAL STUDIES' : 'SCIENCE', label:t.title, color:t.color }); }
+  for (const id of S.reads?.[kidId] || []) { const b = LIBRARY.find(x => x.id === id) || S.books.find(x => x.id === id);
+    if (b) out.push({ icon:'📚', top:'I READ IT', label:b.title, color:'#d9407f' }); }
+  for (const d of S.greatDays?.[kidId] || []) out.push({ icon:'⭐', top:'GREAT DAY', label:fmtDay(d), color:'#1f9a63' });
+  return out;
+}
+function stampArt(s, i) {
+  return `<div class="stamp-ink" style="--c:${s.color};--r:${(i * 37 % 15) - 7}deg"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sa${i}" d="M 18 60 A 42 42 0 0 1 102 60"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="60" cy="60" r="49" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <text font-size="12.5" font-weight="700" fill="currentColor" text-anchor="middle" letter-spacing="1"><textPath href="#sa${i}" startOffset="50%">${esc(s.top)}</textPath></text></svg>
+    <span class="stamp-ic">${s.icon}</span><b>${esc(s.label)}</b></div>`;
+}
+function stampBookView(kid) {
+  const list = stampList(kid.id);
+  return `<div class="row between"><h2>${esc(kid.name)}'s stamp book</h2><span class="pill going">${list.length} stamp${list.length === 1 ? '' : 's'}</span></div>
+    <p class="muted">Get a stamp when you finish a Science or Social Studies topic, read a book to the end, or finish all your work for the day (that one is worth 10 coins).</p>
+    ${list.length ? `<div class="stamp-page">${list.map(stampArt).join('')}</div>` : `<div class="empty">No stamps yet. Finish today's work to get your first <b>Great day</b> stamp!</div>`}`;
+}
+const isoOf = t => { const x = new Date(t); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+// A great day: Choice Time is open, and the kid did real work today
+function greatDayCheck(kidId) {
+  const d = dayISO(0); S.greatDays ||= {}; const list = S.greatDays[kidId] ||= [];
+  if (list.includes(d) || gamesLocked(kidId)) return;
+  const did = (S.log || []).some(e => e.kidId === kidId && ['math', 'science', 'social'].includes(e.type) && isoOf(e.t) === d);
+  if (!did) return; list.push(d); logEvt(kidId, 'badge', 'Got a Great day stamp'); earnCoins(kidId, 10, 'a Great day stamp');
+}
+function funHeader(kid, earned) {
+  const cs = coinState(kid.id);
+  return `<div class="fun-top"><button class="coin-pill" data-act="tab" data-id="coins" aria-pressed="${ui.tab === 'coins'}" title="My coins">${coinIcon}<b>${cs.bal}</b></button>
+    <button class="book-btn" data-act="tab" data-id="stickers" aria-pressed="${ui.tab === 'stickers'}">📒 Stickers <b>${earned.length}</b></button>
+    <button class="book-btn" data-act="tab" data-id="stamps" aria-pressed="${ui.tab === 'stamps'}">📮 Stamps <b>${stampList(kid.id).length}</b></button></div>`;
+}
+function coinToastHtml() {
+  const t = ui.coinToast; if (!t) return ''; ui.coinToast = null;
+  return `<div class="coin-toast" role="status">${t.n ? `${coinSvg(t.n >= 100 ? 100 : t.n >= 50 ? 50 : t.n >= 10 ? 10 : 1, 34)}<b>+${t.n} coins</b>` : ''}<span>${t.n ? 'for ' : ''}${esc(t.why)}</span></div>`;
+}
+
+/* ---------- Coach dress-up ---------- */
+const DRESS = [
+  ['crown', 'hat', '👑', 'Crown', 40], ['tophat', 'hat', '🎩', 'Top hat', 25], ['grad', 'hat', '🎓', 'Graduation cap', 30], ['helmet', 'hat', '⛑️', 'Helmet', 20],
+  ['sunhat', 'hat', '👒', 'Sun hat', 15], ['bow', 'hat', '🎀', 'Bow', 10], ['flower', 'hat', '🌸', 'Flower', 8],
+  ['shades', 'face', '🕶️', 'Sunglasses', 15], ['specs', 'face', '👓', 'Glasses', 10], ['goggles', 'face', '🥽', 'Goggles', 12], ['mask', 'face', '🎭', 'Party mask', 20],
+  ['medal', 'neck', '🏅', 'Gold medal', 20], ['scarf', 'neck', '🧣', 'Scarf', 15], ['tie', 'neck', '👔', 'Tie', 15], ['beads', 'neck', '📿', 'Necklace', 12],
+  ['ball', 'hold', '⚽', 'Soccer ball', 10], ['bball', 'hold', '🏀', 'Basketball', 10], ['icecream', 'hold', '🍦', 'Ice cream', 10], ['balloon', 'hold', '🎈', 'Balloon', 10],
+  ['teddy', 'hold', '🧸', 'Teddy bear', 20], ['wand', 'hold', '🪄', 'Magic wand', 25], ['guitar', 'hold', '🎸', 'Guitar', 30], ['rocket', 'hold', '🚀', 'Rocket', 35], ['trophy', 'hold', '🏆', 'Trophy', 50],
+  ['beach', 'bg', '🏖️', 'Beach', 30, 'linear-gradient(#8fd3ff 0 58%,#f6d68a 58%)', ['🌴', '🌊', '☀️']],
+  ['space', 'bg', '🪐', 'Space', 35, 'radial-gradient(circle at 30% 30%,#3b3f8f,#0d1030)', ['⭐', '🪐', '✨', '🌙']],
+  ['rainbowbg', 'bg', '🌈', 'Rainbow', 30, 'linear-gradient(#ff9aa2,#ffd59a,#fff59a,#b5f5b0,#9ad9ff,#c9a8ff)', ['☁️', '🌈']],
+  ['jungle', 'bg', '🌿', 'Jungle', 30, 'linear-gradient(#bff0a8,#4caf50)', ['🌿', '🦜', '🍃']],
+  ['snow', 'bg', '❄️', 'Snow day', 30, 'linear-gradient(#cfe9ff 0 70%,#ffffff 70%)', ['❄️', '⛄', '❄️']],
+  ['stadium', 'bg', '🏟️', 'Stadium', 35, 'linear-gradient(#7ec8ff 0 55%,#3aa357 55%)', ['🎉', '⚽', '📣']],
+  ['sparkle', 'fx', '✨', 'Sparkles', 20], ['hearts', 'fx', '💖', 'Hearts', 20], ['stars', 'fx', '⭐', 'Stars', 20], ['confetti', 'fx', '🎊', 'Confetti', 25], ['bubbles', 'fx', '🫧', 'Bubbles', 15]
+].map(([id, slot, e, name, price, css, scatter]) => ({ id, slot, e, name, price, css, scatter }));
+const DRESS_SLOTS = [['hat', 'Hats'], ['face', 'Glasses'], ['neck', 'Neck'], ['hold', 'Hold'], ['bg', 'Backgrounds'], ['fx', 'Sparkle']];
+const COACH_SPOTS = { dog:{ hat:[52, 4], face:[57, 36], neck:[57, 64], hold:[15, 78] }, cat:{ hat:[44, 5], face:[51, 35], neck:[51, 61], hold:[13, 76] },
+  hamster:{ hat:[52, 5], face:[57, 35], neck:[58, 50], hold:[12, 85] } };
+function closet(kidId) { S.closet ||= {}; return S.closet[kidId] ||= { own:[], wear:{} }; }
+const coachFor = kidId => coachById(S.kidCoach?.[kidId] || S.coach) || COACHES[0];
+function coachAvatar(kidId, px, cls = '') {
+  const co = coachFor(kidId), w = closet(kidId).wear, sp = COACH_SPOTS[co.id] || COACH_SPOTS.dog, it = id => DRESS.find(d => d.id === id);
+  const layer = (slot, size) => { const d = it(w[slot]); if (!d) return ''; const [x, y] = sp[slot]; return `<span class="cav-i" style="left:${x}%;top:${y}%;font-size:${Math.round(px * size)}px">${d.e}</span>`; };
+  const bg = it(w.bg), fx = it(w.fx);
+  const scat = bg ? bg.scatter.map((e, i) => `<span class="cav-s" style="left:${[12, 84, 80, 18][i % 4]}%;top:${[14, 18, 70, 60][i % 4]}%;font-size:${Math.round(px * .11)}px">${e}</span>`).join('') : '';
+  const spark = fx ? [[10, 30], [88, 40], [22, 8], [78, 10], [90, 78], [8, 62]].map(([x, y], i) => `<span class="cav-fx" style="left:${x}%;top:${y}%;font-size:${Math.round(px * .09)}px;animation-delay:${i * .25}s">${fx.e}</span>`).join('') : '';
+  return `<div class="cav ${cls}" style="width:${px}px;height:${px}px;--c:${co.c};${bg ? `background:${bg.css}` : ''}">${scat}<div class="cav-in"><img src="${co.img}" alt="Coach ${co.name}" draggable="false">
+    ${layer('neck', .17)}${layer('face', .22)}${layer('hat', .3)}${layer('hold', .2)}</div>${spark}</div>`;
+}
+function dressView(kid) {
+  const c = closet(kid.id), cs = coinState(kid.id), slot = ui.dressSlot || 'hat', co = coachFor(kid.id);
+  return `<div class="row between"><h2>Dress up ${esc(co.name)}</h2><span class="coin-pill">${coinIcon}<b>${cs.bal}</b> coins</span></div>
+    <div class="dress">
+      <div class="dress-left">${coachAvatar(kid.id, 280, 'round big')}
+        <div class="row" style="justify-content:center">${COACHES.map(x => `<button data-act="kid-coach" data-id="${x.id}" aria-pressed="${x.id === co.id}">${x.name}</button>`).join('')}</div>
+        ${Object.keys(c.wear).length ? `<button class="ghost" data-act="dress-off">Take everything off</button>` : ''}</div>
+      <div class="dress-right"><div class="seg-row">${DRESS_SLOTS.map(([id, l]) => `<button data-act="dress-slot" data-id="${id}" aria-pressed="${slot === id}">${l}</button>`).join('')}</div>
+        ${ui.dressMsg ? `<p class="small" style="color:var(--t-games)">${esc(ui.dressMsg)}</p>` : ''}
+        <div class="dress-grid">${DRESS.filter(d => d.slot === slot).map(d => { const own = c.own.includes(d.id), on = c.wear[d.slot] === d.id;
+          return `<button class="dress-item ${on ? 'on' : ''}" data-act="dress-item" data-id="${d.id}" ${d.css ? `style="background:${d.css}"` : ''}><span class="e">${d.e}</span><b>${d.name}</b>
+            <span class="small">${on ? 'Wearing · tap to take off' : own ? 'Yours · tap to wear' : `${coinIcon}${d.price}`}</span></button>`; }).join('')}</div></div></div>`;
+}
+
+/* ---------- Music maker ---------- */
+const MUS_ROWS = [['E5', 659.3], ['D5', 587.3], ['C5', 523.3], ['A4', 440], ['G4', 392], ['E4', 329.6], ['D4', 293.7], ['C4', 261.6], ['Clap'], ['Hi-hat'], ['Snare'], ['Kick']];
+const MUS_STEPS = 16, MUS_COLORS = ['#d9472f', '#e8690f', '#f2b705', '#7cc242', '#1f9a63', '#2ec4b6', '#3d6df2', '#7a3fb8', '#8a8f9c', '#8a8f9c', '#8a8f9c', '#8a8f9c'];
+const MUS_INST = [['piano', 'Piano'], ['bells', 'Bells'], ['robot', 'Robot'], ['flute', 'Flute']];
+const mus = { ctx:null, timer:null, step:0 };
+function songNew() { return { id:null, name:'My song', inst:'piano', bpm:110, grid:MUS_ROWS.map(() => '0'.repeat(MUS_STEPS)) }; }
+function musicView(kid) {
+  const s = ui.song ||= songNew(), songs = S.songs?.[kid.id] || [], playing = !!mus.timer;
+  return `<div class="row between"><h2>Music maker</h2><span class="small muted">Tap the boxes to add notes and drums</span></div>
+    <div class="row"><button class="primary" data-act="mus-play">${playing ? '■ Stop' : '▶ Play'}</button>
+      <span class="seg-row">${MUS_INST.map(([id, l]) => `<button data-act="mus-inst" data-id="${id}" aria-pressed="${s.inst === id}">${l}</button>`).join('')}</span>
+      <span class="seg-row">${[[80, 'Slow'], [110, 'Medium'], [140, 'Fast']].map(([b, l]) => `<button data-act="mus-bpm" data-id="${b}" aria-pressed="${s.bpm === b}">${l}</button>`).join('')}</span></div>
+    <div class="mus-grid" id="mus-grid">${s.grid.map((row, r) => `<span class="mus-lab">${MUS_ROWS[r][0]}</span>${[...row].map((v, c) => `<button class="mus-cell ${v === '1' ? 'on' : ''} ${c % 4 === 0 ? 'beat' : ''}" style="--c:${MUS_COLORS[r]}" data-act="mus-cell" data-id="${r}-${c}" data-col="${c}" aria-label="${MUS_ROWS[r][0]} step ${c + 1}"></button>`).join('')}`).join('')}</div>
+    <div class="row"><label class="field" style="max-width:240px">Song name<input data-fun="song-name" value="${esc(s.name)}" maxlength="30"></label>
+      <button class="primary" data-act="mus-save">${s.id ? 'Save changes' : 'Save song'}</button><button data-act="mus-new">New song</button><button class="ghost" data-act="mus-clear">Clear</button></div>
+    ${ui.musMsg ? `<p class="small">${esc(ui.musMsg)}</p>` : ''}
+    ${songs.length ? `<h3>My songs</h3><div class="list">${songs.map(x => `<div class="item"><div class="item-main"><b>${esc(x.name)}</b></div>
+      <button data-act="mus-load" data-id="${x.id}">Open</button><button class="ghost danger" data-act="mus-del" data-id="${x.id}">${ui.confirm === 'song' + x.id ? 'Sure?' : 'Delete'}</button></div>`).join('')}</div>` : ''}`;
+}
+function musCtx() { try { mus.ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (mus.ctx.state === 'suspended') mus.ctx.resume(); } catch (e) {} return mus.ctx; }
+function musNoise(c, t, dur, freq, type, vol) {
+  const b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(); s.buffer = b; const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; const g = c.createGain();
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f).connect(g).connect(c.destination); s.start(t); s.stop(t + dur);
+}
+function musHit(row, t, inst) {
+  const c = mus.ctx; if (!c) return; const name = MUS_ROWS[row][0];
+  if (name === 'Kick') { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + .15);
+    g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .26); return; }
+  if (name === 'Snare') { musNoise(c, t, .18, 1500, 'highpass', .45); return; }
+  if (name === 'Hi-hat') { musNoise(c, t, .05, 7000, 'highpass', .25); return; }
+  if (name === 'Clap') { [0, .012, .024].forEach(d => musNoise(c, t + d, .08, 1200, 'bandpass', .5)); return; }
+  const f = MUS_ROWS[row][1], o = c.createOscillator(), g = c.createGain(), len = inst === 'bells' ? .9 : inst === 'flute' ? .35 : .4;
+  o.type = { piano:'triangle', bells:'sine', robot:'square', flute:'sine' }[inst] || 'triangle'; o.frequency.value = f;
+  const vol = inst === 'robot' ? .08 : .22; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (inst === 'flute' ? .06 : .01)); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + len + .02);
+  if (inst === 'bells') { const o2 = c.createOscillator(), g2 = c.createGain(); o2.frequency.value = f * 2.01; g2.gain.setValueAtTime(.06, t); g2.gain.exponentialRampToValueAtTime(.001, t + .5); o2.connect(g2).connect(c.destination); o2.start(t); o2.stop(t + .52); }
+}
+function musStart() {
+  if (!musCtx()) return; musStop(); mus.step = 0; ui.musPlaying = true;
+  const tick = () => { const s = ui.song; if (!s) return musStop(); const t = mus.ctx.currentTime + .02;
+    s.grid.forEach((row, r) => { if (row[mus.step] === '1') musHit(r, t, s.inst); });
+    document.querySelectorAll('.mus-cell.now').forEach(e => e.classList.remove('now'));
+    document.querySelectorAll(`.mus-cell[data-col="${mus.step}"]`).forEach(e => e.classList.add('now'));
+    mus.step = (mus.step + 1) % MUS_STEPS; mus.timer = setTimeout(tick, 60000 / s.bpm / 4); };
+  tick();
+}
+function musStop() { clearTimeout(mus.timer); mus.timer = null; ui.musPlaying = false; document.querySelectorAll('.mus-cell.now').forEach(e => e.classList.remove('now')); }
+
+/* ---------- Comic maker ---------- */
+const comicList = kidId => { S.comics ||= {}; return S.comics[kidId] ||= []; };
+const BUBBLE_SPOTS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+function comicPanelHtml(p, i) {
+  return `<div class="comic-panel">${p.img ? `<img src="${p.img}" alt="Panel ${i + 1}">` : `<span class="muted">Panel ${i + 1}</span>`}
+    ${(p.b || []).filter(b => b.t).map(b => `<span class="bubble-say ${b.pos}">${esc(b.t)}</span>`).join('')}</div>`;
+}
+function comicView(kid) {
+  const list = comicList(kid.id), c = ui.comic && list.find(x => x.id === ui.comic);
+  if (c) {
+    const allDrawn = c.panels.every(p => p.img);
+    return `<div class="row between"><button class="ghost" data-act="comic-close">← My comics</button>
+      <button class="ghost danger" data-act="comic-del">${ui.confirm === 'comic' ? 'Delete this comic?' : 'Delete comic'}</button></div>
+      <label class="field">Comic title<input data-fun="comic-title" value="${esc(c.title)}" maxlength="40"></label>
+      <div class="comic-strip n${c.panels.length}">${c.panels.map((p, i) => `<div class="comic-cell">${comicPanelHtml(p, i)}
+        <div class="row"><button class="primary" data-act="comic-draw" data-id="${i}">${p.img ? 'Change drawing' : 'Draw this panel'}</button></div>
+        ${[0, 1].map(bi => { const b = (p.b || [])[bi] || { t:'', pos:BUBBLE_SPOTS[bi] };
+          return `<div class="row bubble-edit"><input placeholder="${bi ? 'Another bubble' : 'What do they say?'}" maxlength="60" data-fun="bubble" data-p="${i}" data-b="${bi}" value="${esc(b.t)}">
+            <button class="ghost" data-act="bubble-move" data-id="${i}-${bi}" title="Move the bubble">Move</button></div>`; }).join('')}</div>`).join('')}</div>
+      ${allDrawn ? (c.paid ? '<p class="small muted">Comic finished. You can still change it.</p>' : `<div class="row"><button class="primary big" data-act="comic-finish">My comic is done!</button></div>`)
+        : '<p class="small muted">Draw every panel to finish your comic.</p>'}`;
+  }
+  return `<div class="row between"><h2>Comic maker</h2><span class="pill going">${list.length} comic${list.length === 1 ? '' : 's'}</span></div>
+    <p class="muted">Draw each panel, then add speech bubbles.</p>
+    <div class="row"><button class="primary big" data-act="comic-new" data-id="3" ${list.length >= 12 ? 'disabled' : ''}>New comic: 3 panels</button>
+      <button class="primary big" data-act="comic-new" data-id="4" ${list.length >= 12 ? 'disabled' : ''}>New comic: 4 panels</button></div>
+    ${list.length >= 12 ? '<p class="small muted">You have 12 comics, the most you can keep. Delete one to make room.</p>' : ''}
+    ${list.length ? `<div class="comic-list">${list.slice().reverse().map(x => `<button class="comic-card" data-act="comic-open" data-id="${x.id}"><div class="comic-strip mini n${x.panels.length}">${x.panels.map(comicPanelHtml).join('')}</div><b>${esc(x.title)}</b></button>`).join('')}</div>`
+      : '<div class="empty">No comics yet. Make your first one!</div>'}`;
+}
+
+/* ---------- Jigsaw puzzles ---------- */
+function puzzlePics(kidId) {
+  return [...COACHES.map(c => ({ id:'coach-' + c.id, src:c.img, name:'Coach ' + c.name, sq:true, bg:c.c })),
+    ...artList(kidId).filter(d => d.img).slice(-12).reverse().map((d, i) => ({ id:d.id, src:d.img, name:'My drawing ' + (i + 1) }))];
+}
+function puzzleView(kid) {
+  const p = ui.puz;
+  if (p) return `<div class="row between"><button class="ghost" data-act="puz-quit">← Pick a picture</button><span class="small muted">${p.won ? 'All done!' : `Drag the pieces into the frame · ${p.n} by ${p.n}`}</span></div>
+    ${p.won ? `<div class="stage"><h2>You finished the puzzle!</h2>${p.paid ? `<p class="muted">+${p.paid} coins</p>` : ''}<img class="puz-full" src="${p.src}" alt="" style="${p.sq ? `background:${p.bg};aspect-ratio:1` : ''}">
+      <div class="row" style="justify-content:center"><button class="primary" data-act="puz-again">Play again</button><button data-act="puz-quit">New picture</button></div></div>`
+      : `<div class="puz-area" id="puz-area"></div>`}`;
+  const pics = puzzlePics(kid.id), lvl = ui.puzN || 3;
+  return `<div class="row between"><h2>Jigsaw puzzles</h2><span class="pill going">${S.puzzles?.[kid.id] || 0} finished</span></div>
+    <div class="row"><span class="muted">How hard?</span>${[[3, 'Easy (9)'], [4, 'Medium (16)'], [5, 'Hard (25)']].map(([n, l]) => `<button data-act="puz-n" data-id="${n}" aria-pressed="${lvl === n}">${l}</button>`).join('')}</div>
+    <p class="muted">Pick a picture. Your drawings from Art show up here too!</p>
+    <div class="puz-pics">${pics.map(x => `<button class="puz-pic" data-act="puz-start" data-id="${x.id}"><img src="${x.src}" alt="" style="${x.sq ? `background:${x.bg}` : ''}"><span>${esc(x.name)}</span></button>`).join('')}</div>`;
+}
+function setupPuzzle() {
+  const area = document.getElementById('puz-area'), p = ui.puz; if (!area || !p || p.won) return;
+  const W = area.clientWidth, n = p.n, bw = Math.min(W, 620), bh = bw * (p.sq ? 1 : .75), bx = (W - bw) / 2, pw = bw / n, ph = bh / n, trayH = Math.max(ph * 2.6, 180);
+  area.style.height = (bh + trayH + 16) + 'px';
+  area.innerHTML = `<div class="puz-board" style="left:${bx}px;top:0;width:${bw}px;height:${bh}px;${p.sq ? `background-color:${p.bg}33` : ''}"></div>`;
+  p.pos ||= {};
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const k = r * n + c, el = document.createElement('div'); el.className = 'puz-piece';
+    el.style.cssText = `width:${pw}px;height:${ph}px;background-image:url("${p.src}");background-size:${bw}px ${bh}px;background-position:${-c * pw}px ${-r * ph}px;${p.sq ? `background-color:${p.bg}` : ''}`;
+    const tx = bx + c * pw, ty = r * ph;
+    if (p.done.includes(k)) { el.classList.add('locked'); el.style.left = tx + 'px'; el.style.top = ty + 'px'; }
+    else { p.pos[k] ||= [Math.random(), Math.random()]; el.style.left = (p.pos[k][0] * (W - pw)) + 'px'; el.style.top = (bh + 16 + p.pos[k][1] * Math.max(4, trayH - ph)) + 'px';
+      el.style.zIndex = 2 + Math.floor(p.pos[k][0] * 50); }
+    let sx = 0, sy = 0, ox = 0, oy = 0, drag = false;
+    el.addEventListener('pointerdown', e => { if (el.classList.contains('locked')) return; e.preventDefault(); drag = true; el.setPointerCapture(e.pointerId);
+      sx = e.clientX; sy = e.clientY; ox = parseFloat(el.style.left); oy = parseFloat(el.style.top); el.style.zIndex = 100; el.classList.add('drag'); });
+    el.addEventListener('pointermove', e => { if (!drag) return; el.style.left = (ox + e.clientX - sx) + 'px'; el.style.top = (oy + e.clientY - sy) + 'px'; });
+    const drop = () => { if (!drag) return; drag = false; el.classList.remove('drag'); el.style.zIndex = 60;
+      const x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+      if (Math.hypot(x - tx, y - ty) < Math.min(pw, ph) * .38) { el.style.left = tx + 'px'; el.style.top = ty + 'px'; el.classList.add('locked'); el.style.zIndex = 1; p.done.push(k); puzTone();
+        if (p.done.length === n * n) { p.won = true; S.puzzles ||= {}; S.puzzles[ui.kid] = (S.puzzles[ui.kid] || 0) + 1;
+          p.paid = earnCoins(ui.kid, { 3:3, 4:5, 5:8 }[n] || 3, `finishing a ${n} by ${n} puzzle`, true); logEvt(ui.kid, 'art', `Finished a ${n * n}-piece puzzle`); save(); setTimeout(render, 350); } }
+      else p.pos[k] = [Math.max(0, Math.min(1, x / Math.max(1, W - pw))), Math.max(0, Math.min(1, (y - bh - 16) / Math.max(4, trayH - ph)))]; };
+    el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
+    area.appendChild(el);
+  }
+}
+function puzTone() { const c = musCtx(); if (!c || S.musicOff) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(660, t); o.frequency.setValueAtTime(990, t + .06);
+  g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .2); }
+
+/* ---------- Block builder ---------- */
+const BLK_W = 24, BLK_H = 16, BLK_S = 32;
+const BLOCKS = [['a', '#d9472f', 'Red'], ['b', '#f08a24', 'Orange'], ['c', '#f6c445', 'Yellow'], ['d', '#4caf50', 'Green'], ['e', '#3d6df2', 'Blue'], ['f', '#7a3fb8', 'Purple'],
+  ['g', '#ff8fb1', 'Pink'], ['h', '#8a4b22', 'Brown'], ['i', '#f4f4f4', 'White'], ['j', '#3a3f4b', 'Black'], ['k', '#9bd9ff', 'Window'], ['l', '#6abf4b', 'Grass'], ['m', '#3aa0e8', 'Water'], ['n', '#ffd24a', 'Star'], ['o', '#9c6a3c', 'Door']];
+function blkNew() { return { id:null, g:'.'.repeat(BLK_W * BLK_H) }; }
+function blocksView(kid) {
+  const b = ui.build ||= blkNew(), list = S.builds?.[kid.id] || [], tool = ui.blkTool || 'a';
+  return `<div class="row between"><h2>Block builder</h2><span class="small muted">Tap or drag to place blocks</span></div>
+    <div class="art-bar">${BLOCKS.map(([id, c, l]) => `<button class="blk-pick" style="--c:${c}" data-act="blk-tool" data-id="${id}" aria-pressed="${tool === id}" title="${l}">${id === 'n' ? '★' : id === 'k' ? '▦' : id === 'o' ? '▯' : ''}</button>`).join('')}
+      <button data-act="blk-tool" data-id="." aria-pressed="${tool === '.'}">Eraser</button></div>
+    <div class="art-wrap"><canvas id="blk-cv" aria-label="Building area"></canvas></div>
+    <div class="row"><button class="primary" data-act="blk-save">${b.id ? 'Save changes' : 'Save build'}</button><button data-act="blk-new">New build</button>
+      <button class="ghost" data-act="blk-clear">Clear</button>${ui.blkMsg ? `<span class="small">${esc(ui.blkMsg)}</span>` : ''}</div>
+    ${list.length ? `<h3>My builds</h3><div class="art-grid">${list.slice().reverse().map(x => `<div class="art-thumb"><canvas class="blk-thumb" data-g="${x.g}" width="${BLK_W * 8}" height="${BLK_H * 8}"></canvas>
+      <div class="row"><button data-act="blk-load" data-id="${x.id}">Open</button><button class="ghost danger" data-act="blk-del" data-id="${x.id}">${ui.confirm === 'blk' + x.id ? 'Sure?' : 'Delete'}</button></div></div>`).join('')}</div>` : ''}`;
+}
+function blkDraw(c, g, s) {
+  const W = BLK_W * s, H = BLK_H * s, sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#bfe6ff'); sky.addColorStop(1, '#eaf7ff');
+  c.fillStyle = sky; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(0,0,0,.05)'; c.lineWidth = 1;
+  if (s > 10) { for (let x = 0; x <= BLK_W; x++) { c.beginPath(); c.moveTo(x * s, 0); c.lineTo(x * s, H); c.stroke(); } for (let y = 0; y <= BLK_H; y++) { c.beginPath(); c.moveTo(0, y * s); c.lineTo(W, y * s); c.stroke(); } }
+  for (let i = 0; i < g.length; i++) { const t = g[i]; if (t === '.') continue; const blk = BLOCKS.find(b => b[0] === t); if (!blk) continue;
+    const x = (i % BLK_W) * s, y = Math.floor(i / BLK_W) * s, col = blk[1];
+    c.fillStyle = col; c.fillRect(x + .5, y + .5, s - 1, s - 1); c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(x + .5, y + s * .78, s - 1, s * .22 - .5);
+    c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(x + .5, y + .5, s - 1, s * .12);
+    if (t === 'k') { c.strokeStyle = '#ffffff'; c.lineWidth = s * .08; c.strokeRect(x + s * .15, y + s * .15, s * .7, s * .6); c.beginPath(); c.moveTo(x + s / 2, y + s * .15); c.lineTo(x + s / 2, y + s * .75); c.stroke(); }
+    else if (t === 'n') { c.fillStyle = '#fff6c2'; c.font = `${s * .7}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('★', x + s / 2, y + s * .45); }
+    else if (t === 'o') { c.fillStyle = '#ffd24a'; c.beginPath(); c.arc(x + s * .72, y + s * .45, s * .07, 0, 7); c.fill(); }
+    else if (t === 'm') { c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = s * .06; c.beginPath(); c.moveTo(x + s * .15, y + s * .4); c.quadraticCurveTo(x + s * .32, y + s * .25, x + s * .5, y + s * .4); c.quadraticCurveTo(x + s * .68, y + s * .55, x + s * .85, y + s * .4); c.stroke(); }
+    else if (t === 'l') { c.fillStyle = '#2f8a2f'; c.fillRect(x + .5, y + .5, s - 1, s * .25); }
+    else if (s > 10) { c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(x + s * .3, y + s * .32, s * .12, s * .07, 0, 0, 7); c.ellipse(x + s * .7, y + s * .32, s * .12, s * .07, 0, 0, 7); c.fill(); }
+  }
+}
+function setupBlocks() {
+  document.querySelectorAll('.blk-thumb').forEach(cv => blkDraw(cv.getContext('2d'), cv.dataset.g, 8));
+  const cv = document.getElementById('blk-cv'), b = ui.build; if (!cv || !b) return;
+  cv.width = BLK_W * BLK_S; cv.height = BLK_H * BLK_S; const c = cv.getContext('2d'); blkDraw(c, b.g, BLK_S);
+  let down = false;
+  const put = e => { const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * BLK_W), y = Math.floor((e.clientY - r.top) / r.height * BLK_H);
+    if (x < 0 || y < 0 || x >= BLK_W || y >= BLK_H) return; const i = y * BLK_W + x, t = ui.blkTool || 'a'; if (b.g[i] === t) return;
+    b.g = b.g.slice(0, i) + t + b.g.slice(i + 1); blkDraw(c, b.g, BLK_S); };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); down = true; cv.setPointerCapture(e.pointerId); put(e); });
+  cv.addEventListener('pointermove', e => { if (down) put(e); });
+  const up = () => { down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+
+/* ---------- Dance party ---------- */
+const DANCE_MOVES = [['left', '←'], ['up', '↑'], ['down', '↓'], ['right', '→']], DANCE_LEN = 30, DANCE_BEAT = 600;
+const dance = { on:false, i:0, score:0, combo:0, cur:null, hit:false, timer:null, beat:0 };
+function danceView(kid) {
+  const best = S.danceBest?.[kid.id] || 0;
+  if (ui.danceDone) { const r = ui.danceDone; return `<div class="stage"><h2>Dance party over!</h2>${coachAvatar(kid.id, 200, 'round')}
+    <p class="big-num">${r.score} points</p><p class="muted">${r.best ? 'New best score!' : `Best: ${best}`}${r.coins ? ` · +${r.coins} coins` : ''}</p>
+    <div class="row" style="justify-content:center"><button class="primary big" data-act="dance-start">Dance again</button></div></div>`; }
+  return `<div class="row between"><h2>Dance party</h2><span class="pill going">Best: ${best}</span></div>
+    <div class="dance" id="dance" data-on="${dance.on}">
+      <div class="dance-coach" id="dance-coach">${coachAvatar(kid.id, 240, 'round')}</div>
+      <div class="dance-side"><div class="dance-prompt" id="dance-prompt">${dance.on ? '' : '🎶'}</div>
+        <div class="dance-score"><b id="dance-score">${dance.score}</b> points · combo <b id="dance-combo">${dance.combo}</b></div>
+        <div class="dance-bar"><i id="dance-bar" style="width:${dance.on ? (dance.i / DANCE_LEN * 100) : 0}%"></i></div></div></div>
+    ${dance.on ? `<div class="dance-pad">${DANCE_MOVES.map(([id, a]) => `<button class="dance-btn" data-dance="${id}" aria-label="${id}">${a}</button>`).join('')}</div>`
+      : `<p class="muted">When an arrow shows up, tap the same arrow (or press it on the keyboard) before the next one comes. Your coach dances when you get it right!</p>
+      <div class="row"><button class="primary big" data-act="dance-start">Start the dance party</button></div>`}`;
+}
+function danceStep() {
+  if (!dance.on) return; const c = mus.ctx, t = c ? c.currentTime + .01 : 0;
+  if (c) { if (dance.beat % 2 === 0) musHit(11, t); else musHit(9, t); if (dance.beat % 4 === 2) musHit(10, t); }
+  if (dance.beat % 2 === 0) {
+    if (dance.cur && !dance.hit) { dance.combo = 0; danceFx('miss'); }
+    if (dance.i >= DANCE_LEN) return danceEnd();
+    dance.cur = DANCE_MOVES[Math.floor(Math.random() * 4)][0]; dance.hit = false; dance.i++;
+    const pr = document.getElementById('dance-prompt'); if (pr) { pr.textContent = DANCE_MOVES.find(m => m[0] === dance.cur)[1]; pr.className = 'dance-prompt pop'; void pr.offsetWidth; pr.className = 'dance-prompt show'; }
+    const bar = document.getElementById('dance-bar'); if (bar) bar.style.width = (dance.i / DANCE_LEN * 100) + '%';
+    if (c) musHit(dance.i % 3 === 0 ? 2 : 4, t, 'bells');
+  }
+  dance.beat++; dance.timer = setTimeout(danceStep, DANCE_BEAT);
+}
+function danceTap(id) {
+  if (!dance.on || !dance.cur || dance.hit) return; const btn = document.querySelector(`[data-dance="${id}"]`);
+  if (id === dance.cur) { dance.hit = true; dance.combo++; dance.score += 1 + (dance.combo >= 5 ? 1 : 0); danceFx('ok', id); btn?.classList.add('good'); }
+  else { dance.hit = true; dance.combo = 0; danceFx('miss'); btn?.classList.add('bad'); }
+  setTimeout(() => btn?.classList.remove('good', 'bad'), 250);
+  const s = document.getElementById('dance-score'), cb = document.getElementById('dance-combo'); if (s) s.textContent = dance.score; if (cb) cb.textContent = dance.combo;
+}
+function danceFx(kind, move) {
+  const co = document.getElementById('dance-coach'), pr = document.getElementById('dance-prompt'); if (!co) return;
+  co.className = 'dance-coach'; void co.offsetWidth; co.className = 'dance-coach ' + (kind === 'ok' ? 'mv-' + move : 'mv-miss');
+  if (pr && kind === 'ok') pr.classList.add('hit');
+}
+function danceEnd() {
+  dance.on = false; clearTimeout(dance.timer); const kid = ui.kid; S.danceBest ||= {}; const best = dance.score > (S.danceBest[kid] || 0);
+  if (best) S.danceBest[kid] = dance.score; const coins = earnCoins(kid, Math.floor(dance.score / 3), 'dancing', true);
+  logEvt(kid, 'art', `Dance party: ${dance.score} points`); ui.danceDone = { score:dance.score, best, coins }; save(); render();
+}
+function danceStop() { dance.on = false; clearTimeout(dance.timer); dance.cur = null; }
+document.addEventListener('keydown', e => { const m = { ArrowLeft:'left', ArrowUp:'up', ArrowDown:'down', ArrowRight:'right' }[e.key]; if (m && dance.on && document.getElementById('dance')) { e.preventDefault(); danceTap(m); } });
+document.addEventListener('pointerdown', e => { const b = e.target.closest?.('[data-dance]'); if (b) { e.preventDefault(); danceTap(b.dataset.dance); } });
+
+/* ---------- typing in comics and songs (no re-render, so the keyboard stays open) ---------- */
+document.addEventListener('input', e => {
+  const f = e.target.dataset?.fun; if (!f) return; const v = e.target.value;
+  if (f === 'song-name' && ui.song) ui.song.name = v;
+  const c = ui.comic && comicList(ui.kid).find(x => x.id === ui.comic);
+  if (f === 'comic-title' && c) { c.title = v; save(); }
+  if (f === 'bubble' && c) { const p = c.panels[+e.target.dataset.p], bi = +e.target.dataset.b; p.b ||= [];
+    p.b[bi] ||= { t:'', pos:BUBBLE_SPOTS[bi] }; p.b[bi].t = v; save();
+    const cell = e.target.closest('.comic-cell'); if (cell) { const tmp = document.createElement('div'); tmp.innerHTML = comicPanelHtml(p, +e.target.dataset.p); cell.querySelector('.comic-panel').replaceWith(tmp.firstElementChild); } }
+});
+// Sticker page: tap to place
+document.addEventListener('click', e => {
+  const pg = e.target.closest?.('#stick-page'); if (!pg || !ui.stickSel) return;
+  const r = pg.getBoundingClientRect(); S.stickerPage ||= {}; const list = S.stickerPage[ui.kid] ||= [];
+  if (list.length >= 60) list.shift();
+  list.push({ id:ui.stickSel, x:Math.round((e.clientX - r.left) / r.width * 1000) / 10, y:Math.round((e.clientY - r.top) / r.height * 1000) / 10, r:Math.round(Math.random() * 30 - 15) });
+  save(); render();
+});
+
+const FUN_ACTS = {
+  'stick-sel': id => { ui.stickSel = ui.stickSel === id ? null : id; },
+  'stick-undo': () => { (S.stickerPage?.[ui.kid] || []).pop(); save(); },
+  'stick-clear': () => { if (ui.confirm !== 'stick') { ui.confirm = 'stick'; return; } ui.confirm = null; if (S.stickerPage) S.stickerPage[ui.kid] = []; save(); },
+  'kid-coach': id => { S.kidCoach ||= {}; S.kidCoach[ui.kid] = id; save(); },
+  'dress-slot': id => { ui.dressSlot = id; ui.dressMsg = null; },
+  'dress-off': () => { closet(ui.kid).wear = {}; save(); },
+  'dress-item': id => { const d = DRESS.find(x => x.id === id), c = closet(ui.kid), cs = coinState(ui.kid); ui.dressMsg = null; if (!d) return;
+    if (c.wear[d.slot] === id) { delete c.wear[d.slot]; save(); return; }
+    if (!c.own.includes(id)) { if (cs.bal < d.price) { ui.dressMsg = `You need ${d.price - cs.bal} more coins for the ${d.name}. Do some math or a lesson to earn more!`; return; }
+      cs.bal -= d.price; c.own.push(id); logEvt(ui.kid, 'art', `Bought the ${d.name} for ${coachFor(ui.kid).name}`); }
+    c.wear[d.slot] = id; save(); },
+  'mus-cell': id => { const [r, c] = id.split('-').map(Number), s = ui.song; s.grid[r] = s.grid[r].slice(0, c) + (s.grid[r][c] === '1' ? '0' : '1') + s.grid[r].slice(c + 1);
+    if (s.grid[r][c] === '1' && musCtx()) musHit(r, mus.ctx.currentTime + .01, s.inst); ui.musMsg = null; },
+  'mus-play': () => { mus.timer ? musStop() : musStart(); },
+  'mus-inst': id => { ui.song.inst = id; },
+  'mus-bpm': id => { ui.song.bpm = +id; },
+  'mus-clear': () => { ui.song.grid = MUS_ROWS.map(() => '0'.repeat(MUS_STEPS)); },
+  'mus-new': () => { musStop(); ui.song = songNew(); ui.musMsg = null; },
+  'mus-save': () => { const s = ui.song, notes = s.grid.join('').split('1').length - 1; if (notes < 4) { ui.musMsg = 'Add at least 4 notes or drums first.'; return; }
+    S.songs ||= {}; const list = S.songs[ui.kid] ||= []; const copy = JSON.parse(JSON.stringify(s));
+    if (s.id && list.find(x => x.id === s.id)) list.splice(list.findIndex(x => x.id === s.id), 1, copy);
+    else { if (list.length >= 20) { ui.musMsg = 'You have 20 songs, the most you can keep. Delete one first.'; return; } s.id = copy.id = 'song' + Date.now().toString(36); list.push(copy);
+      if (notes >= 8) earnCoins(ui.kid, 3, 'making a song', true); logEvt(ui.kid, 'art', `Made a song: ${s.name}`); }
+    ui.musMsg = 'Saved!'; save(); },
+  'mus-load': id => { const x = (S.songs?.[ui.kid] || []).find(s => s.id === id); if (x) { musStop(); ui.song = JSON.parse(JSON.stringify(x)); ui.musMsg = null; } },
+  'mus-del': id => { if (ui.confirm !== 'song' + id) { ui.confirm = 'song' + id; return; } ui.confirm = null; const list = S.songs?.[ui.kid] || [], i = list.findIndex(s => s.id === id);
+    if (i >= 0) list.splice(i, 1); if (ui.song?.id === id) ui.song.id = null; save(); },
+  'comic-new': n => { const list = comicList(ui.kid); if (list.length >= 12) return;
+    const c = { id:'cm' + Date.now().toString(36), title:'My comic', t:Date.now(), panels:Array.from({ length:+n }, (_, i) => ({ id:'cp' + Date.now().toString(36) + i, img:'', b:[] })) };
+    list.push(c); ui.comic = c.id; save(); },
+  'comic-open': id => { ui.comic = id; ui.confirm = null; },
+  'comic-close': () => { ui.comic = null; ui.confirm = null; },
+  'comic-del': () => { if (ui.confirm !== 'comic') { ui.confirm = 'comic'; return; } const list = comicList(ui.kid), i = list.findIndex(x => x.id === ui.comic);
+    if (i >= 0) list.splice(i, 1); ui.comic = null; ui.confirm = null; save(); },
+  'comic-draw': i => { ui.comicPanel = { c:ui.comic, p:+i }; },
+  'comic-panel-done': () => { ui.comicPanel = null; },
+  'bubble-move': id => { const [p, bi] = id.split('-').map(Number), c = comicList(ui.kid).find(x => x.id === ui.comic); if (!c) return;
+    const b = (c.panels[p].b ||= [])[bi] ||= { t:'', pos:BUBBLE_SPOTS[bi] }; b.pos = BUBBLE_SPOTS[(BUBBLE_SPOTS.indexOf(b.pos) + 1) % 4]; save(); },
+  'comic-finish': () => { const c = comicList(ui.kid).find(x => x.id === ui.comic); if (!c || c.paid || !c.panels.every(p => p.img)) return;
+    c.paid = true; earnCoins(ui.kid, 5, 'finishing a comic', true); logEvt(ui.kid, 'art', `Finished a comic: ${c.title}`); save(); },
+  'puz-n': n => { ui.puzN = +n; },
+  'puz-start': id => { const x = puzzlePics(ui.kid).find(p => p.id === id); if (x) ui.puz = { ...x, n:ui.puzN || 3, done:[], pos:{}, won:false }; },
+  'puz-again': () => { const p = ui.puz; if (p) ui.puz = { ...p, done:[], pos:{}, won:false, paid:0 }; },
+  'puz-quit': () => { ui.puz = null; },
+  'blk-tool': id => { ui.blkTool = id; },
+  'blk-new': () => { ui.build = blkNew(); ui.blkMsg = null; },
+  'blk-clear': () => { ui.build.g = '.'.repeat(BLK_W * BLK_H); ui.blkMsg = null; },
+  'blk-save': () => { const b = ui.build, n = b.g.replace(/\./g, '').length; if (n < 3) { ui.blkMsg = 'Place a few blocks first.'; return; }
+    S.builds ||= {}; const list = S.builds[ui.kid] ||= [];
+    if (b.id && list.find(x => x.id === b.id)) list.find(x => x.id === b.id).g = b.g;
+    else { if (list.length >= 20) { ui.blkMsg = 'You have 20 builds, the most you can keep. Delete one first.'; return; } b.id = 'bd' + Date.now().toString(36); list.push({ id:b.id, g:b.g, t:Date.now() });
+      if (n >= 10) earnCoins(ui.kid, 3, 'building', true); logEvt(ui.kid, 'art', 'Saved a block build'); }
+    ui.blkMsg = 'Saved!'; save(); },
+  'blk-load': id => { const x = (S.builds?.[ui.kid] || []).find(b => b.id === id); if (x) { ui.build = { id:x.id, g:x.g }; ui.blkMsg = null; } },
+  'blk-del': id => { if (ui.confirm !== 'blk' + id) { ui.confirm = 'blk' + id; return; } ui.confirm = null; const list = S.builds?.[ui.kid] || [], i = list.findIndex(b => b.id === id);
+    if (i >= 0) list.splice(i, 1); if (ui.build?.id === id) ui.build.id = null; save(); },
+  'dance-start': () => { ui.danceDone = null; musCtx(); Object.assign(dance, { on:true, i:0, score:0, combo:0, cur:null, hit:false, beat:0 }); setTimeout(danceStep, 700); },
+};
+function funRoute(kid) {
+  if (ui.tab === 'coins') return walletView(kid);
+  if (ui.tab === 'stickers') return stickerBookView(kid, earnedBadges(kid.id));
+  if (ui.tab === 'stamps') return stampBookView(kid);
+  if (ui.tab === 'dress') return choiceBack + dressView(kid);
+  if (ui.tab === 'music') return choiceBack + musicView(kid);
+  if (ui.tab === 'comic') return ui.comicPanel && artTarget() ? artStudio(artTarget()) : (ui.comic ? '' : choiceBack) + comicView(kid);
+  if (ui.tab === 'puzzle') return (ui.puz ? '' : choiceBack) + puzzleView(kid);
+  if (ui.tab === 'blocks') return choiceBack + blocksView(kid);
+  if (ui.tab === 'dance') return (dance.on ? '' : choiceBack) + danceView(kid);
+  return null;
+}
+function funAfterRender() {
+  if (ui.tab !== 'music' && mus.timer) musStop();
+  if (ui.tab !== 'dance' && dance.on) danceStop();
+  if (ui.tab !== 'comic') { ui.comicPanel = null; }
+  if (document.getElementById('puz-area')) setupPuzzle();
+  if (document.getElementById('blk-cv') || document.querySelector('.blk-thumb')) setupBlocks();
+}
+
+/*FUN-END*/
 function header() {
   return `<header>
     <div class="brand"><div class="brand-mark" aria-hidden="true">K</div>
@@ -2695,7 +3306,7 @@ function reportView() {
     <div class="kid-top"><div class="avatar big" style="--c:${kidColor(kid.id)}">${esc(kid.name[0])}</div>
       <div class="item-main"><h2>${esc(kid.name)}'s progress</h2><span class="muted">${gradeName(kid.grade)}</span></div></div>
     <div class="tiles">${tile(`${done.length}/${mine.length}`, 'math sets done')}${tile(avg, 'average score')}${tile(`${st.correct}/${answered}`, 'problems right')}
-      ${tile(st.books, 'books written')}${tile(st.read, 'books read')}${tile(`${earnedBadges(kid.id).length}/${BADGES.length}`, 'badges')}
+      ${tile(st.books, 'books written')}${tile(st.read, 'books read')}${tile(`${earnedBadges(kid.id).length}/${BADGES.length}`, 'stickers')}${tile(stampList(kid.id).length, 'stamps')}${tile(coinState(kid.id).bal, 'coins')}
       ${tile(st.levels, 'game levels beaten')}${tile(`${mins(play[6])} min`, 'Balloon Pop today')}
       ${tile(S.videos?.on ? `${mins(watchOn(kid.id, dayISO(0)))} of ${S.videos.mins} min` : 'Off', 'videos today')}${tile((S.watched?.[kid.id] || []).length, 'videos watched')}${tile(`${S.gameMathLog?.[kid.id]?.right || 0}`, 'math answers right in games')}${tile(S.presents?.[kid.id] || 0, 'Balloon Pop prizes')}</div>
   </section>
@@ -2731,7 +3342,7 @@ function grownView() {
     return `<div class="kid"><div class="kid-top"><div class="avatar" style="--c:${kidColor(k.id)}">${esc(k.name[0]||'?')}</div>
       <div class="item-main"><h3>${esc(k.name)}</h3><span class="small muted">${gradeName(k.grade)}</span></div></div>
       <div class="stats"><div class="stat"><b>${mine.length-done.length}</b><span>to do</span></div>
-      <div class="stat"><b>${avg}</b><span>avg score</span></div><div class="stat"><b>${books}</b><span>books</span></div><div class="stat"><b>${earnedBadges(k.id).length}</b><span>badges</span></div></div>
+      <div class="stat"><b>${avg}</b><span>avg score</span></div><div class="stat"><b>${books}</b><span>books</span></div><div class="stat"><b>${earnedBadges(k.id).length}</b><span>stickers</span></div><div class="stat"><b>${coinState(k.id).bal}</b><span>coins</span></div></div>
       <button data-act="report" data-id="${k.id}">See ${esc(k.name)}'s progress</button></div>`;
   }).join('');
   const rows = [...S.assignments].sort((a,b)=>a.due<b.due?-1:1).map(a => {
@@ -2818,19 +3429,21 @@ function kidsView() {
   else if (ui.tab === 'games') { ui.gameSel ||= GAMES[0]?.id; body = ui.play ? playView() : levelsView(); }
   else if (ui.tab === 'videos') body = ui.video ? playerView() : choiceBack + videosHome(kid);
   else if (ui.tab === 'art') body = ui.art ? artView(kid) : choiceBack + artView(kid);
+  else { const f = funRoute(kid); if (f !== null) body = f; }
+  coinCheck(kid.id, kidStats(kid.id)); greatDayCheck(kid.id);
   const earned = earnedBadges(kid.id);
   S.seen ||= {}; const seen = S.seen[kid.id] || [];
   const newBadges = BADGES.filter(b => earned.includes(b.id) && !seen.includes(b.id));
-  if (newBadges.length) { S.seen[kid.id] = earned; newBadges.forEach(b => logEvt(kid.id, 'badge', `Earned the ${b.name} badge`)); save(); }
-  if (ui.tab === 'badges') body = badgesView(kid, earned);
+  if (newBadges.length) { S.seen[kid.id] = earned; newBadges.forEach(b => logEvt(kid.id, 'badge', `Got the ${b.name} sticker`)); earnCoins(kid.id, 5 * newBadges.length, `new sticker${newBadges.length > 1 ? 's' : ''}`); ui.coinToast = null; save(); }
+  if (ui.tab === 'badges') { ui.tab = 'stickers'; body = stickerBookView(kid, earned); }
   const tab = (id, label, extra='') => `<button class="tab-${id}" data-act="tab" data-id="${id}" aria-pressed="${ui.tab===id}">${ICON[id]}<span>${label}${extra}</span></button>`;
   return `<section class="panel">
     <div class="who"><span class="eyebrow">Who's here?</span>
       ${S.kids.map(k=>`<button data-act="pick-kid" data-id="${k.id}" aria-pressed="${k.id===kid.id}"><span class="avatar" style="--c:${kidColor(k.id)}">${esc(k.name[0])}</span>${esc(k.name)}</button>`).join('')}
-      <button class="badge-btn" data-act="tab" data-id="badges" aria-pressed="${ui.tab==='badges'}">${ICON.games} Badges ${earned.length}/${BADGES.length}</button></div>
-    ${newBadges.length ? `<div class="new-badge" role="status"><div class="medal sm" style="--c:${newBadges[0].color}">${ICON[newBadges[0].cat]}</div>
-      <div><b>New badge${newBadges.length > 1 ? 's' : ''}!</b> ${newBadges.map(b => esc(b.name)).join(', ')}</div>
-      ${ui.tab !== 'badges' ? `<button data-act="tab" data-id="badges">See my badges</button>` : ''}</div>` : ''}
+      ${funHeader(kid, earned)}</div>
+    ${newBadges.length ? `<div class="new-badge" role="status">${stickerArt(newBadges[0], true)}
+      <div><b>New sticker${newBadges.length > 1 ? 's' : ''}!</b> ${newBadges.map(b => esc(b.name)).join(', ')} · +${5 * newBadges.length} coins</div>
+      ${ui.tab !== 'stickers' ? `<button data-act="tab" data-id="stickers">Open my sticker book</button>` : ''}</div>` : coinToastHtml()}
     <nav class="tabs">${tab('math','Math', todo?` <span class="count">${todo}</span>`:'')}${tab('write','Write')}${tab('read','Read')}${tab('science','Science')}${tab('social','Social')}<button class="tab-choice" data-act="tab" data-id="choice" aria-pressed="${inChoice}">${ICON.choice}<span>Choice Time${locked ? ' ' + ICON.lock : ''}</span></button></nav>
     ${body}
   </section>`;
@@ -2843,9 +3456,9 @@ function mathList(kid) {
       <span class="small muted">${a.problems.length} problems · due ${fmtDay(a.due)}</span></div>
       <div class="row"><span class="pill ${st.cls}">${st.text}</span>
       <button class="${st.done?'':'primary'}" data-act="open-work" data-id="${a.id}">${st.done?'See answers':a.results.length?'Keep going':'Start'}</button></div></div>`; };
-  const co = coachById(S.coach) || COACHES[0];
+  const co = coachFor(kid.id);
   return `<div class="coach-hi" style="--c:${co.c}">
-      <button class="coach-pic" data-act="coach-next" title="Tap to switch coach" aria-label="Switch coach"><img src="${co.img}" alt="${co.name} coach"></button>
+      <button class="coach-pic" data-act="coach-next" title="Tap to switch coach" aria-label="Switch coach">${coachAvatar(kid.id, 96, 'round')}</button>
       <div class="bubble"><h2>Hi ${esc(kid.name)}! Ready for math?</h2><span class="small muted">Coach ${co.name}${co.likes.length ? ' · ' + co.likes.join(' · ') : ''}</span></div>
     </div>
     ${open.length ? `<div class="list">${open.map(item).join('')}</div>` : `<div class="empty">No math to do right now. Nice work! Go play a game.</div>`}
@@ -3012,7 +3625,7 @@ function shelfView() {
     const list = lv ? LIBRARY.filter(b => b.lv === lv) : LIBRARY;
     return `<div class="row between"><h2>The bookshelf</h2><span class="pill going">${libRead} of ${LIBRARY.length} library books read</span></div>${tabs}
       <div class="cats">${[0, 1, 2, 3].map(l => `<button data-act="lib-level" data-id="${l}" aria-pressed="${l === lv}">${l ? LIB_LEVELS[l] : 'All levels'}</button>`).join('')}</div>
-      <p class="muted small">Read a book to the last page to earn reading badges.</p>
+      <p class="muted small">Read a book to the last page to get reading stickers and a stamp.</p>
       <div class="shelf">${list.map(cover).join('')}</div>`;
   }
   const books = S.books.filter(b => (shelf === 'mine' ? b.kidId === ui.kid : true) && hasContent(b)).sort((a, b) => b.updated - a.updated);
@@ -3236,6 +3849,7 @@ function render() {
   if (document.getElementById('vid-cv')) startVideo();
   if (document.getElementById('draw-cv')) setupDraw();
   if (document.getElementById('art-cv')) setupArt();
+  funAfterRender();
   if (!S.setup && S.mode === 'kids' && (ui.tab === 'science' || ui.tab === 'social')) sciAfterRender();
   if (ui.readAloud && ui.reading && document.querySelector('.reader')) readPageAloud(); else if (ui.reading === null && readToken) { }
 }
@@ -3279,7 +3893,7 @@ const acts = {
   'ob-start': () => { ui.obCoach = 'real'; },
   'coach-back': () => { ui.obCoach = null; ui.coachOpen = false; },
   'coach-open': () => { ui.coachOpen = true; },
-  'coach-next': () => { const i = COACHES.findIndex(c => c.id === S.coach); S.coach = COACHES[(i + 1) % COACHES.length].id; save(); },
+  'coach-next': () => { const i = COACHES.findIndex(c => c.id === coachFor(ui.kid).id); S.kidCoach ||= {}; S.kidCoach[ui.kid] = COACHES[(i + 1) % COACHES.length].id; save(); },
   'coach-pick': id => { S.coach = id; save(); if (!S.setup) { ui.coachOpen = false; return; } ui.obSample = ui.obCoach === 'sample'; ui.obCoach = null; ui.ob = 1; ui.pin = newPin('make', 'setup'); },
   'ob-sample': () => { ui.obCoach = 'sample'; },
   'ob-back': () => { if (ui.ob === 4) ui.ob = 3; else if (ui.ob === 3) ui.ob = 2; else if (ui.ob === 2) { ui.ob = 1; ui.pin = newPin('make', 'setup'); } else { ui.ob = 0; ui.pin = null; ui.obCoach = ui.obSample ? 'sample' : 'real'; } },
@@ -3291,7 +3905,7 @@ const acts = {
     else { S.mode = 'kids'; ui.unlocked = false; ui.report = null; }
     ui.confirm = null; ui.readAloud = false; stopReading(); sciHush(); ui.sci = null; save(); },
   'pick-kid': id => { leaveBook(); ui.readAloud = false; stopReading(); sciHush(); ui.sci = null; ui.kid = id; ui.work = ui.book = ui.reading = ui.gameSel = ui.play = ui.video = ui.art = null; ui.artIdea = null; ui.fb = null; },
-  tab: id => { leaveBook(); ui.readAloud = false; stopReading(); sciHush(); ui.sci = null; ui.tab = id; ui.work = ui.book = ui.reading = ui.gameSel = ui.play = ui.video = ui.art = null; ui.fb = null; ui.confirm = null; },
+  tab: id => { leaveBook(); ui.readAloud = false; stopReading(); sciHush(); ui.sci = null; ui.tab = id; ui.work = ui.book = ui.reading = ui.gameSel = ui.play = ui.video = ui.art = null; ui.puz = ui.comic = ui.comicPanel = ui.danceDone = null; ui.dressMsg = null; ui.fb = null; ui.confirm = null; },
   'clear-samples': () => {
     const ids = S.kids.filter(k=>k.sample).map(k=>k.id);
     S.kids = S.kids.filter(k=>!k.sample); S.assignments = S.assignments.filter(a=>!a.sample); S.books = S.books.filter(b=>!b.sample);
@@ -3352,7 +3966,7 @@ const acts = {
   'game-next': () => { ui.play.level++; },
   'game-levels': () => { ui.play = null; running = null; }
 };
-Object.assign(acts, SCI_ACTS, ART_ACTS);
+Object.assign(acts, SCI_ACTS, ART_ACTS, FUN_ACTS);
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   e.preventDefault(); ui.flash = null; acts[b.dataset.act]?.(b.dataset.id); render();
@@ -3442,7 +4056,7 @@ function songForView() {
   if (ui.tab === 'read' || ui.tab === 'write' || ui.tab === 'videos' || ui.tab === 'art' || ui.tab === 'science' || ui.tab === 'social') return 'story';
   return 'sunny';
 }
-function musicQuiet() { return !!((ui.video && ui.video.playing) || ui.sciSpeaking || ui.readAloud || ui.listening || document.hidden); }
+function musicQuiet() { return !!((ui.video && ui.video.playing) || ui.musPlaying || dance.on || ui.sciSpeaking || ui.readAloud || ui.listening || document.hidden); }
 function musicInit() {
   if (MUSIC.ctx) return true;
   try {
