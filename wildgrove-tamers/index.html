@@ -2315,7 +2315,7 @@ function frame(t) {
 const TEAMS = {
   BLOOM: {n: 'Team Leaf', c: '#4e9a4f', ink: '#fff', leader: 'Leafy Girl'}, SPARK: {n: 'Team Electric', c: '#f2c12e', ink: '#2b2540', leader: 'Mr. Spark'},
   EMBER: {n: 'Team Fire', c: '#e04a3a', ink: '#fff', leader: 'Flare Melissa'}, TIDE: {n: 'Team Water', c: '#3a8ee8', ink: '#fff', leader: 'Aqua Amanda'},
-  DRAGON: {n: 'Team Dragon', c: '#5a52c8', ink: '#fff', leader: 'Dragon Boy'}, GOLD: {n: 'Team Gold', c: '#d4a017', ink: '#2b2540', leader: 'Gold King'}, SILVER: {n: 'Team Silver', c: '#8e9aa8', ink: '#fff', leader: 'Silver Leader'}
+  DRAGON: {n: 'Team Dragon', c: '#5a52c8', ink: '#fff', leader: 'Dragon Boy'}, GOLD: {n: 'Team Gold', c: '#d4a017', ink: '#2b2540', leader: 'Gold King'}, SILVER: {n: 'Team Silver', c: '#8e9aa8', ink: '#fff', leader: 'Silver Queen'}
 };
 function showTeamPick() {
   const wrap = $('#teamBtns'); wrap.innerHTML = '';
@@ -2373,7 +2373,7 @@ function drawLeader(c, team, t) {
   c.fillStyle = tm.c; c.beginPath(); c.moveTo(38, 150); c.quadraticCurveTo(40, 98, 75, 96); c.quadraticCurveTo(110, 98, 112, 150); c.fill();
   c.fillStyle = '#fff'; c.beginPath(); c.arc(75, 122, 9, 0, Math.PI*2); c.fill(); c.fillStyle = tm.c; c.beginPath(); c.arc(75, 122, 5, 0, Math.PI*2); c.fill();
   // long hair behind (Leafy Girl, Flare Melissa, Aqua Amanda)
-  if (['BLOOM', 'EMBER', 'TIDE'].includes(team)) { c.fillStyle = hair; c.beginPath(); c.ellipse(75, 70, 32, 40, 0, 0, Math.PI*2); c.fill(); }
+  if (['BLOOM', 'EMBER', 'TIDE', 'SILVER'].includes(team)) { c.fillStyle = hair; c.beginPath(); c.ellipse(75, 70, 32, 40, 0, 0, Math.PI*2); c.fill(); }
   // head
   c.fillStyle = '#f1c9a5'; c.beginPath(); c.arc(75, 62, 26, 0, Math.PI*2); c.fill();
   // hair on top
@@ -2383,7 +2383,8 @@ function drawLeader(c, team, t) {
   else if (team === 'DRAGON') { c.beginPath(); c.arc(75, 54, 27, Math.PI, 0); c.fill(); c.fillStyle = '#f3efe6'; [[54, 30, 44, 12], [96, 30, 106, 12]].forEach(([a, b, x, y]) => { c.beginPath(); c.moveTo(a - 6, b + 6); c.lineTo(x, y); c.lineTo(a + 6, b + 4); c.fill(); }); }
   else if (team === 'GOLD') { c.beginPath(); c.arc(75, 54, 27, Math.PI, 0); c.fill(); c.fillStyle = '#e8c040'; c.beginPath(); c.moveTo(52, 38); c.lineTo(56, 18); c.lineTo(66, 30); c.lineTo(75, 14); c.lineTo(84, 30); c.lineTo(94, 18); c.lineTo(98, 38); c.closePath(); c.fill();
     c.fillStyle = '#c94f4f'; c.beginPath(); c.arc(75, 30, 3, 0, Math.PI*2); c.fill(); c.fillStyle = hair; c.beginPath(); c.ellipse(75, 82, 18, 10, 0, 0, Math.PI); c.fill(); }
-  else if (team === 'SILVER') { c.fillStyle = '#a4aeb8'; c.beginPath(); c.arc(75, 56, 29, Math.PI, 0); c.fill(); c.fillRect(46, 54, 8, 18); c.fillRect(96, 54, 8, 18); c.fillStyle = '#e8eef4'; c.fillRect(72, 26, 6, 22); }
+  else if (team === 'SILVER') { c.beginPath(); c.arc(75, 54, 27, Math.PI, 0); c.fill(); c.fillStyle = '#e8eef4'; c.strokeStyle = '#7a8796'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(56, 36); c.lineTo(62, 24); c.lineTo(68, 32); c.lineTo(75, 18); c.lineTo(82, 32); c.lineTo(88, 24); c.lineTo(94, 36); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#7fd0e8'; c.beginPath(); c.arc(75, 28, 3, 0, Math.PI*2); c.fill(); }
   else { c.beginPath(); c.arc(75, 54, 27, Math.PI, 0); c.fill(); }
   if (team === 'BLOOM') { c.fillStyle = '#7ab04a'; c.beginPath(); c.ellipse(92, 34, 12, 6, -0.6, 0, Math.PI*2); c.fill(); }
   if (team === 'EMBER') flame(c, 75, 32, 14, t);
@@ -3389,7 +3390,7 @@ I18N.hant.exact["Dragon Boy"] = "龍男孩"; I18N.hans.exact["Dragon Boy"] = "�
 I18N.hant.exact["Gold King"] = "黃金國王"; I18N.hans.exact["Gold King"] = "黄金国王";
 I18N.hant.exact["Team Goals"] = "隊伍目標"; I18N.hans.exact["Team Goals"] = "队伍目标";
 I18N.hant.exact["Thanks!"] = "謝謝！"; I18N.hans.exact["Thanks!"] = "谢谢！";
-I18N.hant.exact["Silver Leader"] = "銀之隊長"; I18N.hans.exact["Silver Leader"] = "银之队长";
+I18N.hant.exact["Silver Queen"] = "銀之女王"; I18N.hans.exact["Silver Queen"] = "银之女王";
 I18N.hant.exact["Pick one of seven teams. You can't change teams later! Moves of your team's type hit 25% harder!"] = "選一個隊伍（共七隊），選了以後就不能換喔！和隊伍同屬性的招式威力多 25%！"; I18N.hans.exact["Pick one of seven teams. You can't change teams later! Moves of your team's type hit 25% harder!"] = "选一个队伍（共七队），选了以后就不能换喔！和队伍同属性的招式威力多 25%！";
 I18N.hant.exact["The big question mark... a legendary appears!"] = "大問號……傳說的怪獸出現了！"; I18N.hans.exact["The big question mark... a legendary appears!"] = "大问号……传说的怪兽出现了！";
 I18N.hant.exact["300 coins and 3 Great Orbs"] = "300 枚金幣和 3 顆高級球"; I18N.hans.exact["300 coins and 3 Great Orbs"] = "300 枚金币和 3 颗高级球";
