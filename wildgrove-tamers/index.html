@@ -33,6 +33,7 @@ canvas#screen{display:block;width:100%;height:auto;image-rendering:pixelated}
 .overlay h2{font-family:var(--display);margin:0;font-size:1.3rem;color:var(--accent)}
 .overlay p{margin:0;font-size:.85rem;color:var(--panel);max-width:34ch}
 .starters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#teamPick{overflow:auto;justify-content:flex-start}#teamPick h2{margin:4px 0}#teamPick p{margin:2px 0 6px}#teamBtns{gap:6px}#teamBtns .starter{width:min(104px,30%);min-width:0;padding:4px 4px 6px;font-size:12px}#teamBtns .starter small{font-size:10px}
 .starter{background:var(--panel);color:var(--ink);border:3px solid var(--edge);border-radius:10px;padding:6px 8px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--display);width:120px}
 .starter:hover,.starter:focus-visible{border-color:var(--accent);transform:translateY(-2px)}
 .starter canvas{width:84px;height:84px}
@@ -160,7 +161,7 @@ canvas#screen:focus{outline:none}
     <button type="button" class="focusnote" id="focusNote" hidden>Click here to use your keyboard</button>
     <div class="overlay" id="teamPick" hidden>
       <h2>Join a team!</h2>
-      <p>Pick one of three teams. Moves of your team's type hit 25% harder!</p>
+      <p>Pick one of seven teams. Moves of your team's type hit 25% harder!</p>
       <div class="starters" id="teamBtns"></div>
     </div>
     <div class="overlay" id="starterPick" hidden>
@@ -787,19 +788,23 @@ function drawHiddenGlints(t, x0, y0) {
 const TYPES = {
   PLAIN:{n:'Plain',c:'#8f8778'}, EMBER:{n:'Ember',c:'#d9572e'}, TIDE:{n:'Tide',c:'#3d82c4'},
   BLOOM:{n:'Bloom',c:'#4e9a4f'}, SPARK:{n:'Spark',c:'#c9a21c'}, STONE:{n:'Stone',c:'#857868'}, GALE:{n:'Gale',c:'#8a73c9'},
-  FROST:{n:'Frost',c:'#4fa9cc'}, SHADE:{n:'Shade',c:'#5e4e8c'}, LAVA:{n:'Lava',c:'#e0401a'}
+  FROST:{n:'Frost',c:'#4fa9cc'}, SHADE:{n:'Shade',c:'#5e4e8c'}, LAVA:{n:'Lava',c:'#e0401a'},
+  SILVER:{n:'Silver',c:'#8e9aa8'}, GOLD:{n:'Gold',c:'#d4a017'}, DRAGON:{n:'Dragon',c:'#5a52c8'}
 };
 const CHART = {
-  EMBER:{BLOOM:2,FROST:2,TIDE:.5,STONE:.5,EMBER:.5,LAVA:.5},
-  TIDE:{EMBER:2,STONE:2,LAVA:2,TIDE:.5,BLOOM:.5},
-  BLOOM:{TIDE:2,STONE:2,EMBER:.5,BLOOM:.5,GALE:.5,LAVA:.5},
-  SPARK:{TIDE:2,GALE:2,STONE:.5,SPARK:.5,BLOOM:.5,SHADE:.5},
-  STONE:{EMBER:2,GALE:2,SPARK:2,FROST:2,STONE:.5},
+  EMBER:{BLOOM:2,FROST:2,SILVER:2,TIDE:.5,STONE:.5,EMBER:.5,LAVA:.5,DRAGON:.5},
+  TIDE:{EMBER:2,STONE:2,LAVA:2,TIDE:.5,BLOOM:.5,DRAGON:.5},
+  BLOOM:{TIDE:2,STONE:2,EMBER:.5,BLOOM:.5,GALE:.5,LAVA:.5,SILVER:.5,DRAGON:.5},
+  SPARK:{TIDE:2,GALE:2,STONE:.5,SPARK:.5,BLOOM:.5,SHADE:.5,DRAGON:.5},
+  STONE:{EMBER:2,GALE:2,SPARK:2,FROST:2,STONE:.5,SILVER:.5},
   GALE:{BLOOM:2,SPARK:.5,STONE:.5},
-  PLAIN:{SHADE:2,STONE:.5},
-  FROST:{BLOOM:2,GALE:2,EMBER:.5,TIDE:.5,FROST:.5,LAVA:.5},
-  SHADE:{SHADE:2,SPARK:2,PLAIN:.5,STONE:.5},
-  LAVA:{FROST:2,STONE:2,BLOOM:2,TIDE:.5,EMBER:.5,LAVA:.5}
+  PLAIN:{SHADE:2,STONE:.5,SILVER:.5},
+  FROST:{BLOOM:2,GALE:2,DRAGON:2,EMBER:.5,TIDE:.5,FROST:.5,LAVA:.5,SILVER:.5},
+  SHADE:{SHADE:2,SPARK:2,PLAIN:.5,STONE:.5,GOLD:.5},
+  LAVA:{FROST:2,STONE:2,BLOOM:2,SILVER:2,GOLD:2,TIDE:.5,EMBER:.5,LAVA:.5},
+  SILVER:{FROST:2,STONE:2,GOLD:2,EMBER:.5,TIDE:.5,SPARK:.5,SILVER:.5},
+  GOLD:{DRAGON:2,SHADE:2,EMBER:.5,SILVER:.5,LAVA:.5},
+  DRAGON:{DRAGON:2,SILVER:.5,GOLD:.5}
 };
 const eff = (a, d) => (CHART[a] && CHART[a][d] !== undefined) ? CHART[a][d] : 1;
 const MOVES = {
@@ -819,6 +824,9 @@ const MOVES = {
   sunfire:{n:'Sunfire Nova',t:'EMBER',p:100,a:.9}, abyss:{n:'Abyss Surge',t:'TIDE',p:100,a:.9}, worldbloom:{n:'World Bloom',t:'BLOOM',p:100,a:.9},
   stormcrash:{n:'Storm Crash',t:'SPARK',p:100,a:.9}, absolute:{n:'Absolute Zero',t:'FROST',p:100,a:.9}, eclipse:{n:'Eclipse Fang',t:'SHADE',p:100,a:.9},
   whiteout:{n:'Whiteout',t:'FROST',p:110,a:.9}, corefire:{n:'Core Fire',t:'LAVA',p:110,a:.9},
+  chrome:{n:'Chrome Jab',t:'SILVER',p:45,a:.95}, steelspin:{n:'Steel Spin',t:'SILVER',p:70,a:.9}, ironcomet:{n:'Iron Comet',t:'SILVER',p:85,a:.85},
+  glitter:{n:'Glitter Toss',t:'GOLD',p:45,a:.95}, goldbeam:{n:'Golden Beam',t:'GOLD',p:70,a:.9}, goldrush:{n:'Gold Rush',t:'GOLD',p:85,a:.85},
+  dragonbite:{n:'Dragon Bite',t:'DRAGON',p:45,a:.95}, dragontail:{n:'Dragon Tail',t:'DRAGON',p:70,a:.9}, dragonstorm:{n:'Dragon Storm',t:'DRAGON',p:85,a:.85},
   glacier:{n:'Glacier Crash',t:'FROST',p:85,a:.85}, phantom:{n:'Phantom Rush',t:'SHADE',p:85,a:.85}, megaslam:{n:'Mega Slam',t:'PLAIN',p:85,a:.85}
 };
 const MOVE_TIERS = {
@@ -1083,6 +1091,52 @@ const TARGET_SPECIES = 1518, ORIG_FINAL = {};
     if (CAVE_TYPES.includes(type) && famId % 3 === 0) { CAVE_ZONE.list.push(keys[1]); CAVE_ZONE.rare.push(keys[last]); }
     rem = TARGET_SPECIES - Object.keys(SP).length;
   }
+
+  /* Silver, Gold and Dragon families. Made after all the others with their own seed, so older creatures never change. */
+  Object.assign(MOVE_TIERS, {SILVER: ['chrome', 'steelspin', 'ironcomet'], GOLD: ['glitter', 'goldbeam', 'goldrush'], DRAGON: ['dragonbite', 'dragontail', 'dragonstorm']});
+  const R3 = mulberry32(2026), p3 = a => a[Math.floor(R3()*a.length)], r3 = (a, b) => a + Math.floor(R3()*(b - a + 1));
+  const NEWT = {
+    SILVER: {roots: ['Chromo','Argen','Steelo','Irona','Nicklo','Platin','Tinbo','Mercu','Riveto','Silvo','Mithra','Gleamo'],
+             col: ['#b8c0c8','#a4aeb8','#c8d0d8','#909aa6','#d0d6dc','#9fb0c0'], feats: ['armor','spikes','horn','crystal','claws','shell','tailspike','antenna'],
+             tops: ['golem','gem','square',''], homes: ['ridge','crystal'], cave: 1},
+    GOLD:   {roots: ['Aura','Gilda','Goldo','Bullio','Treasu','Dubloo','Coino','Glitzo','Sovra','Ingo','Luxo','Regal'],
+             col: ['#e8c040','#d4a017','#f0d060','#c8941a','#e8b830','#f2c94c'], feats: ['crown','crystal','orbs','wing','mane','ears','beak','stripes'],
+             tops: ['orb','star8','pear',''], homes: ['orchard','meadow','crystal'], cave: 0},
+    DRAGON: {roots: ['Draco','Wyvo','Drayk','Gorma','Scalo','Fafna','Lonra','Rhyda','Zyro','Vorna','Drakko','Serpa'],
+             col: ['#5b6fd0','#4a5aa8','#6a4fc0','#3f7a8a','#7a3f9a','#2f8a6a'], feats: ['bat','horn','teeth','tail','spikes','claws','mane','tailspike'],
+             tops: ['wyrm','beast','tall','wide'], homes: ['bluffs','ember','marsh'], cave: 0}
+  };
+  const ATTACK_TYPES = ['EMBER','TIDE','BLOOM','SPARK','STONE','GALE','FROST','SHADE'];
+  Object.entries(NEWT).forEach(([type, T]) => {
+    for (let n = 0, guard = 0; n < 12 && guard < 400; guard++) {
+      const root = T.roots[guard % T.roots.length]; if (guard >= T.roots.length || rootsUsed.has(root.toLowerCase())) continue;
+      let sfx = r3(0, SUFFIX.length - 1), names = null;
+      for (let t = 0; t < SUFFIX.length; t++) { const sx = SUFFIX[(sfx + t) % SUFFIX.length], nn = sx.slice(0, 3).map(x => (root + x).charAt(0).toUpperCase() + (root + x).slice(1).toLowerCase());
+        if (!nn.some(nameTaken)) { names = nn; sfx = (sfx + t) % SUFFIX.length; break; } }
+      if (!names) continue;
+      rootsUsed.add(root.toLowerCase()); names.forEach(x => used.add(x.toLowerCase()));
+      famNo++; n++; const famId = famNo, zi = zhCount[type] = (zhCount[type] || 0) + 1;
+      const col = p3(T.col), c2 = p3(ACCENT), feats = T.feats.slice().sort(() => R3() - 0.5).slice(0, 4), shapes = p3(SHAPES), topBody = p3(T.tops);
+      const lv0 = r3(14, 22), lv = [lv0, lv0 + r3(12, 18)], base = [r3(42, 56), r3(42, 56), r3(42, 56), r3(42, 56)];
+      const [basic, mid, big] = MOVE_TIERS[type], other = MOVE_TIERS[p3(ATTACK_TYPES)][1];
+      const keys = names.map(x => 'x_' + x.toLowerCase());
+      keys.forEach((k, st) => {
+        const top = st === 2;
+        let f = feats.slice(0, top ? 4 : st + 1);
+        const body = top ? (topBody || shapes[2]) : st === 0 ? '' : shapes[st];
+        if (body) f = [body, ...f];
+        if (top) f.push(type === 'DRAGON' ? p3(['greatwings', 'mightyhorns', 'teeth']) : p3(['crown', 'spikes', 'horn']));
+        const g = 1 + st*0.4, learn = [[1, 'tackle'], [1, basic], [Math.max(6, lv[0] - 4), mid]];
+        if (st >= 1) learn.push([lv[0] + 4, big]); if (top) learn.push([lv[0] + 10, other]);
+        SP[k] = {n: names[st], t: type, b: base.map(v => Math.round(v*g)), col: shade(hueShift(col, ((famId*37) % 40) - 20, 0), [0.22, 0, -0.2][st]), c2, f: [...new Set(f)],
+                 sz: SIZE3[st], big: top ? 1 : 0, xp: XP3[st] + 10, learn, fam: 1, famId, root, sfx, stage: st, zr: zi - 1};
+        if (!top) SP[k].evo = [keys[st + 1], lv[st]];
+      });
+      const z = ZONES.find(z => z.biome === T.homes[n % T.homes.length]);
+      if (type === 'DRAGON') { z.rare.push(keys[0]); } else { z.list.push(keys[0]); if (z.min >= 6 && n % 2) z.rare.push(keys[1]); }
+      if (T.cave && n % 3 === 0) { CAVE_ZONE.list.push(keys[0]); CAVE_ZONE.rare.push(keys[1]); }
+    }
+  });
 })();
 /* Lava pools: wade in to find Lava creatures. The Great Lava Pool holds the strongest ones. */
 const LAVA_ZONE = {n:'Lava Island', min:14, max:18, list:[], rare:[]};
@@ -1097,7 +1151,7 @@ const MT_ZONES = (() => {
   return [
     {n:'Frostspire Mountain · Foothills', min:18, max:22, list:[...pickSt(0.95, ['FROST', 'GALE']), 'chillpup', 'shiverwing', 'frostling', 'puffwisp'], rare:pickSt(1.07, ['FROST'])},
     {n:'Frostspire Mountain · Cliffs', min:24, max:28, list:[...pickSt(1.07, ['FROST', 'GALE']), 'glaciorn', 'blizzhound', 'aurorawing', 'cumulord'], rare:pickSt(1.18, ['FROST'])},
-    {n:'Frostspire Mountain · Summit', min:30, max:34, list:[...pickSt(1.18, ['FROST', 'GALE']), 'avalanchorn', 'mammothorn', 'stormplume'], rare:pickSt(1.28, ['FROST', 'GALE'])}
+    {n:'Frostspire Mountain · Summit', min:30, max:34, list:[...pickSt(1.18, ['FROST', 'GALE']), 'avalanchorn', 'mammothorn', 'stormplume'], rare:[...pickSt(1.28, ['FROST', 'GALE']), ...Object.keys(SP).filter(k => SP[k].fam && SP[k].t === 'DRAGON' && SP[k].stage === 1)]}
   ];
 })();
 /* Legendaries are super big and super strong */
@@ -1160,11 +1214,13 @@ const MEGA_LIST = (() => {
   const sum = k => SP[k].b.reduce((a, b) => a + b, 0);
   const hand = finals.filter(k => !SP[k].fam);
   const team = ['EMBER', 'TIDE', 'BLOOM', 'SPARK', 'STONE', 'SHADE'].map(t => finals.filter(k => SP[k].t === t).sort((a, b) => sum(b) - sum(a))[0]);
-  const fam = finals.filter(k => SP[k].fam).sort((a, b) => sum(b) - sum(a));
-  const out = [...new Set([...hand, ...team])], types = Object.keys(TYPES);
+  const NEW_T = ['SILVER', 'GOLD', 'DRAGON'];
+  const fam = finals.filter(k => SP[k].fam && !NEW_T.includes(SP[k].t)).sort((a, b) => sum(b) - sum(a));
+  const out = [...new Set([...hand, ...team])], types = Object.keys(TYPES).filter(t => !NEW_T.includes(t));
   for (let ti = 0, guard = 0; out.length < 80 && guard < 5000; guard++) { const t = types[ti++ % types.length]; const k = fam.find(x => SP[x].t === t && !out.includes(x)); if (k) out.push(k); }
   ['x_moltaara'].forEach(k => { if (SP[k] && !out.includes(k)) out.push(k); });   // extra Megas players asked for
   Object.keys(SP).filter(k => SP[k].legend).forEach(k => out.push(k));                 // every legendary can Mega Evolve
+  NEW_T.forEach(t => finals.filter(k => SP[k].fam && SP[k].t === t).sort((a, b) => sum(b) - sum(a)).slice(0, 2).forEach(k => out.push(k)));   // the strongest Silver, Gold and Dragon creatures
   return out;
 })();
 const MEGA_SET = new Set(MEGA_LIST);
@@ -1511,6 +1567,9 @@ function drawMon(c, key, cx, cy, s, face, t) {
   if (look.pat === 6) { c.fillStyle = shade(col, 0.45); c.beginPath(); c.ellipse(cx - face*s*0.45, cy - s*0.1, s*0.3, s*0.45, face*0.4, 0, Math.PI*2); c.fill(); }
   // front features
   // front details of the big body shapes
+  if (sp.t === 'SILVER' || sp.t === 'GOLD') { const tw = (Math.sin(t/220 + (sp.famId || 1)) + 1)/2;
+    c.save(); c.fillStyle = '#fff'; c.globalAlpha = 0.5 + tw*0.5; [[-0.45, -0.55, 0.13], [0.5, 0.2, 0.09]].forEach(([dx, dy, r]) => { const x = cx + dx*s, y = cy + dy*s, R = r*s*(0.6 + tw*0.5);
+      c.beginPath(); c.moveTo(x, y - R); c.lineTo(x + R*0.3, y - R*0.3); c.lineTo(x + R, y); c.lineTo(x + R*0.3, y + R*0.3); c.lineTo(x, y + R); c.lineTo(x - R*0.3, y + R*0.3); c.lineTo(x - R, y); c.lineTo(x - R*0.3, y - R*0.3); c.closePath(); c.fill(); }); c.restore(); }
   if (has('wyrm')) { c.fillStyle = col; c.beginPath(); c.moveTo(cx + face*s*0.55, cy - s*0.32); c.lineTo(cx + face*s*1.3, cy - s*0.08); c.lineTo(cx + face*s*1.22, cy + s*0.26); c.lineTo(cx + face*s*0.5, cy + s*0.34); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = dk; c.beginPath(); c.arc(cx + face*s*1.1, cy - s*0.02, s*0.05, 0, Math.PI*2); c.fill(); }
   if (has('bird')) { c.fillStyle = '#f2b13a'; c.strokeStyle = '#a8701a'; c.beginPath(); c.moveTo(cx + face*s*0.55, cy - s*0.02); c.lineTo(cx + face*s*1.0, cy + s*0.12); c.lineTo(cx + face*s*0.55, cy + s*0.26); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = dk; }
@@ -2198,13 +2257,17 @@ function frame(t) {
 }
 
 /* ---------- UI: map deck ---------- */
-const TEAMS = {TIDE: {n: 'Team Water', c: '#3a8ee8', ink: '#fff'}, SPARK: {n: 'Team Electric', c: '#f2c12e', ink: '#2b2540'}, EMBER: {n: 'Team Red', c: '#e04a3a', ink: '#fff'}};
+const TEAMS = {
+  BLOOM: {n: 'Team Leaf', c: '#4e9a4f', ink: '#fff', leader: 'Leafy Girl'}, SPARK: {n: 'Team Electric', c: '#f2c12e', ink: '#2b2540', leader: 'Mr. Spark'},
+  EMBER: {n: 'Team Fire', c: '#e04a3a', ink: '#fff', leader: 'Flare Melissa'}, TIDE: {n: 'Team Water', c: '#3a8ee8', ink: '#fff', leader: 'Aqua Amanda'},
+  DRAGON: {n: 'Team Dragon', c: '#5a52c8', ink: '#fff', leader: 'Dragon Boy'}, GOLD: {n: 'Team Gold', c: '#d4a017', ink: '#2b2540', leader: 'Gold King'}, SILVER: {n: 'Team Silver', c: '#8e9aa8', ink: '#fff', leader: ''}
+};
 function showTeamPick() {
   const wrap = $('#teamBtns'); wrap.innerHTML = '';
   Object.entries(TEAMS).forEach(([k, tm]) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'starter'; b.style.borderColor = tm.c;
-    b.innerHTML = `<span style="display:block;width:56px;height:56px;border-radius:50%;background:${tm.c};border:3px solid #2b2540;margin:6px auto"></span><span>${tm.n}</span><small>${TYPES[k].n} moves +25%</small>`;
-    b.addEventListener('click', () => { S.team = k; $('#teamPick').hidden = true; renderStatus(); save(); $('#hint').textContent = `Welcome to ${tm.n}! Your ${TYPES[k].n} moves now hit 25% harder.`; });
+    b.innerHTML = `<span style="display:block;width:26px;height:26px;border-radius:50%;background:${tm.c};border:3px solid #2b2540;margin:2px auto"></span><span>${tm.n}</span>${tm.leader ? `<small>Leader: ${tm.leader}</small>` : ''}<small>${TYPES[k].n} moves +25%</small>`;
+    b.addEventListener('click', () => { S.team = k; S.teamV2 = true; $('#teamPick').hidden = true; renderStatus(); save(); $('#hint').textContent = `Welcome to ${tm.n}! Your ${TYPES[k].n} moves now hit 25% harder.`; });
     wrap.appendChild(b);
   });
   $('#teamPick').hidden = false;
@@ -3114,10 +3177,42 @@ TPL_SRC.unshift("^(.+) moves \\+25%$"); I18N.hant.tpl.unshift("$1 招式 +25%");
 TPL_SRC.unshift("^Welcome to (.+)! Your (.+) moves now hit 25% harder\\.$"); I18N.hant.tpl.unshift("歡迎加入$1！你的$2招式威力多了 25%。"); I18N.hans.tpl.unshift("欢迎加入$1！你的$2招式威力多了 25%。");
 TPL_SRC.unshift("^On a glowing altar, the legendary (.+) awoke!$"); I18N.hant.tpl.unshift("發光的祭壇上，傳說的 $1 甦醒了！"); I18N.hans.tpl.unshift("发光的祭坛上，传说的 $1 苏醒了！");
 TPL_SRC.unshift("^Something shimmered\\.\\.\\. the mythical (.+) appeared!$"); I18N.hant.tpl.unshift("有東西閃了一下……幻之 $1 出現了！"); I18N.hans.tpl.unshift("有东西闪了一下……幻之 $1 出现了！");
+I18N.hant.exact["Silver"] = "白銀"; I18N.hans.exact["Silver"] = "白银";
+I18N.hant.exact["Gold"] = "黃金"; I18N.hans.exact["Gold"] = "黄金";
+I18N.hant.exact["Dragon"] = "龍"; I18N.hans.exact["Dragon"] = "龙";
+I18N.hant.exact["SILVER"] = "白銀"; I18N.hans.exact["SILVER"] = "白银";
+I18N.hant.exact["GOLD"] = "黃金"; I18N.hans.exact["GOLD"] = "黄金";
+I18N.hant.exact["DRAGON"] = "龍"; I18N.hans.exact["DRAGON"] = "龙";
+I18N.hant.exact["Chrome Jab"] = "鍍鉻戳擊"; I18N.hans.exact["Chrome Jab"] = "镀铬戳击";
+I18N.hant.exact["Steel Spin"] = "鋼鐵旋轉"; I18N.hans.exact["Steel Spin"] = "钢铁旋转";
+I18N.hant.exact["Iron Comet"] = "鐵之彗星"; I18N.hans.exact["Iron Comet"] = "铁之彗星";
+I18N.hant.exact["Glitter Toss"] = "金粉拋灑"; I18N.hans.exact["Glitter Toss"] = "金粉抛洒";
+I18N.hant.exact["Golden Beam"] = "黃金光束"; I18N.hans.exact["Golden Beam"] = "黄金光束";
+I18N.hant.exact["Gold Rush"] = "淘金衝擊"; I18N.hans.exact["Gold Rush"] = "淘金冲击";
+I18N.hant.exact["Dragon Bite"] = "龍之咬"; I18N.hans.exact["Dragon Bite"] = "龙之咬";
+I18N.hant.exact["Dragon Tail"] = "龍尾擊"; I18N.hans.exact["Dragon Tail"] = "龙尾击";
+I18N.hant.exact["Dragon Storm"] = "龍之風暴"; I18N.hans.exact["Dragon Storm"] = "龙之风暴";
+I18N.hant.exact["Team Leaf"] = "葉之隊"; I18N.hans.exact["Team Leaf"] = "叶之队";
+I18N.hant.exact["Team Fire"] = "火之隊"; I18N.hans.exact["Team Fire"] = "火之队";
+I18N.hant.exact["Team Dragon"] = "龍之隊"; I18N.hans.exact["Team Dragon"] = "龙之队";
+I18N.hant.exact["Team Gold"] = "金之隊"; I18N.hans.exact["Team Gold"] = "金之队";
+I18N.hant.exact["Team Silver"] = "銀之隊"; I18N.hans.exact["Team Silver"] = "银之队";
+I18N.hant.exact["Pick one of seven teams. Moves of your team's type hit 25% harder!"] = "選一個隊伍（共七隊）。和隊伍同屬性的招式威力多 25%！"; I18N.hans.exact["Pick one of seven teams. Moves of your team's type hit 25% harder!"] = "选一个队伍（共七队）。和队伍同属性的招式威力多 25%！";
+I18N.hant.exact["Leafy Girl"] = "葉子女孩"; I18N.hans.exact["Leafy Girl"] = "叶子女孩";
+TPL_SRC.unshift('^Leader: (.+)$'); I18N.hant.tpl.unshift('隊長：$1'); I18N.hans.tpl.unshift('队长：$1');
+TPL_SRC.unshift('^A mythical creature has appeared! (.+)$'); I18N.hant.tpl.unshift("有幻之怪獸出現了！$1"); I18N.hans.tpl.unshift("有幻之怪兽出现了！$1");
+I18N.hant.exact["Aqua Amanda"] = "水水亞曼達"; I18N.hans.exact["Aqua Amanda"] = "水水亚曼达";
+I18N.hant.exact["Mr. Spark"] = "火花先生"; I18N.hans.exact["Mr. Spark"] = "火花先生";
+I18N.hant.exact["Flare Melissa"] = "烈焰梅莉莎"; I18N.hans.exact["Flare Melissa"] = "烈焰梅莉莎";
+I18N.hant.exact["Dragon Boy"] = "龍男孩"; I18N.hans.exact["Dragon Boy"] = "龙男孩";
+I18N.hant.exact["Gold King"] = "黃金國王"; I18N.hans.exact["Gold King"] = "黄金国王";
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
 const FAM_ZH = {"hant": {"r1": {"EMBER": ["炎", "焰", "火", "燄", "熾", "烈", "灼", "焚"], "TIDE": ["波", "浪", "潮", "泉", "渦", "珊", "鯨", "漣"], "BLOOM": ["花", "葉", "藤", "芽", "蕾", "苔", "莓", "蓮"], "SPARK": ["電", "雷", "閃", "磁", "霹", "靂", "伏", "晶"], "STONE": ["岩", "石", "礫", "磐", "晶", "礦", "山", "砂"], "GALE": ["風", "嵐", "雲", "羽", "颯", "翔", "霧", "飄"], "FROST": ["冰", "霜", "雪", "凍", "寒", "凜", "霰", "冽"], "SHADE": ["影", "暗", "幽", "冥", "魅", "夜", "魘", "黯"], "PLAIN": ["毛", "絨", "咕", "嘟", "噗", "團", "乖", "胖"], "LAVA": ["熔", "漿", "岩", "燼", "爆", "炙", "煉", "火"]}, "r2": ["光", "星", "尾", "球", "角", "翼", "鬃", "牙", "斑", "紋"], "mega": "超級"}, "hans": {"r1": {"EMBER": ["炎", "焰", "火", "燄", "炽", "烈", "灼", "焚"], "TIDE": ["波", "浪", "潮", "泉", "涡", "珊", "鲸", "涟"], "BLOOM": ["花", "叶", "藤", "芽", "蕾", "苔", "莓", "莲"], "SPARK": ["电", "雷", "闪", "磁", "霹", "雳", "伏", "晶"], "STONE": ["岩", "石", "砾", "磐", "晶", "矿", "山", "砂"], "GALE": ["风", "岚", "云", "羽", "飒", "翔", "雾", "飘"], "FROST": ["冰", "霜", "雪", "冻", "寒", "凛", "霰", "冽"], "SHADE": ["影", "暗", "幽", "冥", "魅", "夜", "魇", "黯"], "PLAIN": ["毛", "绒", "咕", "嘟", "噗", "团", "乖", "胖"], "LAVA": ["熔", "浆", "岩", "烬", "爆", "炙", "炼", "火"]}, "r2": ["光", "星", "尾", "球", "角", "翼", "鬃", "牙", "斑", "纹"], "mega": "超级"}};
+FAM_ZH.hant.r1["SILVER"] = ["銀", "鋼", "鐵", "錫", "鉑", "鉻", "鎳", "鏡"]; FAM_ZH.hans.r1["SILVER"] = ["银", "钢", "铁", "锡", "铂", "铬", "镍", "镜"];
+FAM_ZH.hant.r1["GOLD"] = ["金", "耀", "寶", "輝", "璀", "燦", "琥", "珀"]; FAM_ZH.hans.r1["GOLD"] = ["金", "耀", "宝", "辉", "璀", "灿", "琥", "珀"];
+FAM_ZH.hant.r1["DRAGON"] = ["龍", "蛟", "虯", "螭", "鱗", "飛", "翔", "騰"]; FAM_ZH.hans.r1["DRAGON"] = ["龙", "蛟", "虬", "螭", "鳞", "飞", "翔", "腾"];
 function nameMap(lang) {
   if (NAME_MAP[lang]) return NAME_MAP[lang];
   const D = I18N[lang], m = {};
@@ -3271,7 +3366,9 @@ function start(data) {
   if (false && !S.giftLegendStones && S.party.length) { const legs = [...new Set([...S.party, ...S.box].map(m => m.sp).filter(k => SP[k].legend && SP[k].mega))]; legs.forEach(k => giveStone(k));
     if (legs.length) setTimeout(() => { $('#hint').textContent = `Your legendaries can Mega Evolve now! You got ${legs.map(k => stoneName(k)).join(', ')}.`; renderStatus(); }, 4600); }
   S.giftLegendStones = true; save(); Music.label();
+  if (S.team && !S.teamV2) S.team = null;   // the 3 old teams became 7, so everyone picks again
   if (S.party.length && !S.team && S.mode !== 'start') showTeamPick();
+  { const live = SPECIAL.filter(o => o.kind === 'event' && spotLive(o)); if (live.length && S.party.length) $('#hint').textContent = `A mythical creature has appeared! ${SP[live[0].sp].where}`; }
   { const hm = (location.hash || '').match(/challenge=([0-9A-Za-z_\-]+)/);
     if (hm && S.party.length) { const r = addFriendCode(decodeURIComponent(hm[1])); setTimeout(() => { $('#hint').textContent = r; }, 2000);
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
