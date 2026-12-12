@@ -257,7 +257,7 @@ canvas#screen:focus{outline:none}
     <div class="tchart"><table id="typeTable"><thead><tr><th>Type</th><th>Strong against</th><th>Weak against</th></tr></thead><tbody></tbody></table></div>
   </section>
 
-  <p class="help">Move with the arrow keys, <kbd>WASD</kbd>, or the pad. Tap the little map in the corner (or press <kbd>M</kbd>) to see the whole world. Follow the dirt paths through gaps in the trees to reach new areas; the minimap shows where you are. Weaken a wild creature before throwing an orb to raise your catch odds. Step into a gym's door to challenge its leader, or climb down the hole beside it to explore the caves. Step into a purple teleport hole to travel anywhere fast. Walk into a trainer with a red ! to battle for coins, then spend them at the blue-striped shops. Walk into a crystal to smash it for coins. Watch for tiny twinkles on the ground: hidden items (even Mega Stones!) are waiting to be found. Swim in lakes and ponds to find water creatures. Walk into a lava pool in Ember Hollow and its bubbles will teleport you to Lava Island. Climb Frostspire Mountain on Crystal Peak to reach a legendary at the top. Win all 9 badges to open the BOSS building in Sunny Meadow. Look for the 30 glowing red Dynamax Gyms too: in any gym battle you can make one creature GIANT for 3 turns!</p>
+  <p class="help">Move with the arrow keys, <kbd>WASD</kbd>, or the pad. Tap the little map in the corner (or press <kbd>M</kbd>) to see the whole world. Follow the dirt paths through gaps in the trees to reach new areas; the minimap shows where you are. Weaken a wild creature before throwing an orb to raise your catch odds. Step into a gym's door to challenge its leader, or climb down the hole beside it to explore the caves. Step into a purple teleport hole to travel anywhere fast. Walk into a trainer with a red ! to battle for coins, then spend them at the blue-striped shops. Walk into a crystal to smash it for coins. Watch for tiny twinkles on the ground: hidden items (even Mega Stones!) are waiting to be found. Swim in lakes and ponds to find water creatures. Walk into a lava pool in Ember Hollow and its bubbles will teleport you to Lava Island. Climb Frostspire Mountain on Crystal Peak to reach a legendary at the top. Win all 9 badges to open the BOSS building in Sunny Meadow. Walk into a glowing Wonder Orb to see what pops out (they come back every day). Look for the 30 glowing red Dynamax Gyms too: in any gym battle you can make one creature GIANT for 3 turns!</p>
 </div>
 
 <script>/* QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license */
@@ -818,6 +818,58 @@ const DGYMS = ["Max Maxine", "Giga Gus", "Titan Tess", "Colossus Cole", "Mega Mi
     }
   });
 })();
+
+/* Wonder Orbs: 8 in each area, placed on open ground after everything else */
+const WONDER = (() => {
+  const R = mulberry32(777), out = [];
+  const busy = new Set([...HIDDEN.filter(h => h.layer === 'over').map(h => h.x + ',' + h.y), ...SPECIAL.filter(o => o.layer === 'over').map(o => o.x + ',' + o.y),
+                        ...TRAINERS.filter(t => t.layer === 'over').map(t => t.x + ',' + t.y), ...TELEPORTS.map(t => t.x + ',' + t.y)]);
+  for (let z = 0; z < 9; z++) {
+    const c = z % 3, r = Math.floor(z / 3);
+    for (let n = 0, tries = 0; n < 8 && tries < 20000; tries++) {
+      const x = c*RW + 3 + Math.floor(R()*(RW - 6)), y = r*RH + 3 + Math.floor(R()*(RH - 6));
+      if (!'.f'.includes(MAP[y][x]) || busy.has(x + ',' + y) || out.some(o => Math.abs(o.x - x) + Math.abs(o.y - y) < 8)) continue;
+      if (![[1,0],[-1,0],[0,1],[0,-1]].some(([a, b]) => '.pgf'.includes(MAP[y + b][x + a]))) continue;
+      out.push({id: 'w' + out.length, x, y, z, col: ['#ff7ad9', '#7fd0ff', '#ffd35a', '#9dff8a'][out.length % 4]}); n++;
+    }
+  }
+  return out;
+})();
+const today = () => new Date().toDateString();
+function wonderLive(o) { const d = (S.wonder || {})[o.id]; return d !== today(); }
+function wonderAt(x, y) { return S.layer === 'over' ? WONDER.find(o => o.x === x && o.y === y && wonderLive(o)) : null; }
+function drawWonder(t, x0, y0) {
+  WONDER.forEach(o => {
+    if (o.x < x0 - 1 || o.x > x0 + VW + 1 || o.y < y0 - 1 || o.y > y0 + VH + 1 || !wonderLive(o)) return;
+    const X = o.x*TS + 16, Y = o.y*TS + 13 + Math.sin(t/350 + o.x)*3, pulse = 0.6 + Math.sin(t/240 + o.y)*0.4;
+    ctx.save();
+    const g = ctx.createRadialGradient(X, Y, 1, X, Y, 18); g.addColorStop(0, o.col + 'cc'); g.addColorStop(1, o.col + '00');
+    ctx.fillStyle = g; ctx.globalAlpha = 0.6 + pulse*0.4; ctx.beginPath(); ctx.arc(X, Y, 18, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(o.x*TS + 16, o.y*TS + 27, 7, 2.5, 0, 0, Math.PI*2); ctx.fill();
+    const b = ctx.createRadialGradient(X - 3, Y - 3, 1, X, Y, 9); b.addColorStop(0, '#ffffff'); b.addColorStop(0.45, o.col); b.addColorStop(1, shade(o.col, -0.35));
+    ctx.fillStyle = b; ctx.strokeStyle = '#2b2540'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X, Y, 8, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.globalAlpha = pulse; ctx.fillRect(X + 6, Y - 11, 2, 6); ctx.fillRect(X + 4, Y - 9, 6, 2); ctx.restore();
+  });
+}
+const WONDER_PRIZES = [['coins', 150, 'coins'], ['orbs', 5, 'Capture Orbs'], ['great', 2, 'Great Orbs'], ['berries', 4, 'Berries'], ['superb', 2, 'Super Berries'], ['revive', 1, 'Revive Seed']];
+async function popWonder(o) {
+  S.wonder = S.wonder || {}; S.wonder[o.id] = today(); save();
+  for (let i = 0; i < 18; i++) { const a = Math.random()*Math.PI*2, v = 1 + Math.random()*3; sparks.push({x: o.x*TS + 16, y: o.y*TS + 16, vx: Math.cos(a)*v, vy: Math.sin(a)*v - 1, life: 1, col: o.col}); }
+  const z = ZONES[o.z], roll = Math.random();
+  if (roll < 0.45) {                       // a creature pops out
+    const list = Math.random() < 0.5 ? z.rare : z.list, k = list[Math.floor(Math.random()*list.length)];
+    startBattle(makeMon(k, z.max + 2 + Math.floor(Math.random()*4)), `The Wonder Orb burst open... a wild ${SP[k].n} jumped out!`);
+  } else if (roll < 0.65) {                // a giant Dynamax creature
+    const pool = Object.keys(SP).filter(k => !SP[k].evo && !SP[k].legend && !SP[k].megaOf), k = pool[Math.floor(Math.random()*pool.length)];
+    const m = makeMon(k, z.max + 10 + Math.floor(Math.random()*10));
+    await startBattle(m, `The Wonder Orb glowed red... a GIANT ${SP[k].n} appeared!`);
+    if (B && B.foe === m) { B.raid = true; m.dmax = 99; m.hp = stats(m).hp; renderActions(); $('#hint').textContent = ''; }
+  } else {                                 // a prize
+    const [k, n, label] = WONDER_PRIZES[Math.floor(Math.random()*WONDER_PRIZES.length)];
+    S[k] = (S[k] || 0) + n; renderStatus(); save();
+    $('#hint').textContent = `The Wonder Orb popped! You got ${n} ${label}. It will come back tomorrow.`;
+  }
+}
 function hiddenAt(x, y) { const id = S.layer.charAt(0) + ':' + x + ',' + y; return HIDDEN.find(h => h.id === id && !(S.found || []).includes(h.id)); }
 function pickHidden(h) {
   S.found = [...(S.found || []), h.id];
@@ -2255,6 +2307,7 @@ function drawMap(t) {
   if (land) GYMS.forEach(gym => { if (gym.x + 3 >= x0 && gym.x <= x0 + VW + 1 && gym.y + 3 >= y0 && gym.y <= y0 + VH + 1) drawGym(gym, t); });
   drawHiddenGlints(t, x0, y0);
   drawSpecialSpots(t, x0, y0);
+  if (S.layer === 'over') drawWonder(t, x0, y0);
   if (S.party.length) { drawPlayer(t);
     if (tile(S.px, S.py) === 'w') { const X = S.px*TS, Y = S.py*TS; ctx.fillStyle = inCave() ? '#2b5579' : '#4a90c2'; ctx.fillRect(X + 3, Y + 20, 26, 12);
       ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5; const r = 6 + (t/120 % 8); ctx.beginPath(); ctx.ellipse(X + 16, Y + 22, r + 6, r/2.5 + 1, 0, 0, Math.PI*2); ctx.stroke(); } }
@@ -2828,6 +2881,7 @@ function tryMove(d) {
   const fromZone = zoneAt(S.px, S.py);
   S.px = nx; S.py = ny; moving = true; setTimeout(() => moving = false, 140);
   { const h = hiddenAt(nx, ny); if (h) { pickHidden(h); save(); return; } }
+  { const w = wonderAt(nx, ny); if (w) { popWonder(w); return; } }
   { const o = specialAt(nx, ny); if (o) { save(); const m = makeMon(o.sp, SP[o.sp].mythic ? MYTHIC_LV : LEGEND_LV);
       startBattle(m, o.kind === 'legend' ? `On a glowing altar, the legendary ${SP[o.sp].n} awoke!` : `Something shimmered... the mythical ${SP[o.sp].n} appeared!`); return; } }
   if (ch === 'H') {
@@ -3028,7 +3082,7 @@ async function attack(att, def, mv, attIsMe) {
 /* Dynamax: a creature grows GIANT for 3 turns. Its HP doubles and its moves become Max moves. Only in gym battles. */
 const maxMove = mv => ({n: 'Max ' + TYPES[mv.t].n, t: mv.t, p: Math.max(100, Math.round(mv.p*1.4)), a: 1});
 function undmax(m) { if (!m || !m.dmax) return; delete m.dmax; if (m.hp > 0) m.hp = Math.max(1, Math.ceil(m.hp/2)); }
-const canDmax = () => B && B.trainer && B.trainer.gym && !B.dmaxUsed;
+const canDmax = () => B && ((B.trainer && B.trainer.gym) || B.raid) && !B.dmaxUsed;
 async function dynamaxMe() {
   const me = S.party[B.act]; if (!canDmax() || me.dmax) return;
   B.busy = true; B.menu = 'main'; renderActions();
@@ -3257,7 +3311,7 @@ function renderActions() {
     btn('Bag', `${S.orbs + S.great} orbs · ${S.berries + S.superb} berries`, () => { B.menu = 'bag'; renderActions(); });
     btn('Team', 'Switch creature', () => { B.menu = 'team'; renderActions(); }, S.party.filter(m => m.hp > 0).length < 2);
     btn('Run', B.trainer ? "Can't run from a trainer" : 'Leave the battle', run, !!B.trainer);
-    if (B.trainer && B.trainer.gym) btn('Dynamax', me.dmax ? `GIANT for ${me.dmax} more turn${me.dmax > 1 ? 's' : ''}` : B.dmaxUsed ? 'Already used in this battle' : 'Grow GIANT for 3 turns', dynamaxMe, !canDmax() || !!me.dmax, 'dmaxbtn');
+    if ((B.trainer && B.trainer.gym) || B.raid) btn('Dynamax', me.dmax ? `GIANT for ${me.dmax} more turn${me.dmax > 1 ? 's' : ''}` : B.dmaxUsed ? 'Already used in this battle' : 'Grow GIANT for 3 turns', dynamaxMe, !canDmax() || !!me.dmax, 'dmaxbtn');
   } else if (B.menu === 'fight') {
     me.moves.forEach(k => { const mv = me.dmax ? maxMove(MOVES[k]) : MOVES[k], ty = TYPES[mv.t], e = eff(mv.t, SP[B.foe.sp].t);
       const note = e > 1 ? ' · strong here' : e < 1 ? ' · weak here' : '';
@@ -3612,6 +3666,15 @@ TPL_SRC.unshift("^(.+) Dynamaxed (.+)! It grew GIANT!$"); I18N.hant.tpl.unshift(
 TPL_SRC.unshift("^(.+) went back to normal size\\.$"); I18N.hant.tpl.unshift("$1 恢復成原本的大小了。"); I18N.hans.tpl.unshift("$1 恢复成原本的大小了。");
 TPL_SRC.unshift("^You earned (.+)! \\((\\d+) of (\\d+)\\)$"); I18N.hant.tpl.unshift("你得到了$1！（$2/$3）"); I18N.hans.tpl.unshift("你得到了$1！（$2/$3）");
 TPL_SRC.unshift("^You got (\\d+) coins and 3 Great Orbs\\.$"); I18N.hant.tpl.unshift("你得到了 $1 枚金幣和 3 顆高級球。"); I18N.hans.tpl.unshift("你得到了 $1 枚金币和 3 颗高级球。");
+if (I18N.hant.exact["Capture Orbs"] == null) { I18N.hant.exact["Capture Orbs"] = "捕捉球"; I18N.hans.exact["Capture Orbs"] = "捕捉球"; }
+if (I18N.hant.exact["Great Orbs"] == null) { I18N.hant.exact["Great Orbs"] = "高級球"; I18N.hans.exact["Great Orbs"] = "高级球"; }
+if (I18N.hant.exact["Berries"] == null) { I18N.hant.exact["Berries"] = "莓果"; I18N.hans.exact["Berries"] = "莓果"; }
+if (I18N.hant.exact["Super Berries"] == null) { I18N.hant.exact["Super Berries"] = "超級莓果"; I18N.hans.exact["Super Berries"] = "超级莓果"; }
+if (I18N.hant.exact["Revive Seed"] == null) { I18N.hant.exact["Revive Seed"] = "復活種子"; I18N.hans.exact["Revive Seed"] = "复活种子"; }
+if (I18N.hant.exact["coins"] == null) { I18N.hant.exact["coins"] = "金幣"; I18N.hans.exact["coins"] = "金币"; }
+TPL_SRC.unshift("^The Wonder Orb burst open\\.\\.\\. a wild (.+) jumped out!$"); I18N.hant.tpl.unshift("奇蹟光球裂開了……一隻野生的 $1 跳了出來！"); I18N.hans.tpl.unshift("奇迹光球裂开了……一只野生的 $1 跳了出来！");
+TPL_SRC.unshift("^The Wonder Orb glowed red\\.\\.\\. a GIANT (.+) appeared!$"); I18N.hant.tpl.unshift("奇蹟光球發出紅光……巨大的 $1 出現了！"); I18N.hans.tpl.unshift("奇迹光球发出红光……巨大的 $1 出现了！");
+TPL_SRC.unshift("^The Wonder Orb popped! You got (\\d+) (.+)\\. It will come back tomorrow\\.$"); I18N.hant.tpl.unshift("奇蹟光球破了！你得到了 $1 個$2。明天它會再出現。"); I18N.hans.tpl.unshift("奇迹光球破了！你得到了 $1 个$2。明天它会再出现。");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
