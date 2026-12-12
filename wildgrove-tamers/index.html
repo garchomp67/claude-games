@@ -33,6 +33,13 @@ canvas#screen{display:block;width:100%;height:auto;image-rendering:pixelated}
 .overlay h2{font-family:var(--display);margin:0;font-size:1.3rem;color:var(--accent)}
 .overlay p{margin:0;font-size:.85rem;color:var(--panel);max-width:34ch}
 .starters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.goalgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.goal{aspect-ratio:1;min-width:0;border-radius:5px;background:#fbf8f1;border:2px solid #d6cdbb;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-size:.95rem;position:relative}
+.goal i{font-style:normal;font-family:var(--display);font-size:.55rem;color:#8a81a3;margin-top:1px}
+.goal.done{background:var(--tc);border-color:var(--tc)}.goal.done i{color:#fff}
+.goal.next{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.goal.big{border-width:3px;border-color:#b07ad9}
+#goalsSpawn button{font-family:var(--display);font-size:1rem;border:2px solid var(--ink);background:var(--accent);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;margin:0 0 8px}
 #teamPick{overflow:auto;justify-content:flex-start}#teamPick h2{margin:4px 0}#teamPick p{margin:2px 0 6px}#teamBtns{gap:6px}#teamBtns .starter{width:min(104px,30%);min-width:0;padding:4px 4px 6px;font-size:12px}#teamBtns .starter small{font-size:10px}
 .starter{background:var(--panel);color:var(--ink);border:3px solid var(--edge);border-radius:10px;padding:6px 8px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--display);width:120px}
 .starter:hover,.starter:focus-visible{border-color:var(--accent);transform:translateY(-2px)}
@@ -159,9 +166,16 @@ canvas#screen:focus{outline:none}
   <div class="screen">
     <canvas id="screen" width="480" height="352" aria-label="Game screen" tabindex="0"></canvas>
     <button type="button" class="focusnote" id="focusNote" hidden>Click here to use your keyboard</button>
+    <div class="overlay" id="leaderTalk" hidden>
+      <canvas id="leaderCv" width="150" height="150" style="width:110px;height:110px"></canvas>
+      <h2 id="leaderName"></h2>
+      <p id="leaderSay"></p>
+      <p id="leaderGift" style="color:var(--accent)"></p>
+      <button type="button" class="logbtn" id="leaderOk" style="font-size:1rem;padding:6px 16px">Thanks!</button>
+    </div>
     <div class="overlay" id="teamPick" hidden>
       <h2>Join a team!</h2>
-      <p>Pick one of seven teams. Moves of your team's type hit 25% harder!</p>
+      <p>Pick one of seven teams. You can't change teams later! Moves of your team's type hit 25% harder!</p>
       <div class="starters" id="teamBtns"></div>
     </div>
     <div class="overlay" id="starterPick" hidden>
@@ -179,7 +193,7 @@ canvas#screen:focus{outline:none}
         <span></span><button type="button" data-d="down" aria-label="Down">▼</button><span></span>
       </div>
       <div class="status">
-        <div class="counts"><span class="coin" id="coinCount">Coins 0</span><span id="orbCount">Orbs 0</span><span id="berryCount">Berries 0</span><span id="badgeCount">Badges 0/9</span><span class="coin" id="keyCount" hidden>Keys 0</span><span class="coin" id="megaCount" hidden>Mega Stones 0</span><span id="teamChip" hidden></span><button type="button" class="logbtn" id="dexCount" aria-expanded="false" aria-controls="dex">Grove Log 0/605</button><button type="button" class="logbtn" id="mapBtn" aria-pressed="false">Big map</button><button type="button" class="logbtn" id="friendsBtn" aria-expanded="false" aria-controls="friendsDeck">Friends</button><button type="button" class="logbtn" id="boxBtn" aria-expanded="false" aria-controls="boxDeck">Team &amp; Box</button><button type="button" class="logbtn" id="typeBtn" aria-expanded="false" aria-controls="typeChart">Type chart</button></div>
+        <div class="counts"><span class="coin" id="coinCount">Coins 0</span><span id="orbCount">Orbs 0</span><span id="berryCount">Berries 0</span><span id="badgeCount">Badges 0/9</span><span class="coin" id="keyCount" hidden>Keys 0</span><span class="coin" id="megaCount" hidden>Mega Stones 0</span><button type="button" class="logbtn" id="teamChip" hidden aria-expanded="false" aria-controls="goalsDeck"></button><button type="button" class="logbtn" id="dexCount" aria-expanded="false" aria-controls="dex">Grove Log 0/605</button><button type="button" class="logbtn" id="mapBtn" aria-pressed="false">Big map</button><button type="button" class="logbtn" id="friendsBtn" aria-expanded="false" aria-controls="friendsDeck">Friends</button><button type="button" class="logbtn" id="boxBtn" aria-expanded="false" aria-controls="boxDeck">Team &amp; Box</button><button type="button" class="logbtn" id="typeBtn" aria-expanded="false" aria-controls="typeChart">Type chart</button></div>
         <div class="team" id="team"></div>
         <p class="hint" id="hint">Walk into the dark tall grass to find wild creatures. The blue spring heals your team.</p>
       </div>
@@ -189,6 +203,15 @@ canvas#screen:focus{outline:none}
   <section class="deck" id="friendsDeck" hidden>
     <div class="dexhead"><h2>Friends</h2></div>
     <div id="friendsBody"></div>
+  </section>
+
+  <section class="deck" id="goalsDeck" hidden>
+    <div class="dexhead"><h2 id="goalsTitle">Team Goals</h2><span id="goalsSum"></span></div>
+    <p class="dexnote" id="goalsNote"></p>
+    <div id="goalsSpawn"></div>
+    <div class="dexpages" id="goalPages"></div>
+    <div class="goalgrid" id="goalGrid"></div>
+    <p class="dexnote" id="goalKey"></p>
   </section>
 
   <section class="deck" id="boxDeck" hidden>
@@ -1183,6 +1206,24 @@ Object.assign(SP, {
   embertail:{n:'Embertail',t:'EMBER',legend:1,mythic:1,b:[104,116,96,108],col:'#d9572e',c2:'#ffd35a',f:['beast','flame','tail'],big:1,xp:300,learn:[[1,'kiln'],[1,'inferno'],[1,'quakeslam'],[1,'slam']]},
   aqualith:{n:'Aqualith',t:'TIDE',legend:1,mythic:1,b:[106,104,108,100],col:'#3fb0a8',c2:'#d6ecff',f:['serpent','crystal','fin'],big:1,xp:300,learn:[[1,'undertow'],[1,'tsunami'],[1,'glacier'],[1,'quakeslam']]}
 });
+
+/* Each team has its own mythical (Team Goal 999) and a secret legendary (Team Goal 1000, the big question mark) */
+Object.assign(SP, {
+  blossomyth:{n:'Blossomyth',t:'BLOOM',legend:1,mythic:1,teamOnly:1,b:[104,104,108,104],col:'#f2a3c4',c2:'#7ab04a',f:['pear','petals','leaf','crown'],big:1,xp:320,learn:[[1,'pollen'],[1,'solarbloom'],[1,'cyclone'],[1,'megaslam']]},
+  sylvanorm:{n:'Sylvanorm',t:'BLOOM',legend:1,teamOnly:1,b:[120,112,118,96],col:'#3f8a46',c2:'#ffd35a',f:['tree','antlers','greatwings','petals'],big:1,xp:340,learn:[[1,'solarbloom'],[1,'worldbloom'],[1,'quakeslam'],[1,'megaslam']]},
+  voltwisp:{n:'Voltwisp',t:'SPARK',legend:1,mythic:1,teamOnly:1,b:[96,110,92,126],col:'#ffe14a',c2:'#3a3a6a',f:['star','bolt','wing'],big:1,xp:320,learn:[[1,'arc'],[1,'thunderclap'],[1,'cyclone'],[1,'megaslam']]},
+  thundaros:{n:'Thundaros',t:'SPARK',legend:1,teamOnly:1,b:[110,124,100,120],col:'#e8b81c',c2:'#2b2540',f:['beast','zigbolts','mightyhorns','bolttail'],big:1,xp:340,learn:[[1,'thunderclap'],[1,'stormcrash'],[1,'quakeslam'],[1,'megaslam']]},
+  emberly:{n:'Emberly',t:'EMBER',legend:1,mythic:1,teamOnly:1,b:[98,112,94,116],col:'#ff8a4a',c2:'#ffe14a',f:['blaze','ears','tail'],big:1,xp:320,learn:[[1,'kiln'],[1,'inferno'],[1,'dive'],[1,'megaslam']]},
+  pyroclaw:{n:'Pyroclaw',t:'EMBER',legend:1,teamOnly:1,b:[112,128,104,108],col:'#d9452a',c2:'#ffd35a',f:['wyrm','flame','greatwings','claws'],big:1,xp:340,learn:[[1,'inferno'],[1,'sunfire'],[1,'dragonstorm'],[1,'megaslam']]},
+  coralette:{n:'Coralette',t:'TIDE',legend:1,mythic:1,teamOnly:1,b:[106,98,106,104],col:'#ff8ab0',c2:'#7fd0e8',f:['jelly','fin','crown'],big:1,xp:320,learn:[[1,'undertow'],[1,'tsunami'],[1,'glacier'],[1,'megaslam']]},
+  tidalord:{n:'Tidalord',t:'TIDE',legend:1,teamOnly:1,b:[124,112,116,100],col:'#2b6fb3',c2:'#c8f4ff',f:['serpent','fin','mightyhorns','orbs'],big:1,xp:340,learn:[[1,'tsunami'],[1,'abyss'],[1,'thunderclap'],[1,'megaslam']]},
+  wyrmlet:{n:'Wyrmlet',t:'DRAGON',legend:1,mythic:1,teamOnly:1,b:[102,112,98,110],col:'#6a8ae8',c2:'#ffd35a',f:['beast','bat','horn','tail'],big:1,xp:320,learn:[[1,'dragontail'],[1,'dragonstorm'],[1,'inferno'],[1,'megaslam']]},
+  drakonyx:{n:'Drakonyx',t:'DRAGON',legend:1,teamOnly:1,b:[120,132,108,112],col:'#4a3fa8',c2:'#ff7ad9',f:['wyrm','greatwings','mightyhorns','teeth'],big:1,xp:350,learn:[[1,'dragonstorm'],[1,'dragontail'],[1,'glacier'],[1,'megaslam']]},
+  aurelia:{n:'Aurelia',t:'GOLD',legend:1,mythic:1,teamOnly:1,b:[100,104,104,116],col:'#f2c94c',c2:'#fff7c0',f:['orb','crown','wing','orbs'],big:1,xp:320,learn:[[1,'goldbeam'],[1,'goldrush'],[1,'phantom'],[1,'megaslam']]},
+  goldrion:{n:'Goldrion',t:'GOLD',legend:1,teamOnly:1,b:[116,120,114,112],col:'#d4a017',c2:'#ffffff',f:['bird','crown','greatwings','spikemane'],big:1,xp:350,learn:[[1,'goldrush'],[1,'goldbeam'],[1,'cyclone'],[1,'megaslam']]},
+  argenta:{n:'Argenta',t:'SILVER',legend:1,mythic:1,teamOnly:1,b:[100,104,120,100],col:'#c8d0d8',c2:'#9fe0ff',f:['gem','crystal','wing'],big:1,xp:320,learn:[[1,'steelspin'],[1,'ironcomet'],[1,'glacier'],[1,'megaslam']]},
+  mercurex:{n:'Mercurex',t:'SILVER',legend:1,teamOnly:1,b:[124,118,132,86],col:'#8e9aa8',c2:'#ffd35a',f:['golem','armor','spikes','mightyhorns'],big:1,xp:350,learn:[[1,'ironcomet'],[1,'steelspin'],[1,'quakeslam'],[1,'megaslam']]}
+});
 Object.values(SP).filter(v => v.legend).forEach(v => { v.b = v.b.map(x => Math.round(x*1.5)); v.sz = v.mythic ? 1.25 : 1.45; });
 SP.tempestra.where = "Legendary \u00b7 on a glowing altar in the far corner of Breezy Bluffs \u00b7 Lv 500";
 SP.cosmora.where = "Legendary \u00b7 on a glowing altar in the far corner of Sunny Meadow \u00b7 Lv 500";
@@ -1206,7 +1247,21 @@ SP.zappix.where = "Mythical \u00b7 hidden somewhere in Breezy Bluffs (look for a
 SP.umbrelle.where = "Mythical \u00b7 hidden somewhere in Old Orchard (look for a purple twinkle) \u00b7 Lv 600";
 SP.embertail.where = "Mythical \u00b7 hidden somewhere in Ember Hollow (look for a purple twinkle) \u00b7 Lv 600";
 SP.aqualith.where = "Mythical \u00b7 hidden somewhere in Misty Marsh (look for a purple twinkle) \u00b7 Lv 600";
-const LEGEND_KEYS = Object.keys(SP).filter(k => SP[k].legend && !SP[k].mythic && !SP[k].megaOf);
+SP.blossomyth.where = "Mythical \u00b7 only for Team Leaf \u00b7 appears at Team Goal 999 \u00b7 Lv 600";
+SP.sylvanorm.where = "Legendary \u00b7 only for Team Leaf \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500";
+SP.voltwisp.where = "Mythical \u00b7 only for Team Electric \u00b7 appears at Team Goal 999 \u00b7 Lv 600";
+SP.thundaros.where = "Legendary \u00b7 only for Team Electric \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500";
+SP.emberly.where = "Mythical \u00b7 only for Team Fire \u00b7 appears at Team Goal 999 \u00b7 Lv 600";
+SP.pyroclaw.where = "Legendary \u00b7 only for Team Fire \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500";
+SP.coralette.where = "Mythical \u00b7 only for Team Water \u00b7 appears at Team Goal 999 \u00b7 Lv 600";
+SP.tidalord.where = "Legendary \u00b7 only for Team Water \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500";
+SP.wyrmlet.where = "Mythical \u00b7 only for Team Dragon \u00b7 appears at Team Goal 999 \u00b7 Lv 600";
+SP.drakonyx.where = "Legendary \u00b7 only for Team Dragon \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500";
+SP.aurelia.where = "Mythical \u00b7 only for Team Gold \u00b7 appears at Team Goal 999 \u00b7 Lv 600";
+SP.goldrion.where = "Legendary \u00b7 only for Team Gold \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500";
+SP.argenta.where = "Mythical \u00b7 only for Team Silver \u00b7 appears at Team Goal 999 \u00b7 Lv 600";
+SP.mercurex.where = "Legendary \u00b7 only for Team Silver \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500";
+const LEGEND_KEYS = Object.keys(SP).filter(k => SP[k].legend && !SP[k].mythic && !SP[k].megaOf && !SP[k].teamOnly);
 
 /* Mega Evolution: 80 special creatures can Mega Evolve. Each one needs its own Mega Stone (Pyrewyrm needs a Pyrewyrmite). */
 const MEGA_LIST = (() => {
@@ -2260,7 +2315,7 @@ function frame(t) {
 const TEAMS = {
   BLOOM: {n: 'Team Leaf', c: '#4e9a4f', ink: '#fff', leader: 'Leafy Girl'}, SPARK: {n: 'Team Electric', c: '#f2c12e', ink: '#2b2540', leader: 'Mr. Spark'},
   EMBER: {n: 'Team Fire', c: '#e04a3a', ink: '#fff', leader: 'Flare Melissa'}, TIDE: {n: 'Team Water', c: '#3a8ee8', ink: '#fff', leader: 'Aqua Amanda'},
-  DRAGON: {n: 'Team Dragon', c: '#5a52c8', ink: '#fff', leader: 'Dragon Boy'}, GOLD: {n: 'Team Gold', c: '#d4a017', ink: '#2b2540', leader: 'Gold King'}, SILVER: {n: 'Team Silver', c: '#8e9aa8', ink: '#fff', leader: ''}
+  DRAGON: {n: 'Team Dragon', c: '#5a52c8', ink: '#fff', leader: 'Dragon Boy'}, GOLD: {n: 'Team Gold', c: '#d4a017', ink: '#2b2540', leader: 'Gold King'}, SILVER: {n: 'Team Silver', c: '#8e9aa8', ink: '#fff', leader: 'Silver Leader'}
 };
 function showTeamPick() {
   const wrap = $('#teamBtns'); wrap.innerHTML = '';
@@ -2272,8 +2327,131 @@ function showTeamPick() {
   });
   $('#teamPick').hidden = false;
 }
+
+/* Team Goals: 1000 little squares. Each win or catch fills one. Every square gives a prize; your leader visits at
+   every goal that ends in 0; a mythical appears at 999 and a mystery legendary (the big question mark) at 1000. */
+const GOAL_MAX = 1000, GOAL_PAGE = 100;
+const TEAM_MYTH = {"BLOOM": ["blossomyth", "sylvanorm"], "SPARK": ["voltwisp", "thundaros"], "EMBER": ["emberly", "pyroclaw"], "TIDE": ["coralette", "tidalord"], "DRAGON": ["wyrmlet", "drakonyx"], "GOLD": ["aurelia", "goldrion"], "SILVER": ["argenta", "mercurex"]};
+const LEADER_LINES = {"BLOOM": ["Every big tree started as a tiny seed. Look how much you've grown!", "Take a deep breath of fresh grass air. You're doing great!", "My flowers bloom brighter every time you win.", "Plants need sun and water. Tamers need practice. Keep going!", "I found a four-leaf clover today. I think it was for you!", "The forest whispers your name now.", "Remember to heal your team at the spring. Happy creatures win more!", "Leafy power! You make Team Leaf proud."], "SPARK": ["Bzzt! Your energy is off the charts!", "Zap zap! You're charging up faster than a thunderstorm!", "Did you feel that? That was me being proud of you!", "Lightning never strikes twice... but you keep winning again and again!", "My hair is extra spiky today. That means you did something awesome!", "Stay charged, stay fast, stay Team Electric!", "Even the batteries in my flashlight are cheering for you!", "Kaboom! Another goal down. Let's keep the spark alive!"], "EMBER": ["Whoa, you're on fire! In a good way!", "Feel that heat? That's your team getting stronger!", "Hot hot hot! You burn through goals like a campfire!", "A tiny spark can start a giant blaze. Look at you now!", "I made toasted marshmallows to celebrate. Want one?", "Your courage glows brighter than lava!", "Fire creatures love brave tamers. That's you!", "Keep the flame going, partner. Team Fire never gives up!"], "TIDE": ["Splash! You're making big waves out there!", "Go with the flow, and you'll go far!", "The ocean is huge, and so is your heart!", "I saw a whale wave at me today. I think it heard about you!", "Stay cool like water, strong like a tidal wave!", "Every raindrop counts. Every win counts too!", "My shell collection is growing, and so is your team!", "Team Water flows together. I'm so glad you're with us!"], "DRAGON": ["ROAR! That's dragon for 'great job'!", "Dragons are the rarest creatures, and you're a rare tamer!", "I flew over the whole world today, and nobody trains like you!", "My wings get stronger when you win. Thanks!", "A dragon never forgets a friend. I'll always remember you!", "Breathe fire, fly high, never stop!", "Some say dragons are just legends. You and I know better!", "Team Dragon soars higher than everyone!"], "GOLD": ["Shiny! You're worth more than all the gold in my castle!", "A king knows treasure when he sees it. And I see a champion!", "Gold never rusts, and neither does your spirit!", "I polished my crown just for this visit!", "Every goal you reach is another golden coin in your story!", "Royal decree: you are AWESOME!", "My treasure room has room for your trophies. Keep winning!", "Team Gold shines brightest when you're around!"], "SILVER": ["Strong as steel, bright as the moon. That's you!", "My armor shines brighter when you win!", "Silver is tough and shiny. Just like your team!", "Clang clang! That's the sound of me cheering!", "A strong team is built one battle at a time.", "You're as sharp as a silver sword!", "Polish your skills and you'll always shine!", "Team Silver stands strong, together!"]}, LEADER_SPECIAL = {"10": "You reached your 10th goal! I'll come visit you at every goal that ends in 0.", "500": "HALFWAY! 500 goals! You're a true legend of the team!", "990": "990 goals! Only ten more squares to go. Something amazing is waiting...", "1000": "You did it! ALL 1000 GOALS! You are the greatest tamer our team has ever had!"};
+const GOAL_SMALL = [{k: 'revive', icon: '🌱', label: '1 Revive Seed', n: 1}, {k: 'coins', icon: '🪙', label: '50 coins', n: 50}, {k: 'orbs', icon: '🔵', label: '3 Capture Orbs', n: 3},
+                    {k: 'berries', icon: '🍓', label: '2 Berries', n: 2}, {k: 'great', icon: '⭐', label: '1 Great Orb', n: 1}];
+function goalStone(n) {
+  const pool = MEGA_LIST.filter(k => !SP[k].legend && SP[k].t === S.team), all = pool.length ? pool : MEGA_LIST.filter(k => !SP[k].legend);
+  return all[(Math.floor(n / 25) - 1) % all.length];
+}
+function goalReward(n) {
+  if (n === GOAL_MAX) return {k: 'legend', icon: '❓', label: 'The big question mark... a legendary appears!'};
+  if (n === GOAL_MAX - 1) return {k: 'myth', icon: '✨', label: `The mythical ${SP[TEAM_MYTH[S.team][0]].n} appears!`};
+  if (n % 25 === 0) return {k: 'stone', icon: '💎', label: `Mega Stone: ${stoneName(goalStone(n))}`};
+  if (n % 10 === 0) return {k: 'leader', icon: '💬', label: '300 coins and 3 Great Orbs'};
+  return GOAL_SMALL[n % 5];
+}
+function giveGoal(n) {
+  const r = goalReward(n);
+  if (r.k === 'stone') giveStone(goalStone(n));
+  else if (r.k === 'leader') { S.coins += 300; S.great += 3; }
+  else if (r.k === 'myth') S.teamSpawn = TEAM_MYTH[S.team][0];
+  else if (r.k === 'legend') S.teamSpawn = TEAM_MYTH[S.team][1];
+  else S[r.k] = (S[r.k] || 0) + r.n;
+  return r;
+}
+function teamGoal() {
+  if (!S.team || !TEAMS[S.team]) return;
+  S.goals = S.goals || 0; if (S.goals >= GOAL_MAX) return;
+  S.goals++; giveGoal(S.goals); (S.teamQ = S.teamQ || []).push(S.goals);
+}
+function leaderLine(n) {
+  if (LEADER_SPECIAL[n]) return LEADER_SPECIAL[n];
+  const L = LEADER_LINES[S.team]; return L[(n / 10) % L.length];
+}
+function drawLeader(c, team, t) {
+  const tm = TEAMS[team], W = c.canvas.width, X = W/2, k = W/150;
+  c.clearRect(0, 0, W, W); c.save(); c.scale(k, k);
+  const hair = {BLOOM: '#3f8a46', SPARK: '#f2d860', EMBER: '#e04a3a', TIDE: '#3a8ee8', DRAGON: '#5a52c8', GOLD: '#8a5a2a', SILVER: '#c8d0d8'}[team];
+  c.fillStyle = shade(tm.c, 0.45); c.beginPath(); c.arc(75, 75, 72, 0, Math.PI*2); c.fill();
+  // body
+  c.fillStyle = tm.c; c.beginPath(); c.moveTo(38, 150); c.quadraticCurveTo(40, 98, 75, 96); c.quadraticCurveTo(110, 98, 112, 150); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(75, 122, 9, 0, Math.PI*2); c.fill(); c.fillStyle = tm.c; c.beginPath(); c.arc(75, 122, 5, 0, Math.PI*2); c.fill();
+  // long hair behind (Leafy Girl, Flare Melissa, Aqua Amanda)
+  if (['BLOOM', 'EMBER', 'TIDE'].includes(team)) { c.fillStyle = hair; c.beginPath(); c.ellipse(75, 70, 32, 40, 0, 0, Math.PI*2); c.fill(); }
+  // head
+  c.fillStyle = '#f1c9a5'; c.beginPath(); c.arc(75, 62, 26, 0, Math.PI*2); c.fill();
+  // hair on top
+  c.fillStyle = hair;
+  if (team === 'SPARK') { c.beginPath(); for (let i = 0; i < 7; i++) { const a = Math.PI + i*Math.PI/6, r = i % 2 ? 30 : 44; c.lineTo(75 + Math.cos(a)*r, 52 + Math.sin(a)*r); } c.lineTo(101, 54); c.lineTo(49, 54); c.fill();
+    c.fillStyle = '#6a4a2a'; c.fillRect(64, 72, 22, 4); }
+  else if (team === 'DRAGON') { c.beginPath(); c.arc(75, 54, 27, Math.PI, 0); c.fill(); c.fillStyle = '#f3efe6'; [[54, 30, 44, 12], [96, 30, 106, 12]].forEach(([a, b, x, y]) => { c.beginPath(); c.moveTo(a - 6, b + 6); c.lineTo(x, y); c.lineTo(a + 6, b + 4); c.fill(); }); }
+  else if (team === 'GOLD') { c.beginPath(); c.arc(75, 54, 27, Math.PI, 0); c.fill(); c.fillStyle = '#e8c040'; c.beginPath(); c.moveTo(52, 38); c.lineTo(56, 18); c.lineTo(66, 30); c.lineTo(75, 14); c.lineTo(84, 30); c.lineTo(94, 18); c.lineTo(98, 38); c.closePath(); c.fill();
+    c.fillStyle = '#c94f4f'; c.beginPath(); c.arc(75, 30, 3, 0, Math.PI*2); c.fill(); c.fillStyle = hair; c.beginPath(); c.ellipse(75, 82, 18, 10, 0, 0, Math.PI); c.fill(); }
+  else if (team === 'SILVER') { c.fillStyle = '#a4aeb8'; c.beginPath(); c.arc(75, 56, 29, Math.PI, 0); c.fill(); c.fillRect(46, 54, 8, 18); c.fillRect(96, 54, 8, 18); c.fillStyle = '#e8eef4'; c.fillRect(72, 26, 6, 22); }
+  else { c.beginPath(); c.arc(75, 54, 27, Math.PI, 0); c.fill(); }
+  if (team === 'BLOOM') { c.fillStyle = '#7ab04a'; c.beginPath(); c.ellipse(92, 34, 12, 6, -0.6, 0, Math.PI*2); c.fill(); }
+  if (team === 'EMBER') flame(c, 75, 32, 14, t);
+  if (team === 'TIDE') { c.fillStyle = '#fff'; c.beginPath(); c.arc(56, 42, 4, 0, Math.PI*2); c.arc(96, 40, 3, 0, Math.PI*2); c.fill(); }
+  // face
+  const blink = (t % 3000) < 130;
+  c.fillStyle = '#2b2540'; if (blink) { c.fillRect(63, 62, 8, 2); c.fillRect(79, 62, 8, 2); } else { c.beginPath(); c.arc(67, 62, 3.5, 0, Math.PI*2); c.arc(83, 62, 3.5, 0, Math.PI*2); c.fill(); }
+  c.strokeStyle = '#2b2540'; c.lineWidth = 2.5; c.beginPath(); c.arc(75, 70, 8, 0.15*Math.PI, 0.85*Math.PI); c.stroke();
+  c.fillStyle = 'rgba(242,120,140,.45)'; c.beginPath(); c.arc(60, 70, 4, 0, Math.PI*2); c.arc(90, 70, 4, 0, Math.PI*2); c.fill();
+  c.restore();
+}
+let leaderAnim = null;
+function showLeader(n, gift) {
+  const tm = TEAMS[S.team], cvL = $('#leaderCv'), lc = cvL.getContext('2d');
+  $('#leaderName').textContent = `${tm.leader} · Goal ${n}`;
+  $('#leaderSay').textContent = `"${leaderLine(n)}"`;
+  $('#leaderGift').textContent = gift;
+  $('#leaderTalk').hidden = false;
+  const tick = t => { drawLeader(lc, S.team, t); leaderAnim = $('#leaderTalk').hidden ? null : requestAnimationFrame(tick); };
+  if (!leaderAnim) leaderAnim = requestAnimationFrame(tick);
+  $('#leaderOk').focus();
+}
+$('#leaderOk').addEventListener('click', () => { $('#leaderTalk').hidden = true; save(); teamSpawnNow(); });
+function teamSpawnNow() {
+  const k = S.teamSpawn; if (!k || S.mode !== 'map' || !$('#leaderTalk').hidden) return;
+  if (S.caught.includes(k)) { S.teamSpawn = null; return; }
+  const lv = SP[k].mythic ? MYTHIC_LV : LEGEND_LV;
+  startBattle(makeMon(k, lv), SP[k].mythic ? `Your team's mythical ${SP[k].n} appeared!` : `The big question mark glowed... the legendary ${SP[k].n} appeared!`);
+}
+function teamFlush() {
+  const q = S.teamQ || []; if (!q.length || S.mode !== 'map') return;
+  S.teamQ = [];
+  const last = q[q.length - 1], visit = q.filter(n => n % 10 === 0).pop();
+  const gifts = q.map(n => goalReward(n).label).filter(x => !/appears!$/.test(x));
+  if (visit) { showLeader(visit, gifts.length ? 'You got: ' + gifts.join(', ') : ''); }
+  else { $('#hint').textContent = `Team Goal ${last} done! You got ${gifts.join(', ')}.`; teamSpawnNow(); }
+  renderStatus(); save();
+  if (!$('#goalsDeck').hidden) renderGoals();
+}
+let goalPage = null;
+function renderGoals() {
+  const tm = TEAMS[S.team]; if (!tm) return;
+  const done = S.goals || 0, pages = GOAL_MAX / GOAL_PAGE;
+  if (goalPage == null) goalPage = Math.min(pages - 1, Math.floor(done / GOAL_PAGE));
+  $('#goalsTitle').textContent = `${tm.n} Goals`;
+  $('#goalsSum').textContent = `${done}/${GOAL_MAX}`;
+  $('#goalsNote').textContent = done >= GOAL_MAX ? `Every goal is done! ${tm.leader} is so proud of you.`
+    : `Leader: ${tm.leader}. Win a battle or catch a creature to fill the next square. Next prize: ${goalReward(done + 1).label}`;
+  const sp = $('#goalsSpawn'); sp.innerHTML = '';
+  if (S.teamSpawn && !S.caught.includes(S.teamSpawn)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = `Battle ${SP[S.teamSpawn].n} again`;
+    b.addEventListener('click', () => { $('#goalsDeck').hidden = true; $('#teamChip').setAttribute('aria-expanded', 'false'); teamSpawnNow(); }); sp.appendChild(b); }
+  const pg = $('#goalPages'); pg.innerHTML = '';
+  for (let i = 0; i < pages; i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${i*GOAL_PAGE + 1}-${(i + 1)*GOAL_PAGE}`; if (i === goalPage) b.className = 'on';
+    b.addEventListener('click', () => { goalPage = i; renderGoals(); }); pg.appendChild(b); }
+  const g = $('#goalGrid'); g.style.setProperty('--tc', tm.c); g.innerHTML = '';
+  for (let n = goalPage*GOAL_PAGE + 1; n <= (goalPage + 1)*GOAL_PAGE; n++) {
+    const r = goalReward(n), d = document.createElement('div');
+    d.className = 'goal' + (n <= done ? ' done' : '') + (n === done + 1 ? ' next' : '') + (n >= GOAL_MAX - 1 ? ' big' : '');
+    d.title = `Goal ${n}: ${r.label}`; d.innerHTML = `${n <= done ? '✔' : r.icon}<i>${n}</i>`; g.appendChild(d);
+  }
+  $('#goalKey').textContent = '🪙 coins · 🔵 orbs · 🍓 berries · ⭐ Great Orb · 🌱 Revive Seed · 💬 your leader visits · 💎 Mega Stone · ✨ mythical · ❓ mystery legendary';
+}
+$('#teamChip').addEventListener('click', () => {
+  const d = $('#goalsDeck'); d.hidden = !d.hidden; $('#teamChip').setAttribute('aria-expanded', String(!d.hidden));
+  if (!d.hidden) { goalPage = null; renderGoals(); d.scrollIntoView({behavior: RM ? 'auto' : 'smooth', block: 'nearest'}); }
+});
 function renderStatus() {
-  { const tc = $('#teamChip'), tm = S.team && TEAMS[S.team]; tc.hidden = !tm; if (tm) { tc.textContent = tm.n; tc.style.background = tm.c; tc.style.color = tm.ink; } }
+  { const tc = $('#teamChip'), tm = S.team && TEAMS[S.team]; tc.hidden = !tm; if (tm) { tc.textContent = `${tm.n} · Goal ${S.goals || 0}`; tc.style.background = tm.c; tc.style.color = tm.ink; } }
   $('#coinCount').textContent = 'Coins ' + S.coins;
   $('#orbCount').textContent = 'Orbs ' + (S.orbs + S.great);
   $('#berryCount').textContent = 'Berries ' + (S.berries + S.superb);
@@ -2831,6 +3009,7 @@ async function checkFaints() {
     else if (tr) await winTrainer(tr);
     else if (B.challenge) { const c = 200 + Math.floor(B.foe.lv/2); S.coins += c; await say(`You got ${c} coins!`, 1100); await say(`${nm(B.foe)} ran back into the locker! Next time, weaken it and throw an orb to catch it.`, 1800); }
     else { const c = 4 + Math.floor(B.foe.lv*1.5); S.coins += c; await say(`You picked up ${c} coins.`, 800); }
+    teamGoal();   // every win fills a Team Goal square
     await endBattle();
     return true;
   }
@@ -2909,6 +3088,7 @@ async function endBattle() {
     await say(`${oldName} evolved into ${nm(me)}!`, 1400);
   }
   B = null; setMode('map'); save();
+  setTimeout(teamFlush, 250);
 }
 async function throwOrb(kind = 'orbs') {
   if (S[kind] <= 0) return;
@@ -2928,7 +3108,8 @@ async function throwOrb(kind = 'orbs') {
   }
   if (caught) {
     await say(`Gotcha! ${nm(B.foe)} was caught!`, 1200);
-    const m = B.foe; m.xp = 0; markCaught(m.sp);
+    const m = B.foe; m.xp = 0; markCaught(m.sp); teamGoal();
+    if (m.sp === S.teamSpawn) S.teamSpawn = null;
     if (SP[m.sp].legend && SP[m.sp].mega && !hasStone(m.sp)) { giveStone(m.sp); await say(`${nm(m)} left behind its ${stoneName(m.sp)}! Now it can Mega Evolve.`, 1800); }
     if (B.challenge) { S.challenges = (S.challenges || []).filter(c => c !== B.challenge); const c = 300 + Math.floor(m.lv/2); S.coins += c;
       await say(`You caught Trainer ${B.challenge.from}'s ${nm(m)}! They still keep theirs.`, 1800); await say(`You got ${c} coins!`, 1100); }
@@ -3206,6 +3387,118 @@ I18N.hant.exact["Mr. Spark"] = "火花先生"; I18N.hans.exact["Mr. Spark"] = "�
 I18N.hant.exact["Flare Melissa"] = "烈焰梅莉莎"; I18N.hans.exact["Flare Melissa"] = "烈焰梅莉莎";
 I18N.hant.exact["Dragon Boy"] = "龍男孩"; I18N.hans.exact["Dragon Boy"] = "龙男孩";
 I18N.hant.exact["Gold King"] = "黃金國王"; I18N.hans.exact["Gold King"] = "黄金国王";
+I18N.hant.exact["Team Goals"] = "隊伍目標"; I18N.hans.exact["Team Goals"] = "队伍目标";
+I18N.hant.exact["Thanks!"] = "謝謝！"; I18N.hans.exact["Thanks!"] = "谢谢！";
+I18N.hant.exact["Silver Leader"] = "銀之隊長"; I18N.hans.exact["Silver Leader"] = "银之队长";
+I18N.hant.exact["Pick one of seven teams. You can't change teams later! Moves of your team's type hit 25% harder!"] = "選一個隊伍（共七隊），選了以後就不能換喔！和隊伍同屬性的招式威力多 25%！"; I18N.hans.exact["Pick one of seven teams. You can't change teams later! Moves of your team's type hit 25% harder!"] = "选一个队伍（共七队），选了以后就不能换喔！和队伍同属性的招式威力多 25%！";
+I18N.hant.exact["The big question mark... a legendary appears!"] = "大問號……傳說的怪獸出現了！"; I18N.hans.exact["The big question mark... a legendary appears!"] = "大问号……传说的怪兽出现了！";
+I18N.hant.exact["300 coins and 3 Great Orbs"] = "300 枚金幣和 3 顆高級球"; I18N.hans.exact["300 coins and 3 Great Orbs"] = "300 枚金币和 3 颗高级球";
+I18N.hant.exact["1 Revive Seed"] = "1 顆復活種子"; I18N.hans.exact["1 Revive Seed"] = "1 颗复活种子";
+I18N.hant.exact["50 coins"] = "50 枚金幣"; I18N.hans.exact["50 coins"] = "50 枚金币";
+I18N.hant.exact["3 Capture Orbs"] = "3 顆捕捉球"; I18N.hans.exact["3 Capture Orbs"] = "3 颗捕捉球";
+I18N.hant.exact["2 Berries"] = "2 顆莓果"; I18N.hans.exact["2 Berries"] = "2 颗莓果";
+I18N.hant.exact["1 Great Orb"] = "1 顆高級球"; I18N.hans.exact["1 Great Orb"] = "1 颗高级球";
+I18N.hant.exact["\ud83e\ude99 coins \u00b7 \ud83d\udd35 orbs \u00b7 \ud83c\udf53 berries \u00b7 \u2b50 Great Orb \u00b7 \ud83c\udf31 Revive Seed \u00b7 \ud83d\udcac your leader visits \u00b7 \ud83d\udc8e Mega Stone \u00b7 \u2728 mythical \u00b7 \u2753 mystery legendary"] = "🪙 金幣 · 🔵 捕捉球 · 🍓 莓果 · ⭐ 高級球 · 🌱 復活種子 · 💬 隊長來看你 · 💎 超級石 · ✨ 幻之怪獸 · ❓ 神秘傳說"; I18N.hans.exact["\ud83e\ude99 coins \u00b7 \ud83d\udd35 orbs \u00b7 \ud83c\udf53 berries \u00b7 \u2b50 Great Orb \u00b7 \ud83c\udf31 Revive Seed \u00b7 \ud83d\udcac your leader visits \u00b7 \ud83d\udc8e Mega Stone \u00b7 \u2728 mythical \u00b7 \u2753 mystery legendary"] = "🪙 金币 · 🔵 捕捉球 · 🍓 莓果 · ⭐ 高级球 · 🌱 复活种子 · 💬 队长来看你 · 💎 超级石 · ✨ 幻之怪兽 · ❓ 神秘传说";
+I18N.hant.exact["\"Every big tree started as a tiny seed. Look how much you've grown!\""] = "「每棵大樹都是從一顆小種子長大的。看看你長大了好多！」"; I18N.hans.exact["\"Every big tree started as a tiny seed. Look how much you've grown!\""] = "「每棵大树都是从一颗小种子长大的。看看你长大了好多！」";
+I18N.hant.exact["\"Take a deep breath of fresh grass air. You're doing great!\""] = "「深呼吸一下青草的香氣。你做得很棒！」"; I18N.hans.exact["\"Take a deep breath of fresh grass air. You're doing great!\""] = "「深呼吸一下青草的香气。你做得很棒！」";
+I18N.hant.exact["\"My flowers bloom brighter every time you win.\""] = "「你每贏一次，我的花就開得更漂亮。」"; I18N.hans.exact["\"My flowers bloom brighter every time you win.\""] = "「你每赢一次，我的花就开得更漂亮。」";
+I18N.hant.exact["\"Plants need sun and water. Tamers need practice. Keep going!\""] = "「植物需要陽光和水，馴獸師需要練習。繼續加油！」"; I18N.hans.exact["\"Plants need sun and water. Tamers need practice. Keep going!\""] = "「植物需要阳光和水，驯兽师需要练习。继续加油！」";
+I18N.hant.exact["\"I found a four-leaf clover today. I think it was for you!\""] = "「我今天找到一片四葉草，我想它是給你的！」"; I18N.hans.exact["\"I found a four-leaf clover today. I think it was for you!\""] = "「我今天找到一片四叶草，我想它是给你的！」";
+I18N.hant.exact["\"The forest whispers your name now.\""] = "「森林現在都在輕聲叫你的名字。」"; I18N.hans.exact["\"The forest whispers your name now.\""] = "「森林现在都在轻声叫你的名字。」";
+I18N.hant.exact["\"Remember to heal your team at the spring. Happy creatures win more!\""] = "「記得去泉水幫隊伍恢復體力。開心的怪獸更會贏！」"; I18N.hans.exact["\"Remember to heal your team at the spring. Happy creatures win more!\""] = "「记得去泉水帮队伍恢复体力。开心的怪兽更会赢！」";
+I18N.hant.exact["\"Leafy power! You make Team Leaf proud.\""] = "「葉子的力量！你讓葉之隊好驕傲。」"; I18N.hans.exact["\"Leafy power! You make Team Leaf proud.\""] = "「叶子的力量！你让叶之队好骄傲。」";
+I18N.hant.exact["\"Bzzt! Your energy is off the charts!\""] = "「滋滋！你的能量爆表了！」"; I18N.hans.exact["\"Bzzt! Your energy is off the charts!\""] = "「滋滋！你的能量爆表了！」";
+I18N.hant.exact["\"Zap zap! You're charging up faster than a thunderstorm!\""] = "「滋滋滋！你充電比雷雨還快！」"; I18N.hans.exact["\"Zap zap! You're charging up faster than a thunderstorm!\""] = "「滋滋滋！你充电比雷雨还快！」";
+I18N.hant.exact["\"Did you feel that? That was me being proud of you!\""] = "「你有感覺到嗎？那是我在為你驕傲！」"; I18N.hans.exact["\"Did you feel that? That was me being proud of you!\""] = "「你有感觉到吗？那是我在为你骄傲！」";
+I18N.hant.exact["\"Lightning never strikes twice... but you keep winning again and again!\""] = "「閃電不會打同一個地方兩次……但你卻一直贏！」"; I18N.hans.exact["\"Lightning never strikes twice... but you keep winning again and again!\""] = "「闪电不会打同一个地方两次……但你却一直赢！」";
+I18N.hant.exact["\"My hair is extra spiky today. That means you did something awesome!\""] = "「我今天的頭髮特別尖，表示你做了很厲害的事！」"; I18N.hans.exact["\"My hair is extra spiky today. That means you did something awesome!\""] = "「我今天的头发特别尖，表示你做了很厉害的事！」";
+I18N.hant.exact["\"Stay charged, stay fast, stay Team Electric!\""] = "「保持電力、保持速度，電之隊加油！」"; I18N.hans.exact["\"Stay charged, stay fast, stay Team Electric!\""] = "「保持电力、保持速度，电之队加油！」";
+I18N.hant.exact["\"Even the batteries in my flashlight are cheering for you!\""] = "「連我手電筒裡的電池都在為你加油！」"; I18N.hans.exact["\"Even the batteries in my flashlight are cheering for you!\""] = "「连我手电筒里的电池都在为你加油！」";
+I18N.hant.exact["\"Kaboom! Another goal down. Let's keep the spark alive!\""] = "「轟！又完成一個目標。讓火花繼續閃亮吧！」"; I18N.hans.exact["\"Kaboom! Another goal down. Let's keep the spark alive!\""] = "「轰！又完成一个目标。让火花继续闪亮吧！」";
+I18N.hant.exact["\"Whoa, you're on fire! In a good way!\""] = "「哇，你燒起來了！是好的那種！」"; I18N.hans.exact["\"Whoa, you're on fire! In a good way!\""] = "「哇，你烧起来了！是好的那种！」";
+I18N.hant.exact["\"Feel that heat? That's your team getting stronger!\""] = "「感覺到熱度了嗎？那是你的隊伍變強了！」"; I18N.hans.exact["\"Feel that heat? That's your team getting stronger!\""] = "「感觉到热度了吗？那是你的队伍变强了！」";
+I18N.hant.exact["\"Hot hot hot! You burn through goals like a campfire!\""] = "「好燙好燙！你完成目標的速度像營火一樣快！」"; I18N.hans.exact["\"Hot hot hot! You burn through goals like a campfire!\""] = "「好烫好烫！你完成目标的速度像营火一样快！」";
+I18N.hant.exact["\"A tiny spark can start a giant blaze. Look at you now!\""] = "「小小的火花可以變成大火。看看現在的你！」"; I18N.hans.exact["\"A tiny spark can start a giant blaze. Look at you now!\""] = "「小小的火花可以变成大火。看看现在的你！」";
+I18N.hant.exact["\"I made toasted marshmallows to celebrate. Want one?\""] = "「我烤了棉花糖來慶祝，你要吃一個嗎？」"; I18N.hans.exact["\"I made toasted marshmallows to celebrate. Want one?\""] = "「我烤了棉花糖来庆祝，你要吃一个吗？」";
+I18N.hant.exact["\"Your courage glows brighter than lava!\""] = "「你的勇氣比熔岩還要亮！」"; I18N.hans.exact["\"Your courage glows brighter than lava!\""] = "「你的勇气比熔岩还要亮！」";
+I18N.hant.exact["\"Fire creatures love brave tamers. That's you!\""] = "「火系怪獸最喜歡勇敢的馴獸師，就是你！」"; I18N.hans.exact["\"Fire creatures love brave tamers. That's you!\""] = "「火系怪兽最喜欢勇敢的驯兽师，就是你！」";
+I18N.hant.exact["\"Keep the flame going, partner. Team Fire never gives up!\""] = "「讓火焰繼續燃燒吧，夥伴。火之隊永不放棄！」"; I18N.hans.exact["\"Keep the flame going, partner. Team Fire never gives up!\""] = "「让火焰继续燃烧吧，伙伴。火之队永不放弃！」";
+I18N.hant.exact["\"Splash! You're making big waves out there!\""] = "「嘩啦！你掀起了大浪！」"; I18N.hans.exact["\"Splash! You're making big waves out there!\""] = "「哗啦！你掀起了大浪！」";
+I18N.hant.exact["\"Go with the flow, and you'll go far!\""] = "「順著水流走，你會走得很遠！」"; I18N.hans.exact["\"Go with the flow, and you'll go far!\""] = "「顺著水流走，你会走得很远！」";
+I18N.hant.exact["\"The ocean is huge, and so is your heart!\""] = "「大海很大，你的心也很大！」"; I18N.hans.exact["\"The ocean is huge, and so is your heart!\""] = "「大海很大，你的心也很大！」";
+I18N.hant.exact["\"I saw a whale wave at me today. I think it heard about you!\""] = "「我今天看到一隻鯨魚對我揮手，我想牠聽說過你了！」"; I18N.hans.exact["\"I saw a whale wave at me today. I think it heard about you!\""] = "「我今天看到一只鲸鱼对我挥手，我想牠听说过你了！」";
+I18N.hant.exact["\"Stay cool like water, strong like a tidal wave!\""] = "「像水一樣冷靜，像海嘯一樣強大！」"; I18N.hans.exact["\"Stay cool like water, strong like a tidal wave!\""] = "「像水一样冷静，像海啸一样强大！」";
+I18N.hant.exact["\"Every raindrop counts. Every win counts too!\""] = "「每一滴雨都重要，每一場勝利也是！」"; I18N.hans.exact["\"Every raindrop counts. Every win counts too!\""] = "「每一滴雨都重要，每一场胜利也是！」";
+I18N.hant.exact["\"My shell collection is growing, and so is your team!\""] = "「我的貝殼收藏越來越多，你的隊伍也是！」"; I18N.hans.exact["\"My shell collection is growing, and so is your team!\""] = "「我的贝壳收藏越来越多，你的队伍也是！」";
+I18N.hant.exact["\"Team Water flows together. I'm so glad you're with us!\""] = "「水之隊一起流動。很高興你和我們在一起！」"; I18N.hans.exact["\"Team Water flows together. I'm so glad you're with us!\""] = "「水之队一起流动。很高兴你和我们在一起！」";
+I18N.hant.exact["\"ROAR! That's dragon for 'great job'!\""] = "「吼！這是龍語的「做得好」！」"; I18N.hans.exact["\"ROAR! That's dragon for 'great job'!\""] = "「吼！这是龙语的「做得好」！」";
+I18N.hant.exact["\"Dragons are the rarest creatures, and you're a rare tamer!\""] = "「龍是最稀有的怪獸，你也是很稀有的馴獸師！」"; I18N.hans.exact["\"Dragons are the rarest creatures, and you're a rare tamer!\""] = "「龙是最稀有的怪兽，你也是很稀有的驯兽师！」";
+I18N.hant.exact["\"I flew over the whole world today, and nobody trains like you!\""] = "「我今天飛過了全世界，沒有人像你這樣訓練！」"; I18N.hans.exact["\"I flew over the whole world today, and nobody trains like you!\""] = "「我今天飞过了全世界，没有人像你这样训练！」";
+I18N.hant.exact["\"My wings get stronger when you win. Thanks!\""] = "「你贏的時候，我的翅膀就變得更強。謝謝你！」"; I18N.hans.exact["\"My wings get stronger when you win. Thanks!\""] = "「你赢的时候，我的翅膀就变得更强。谢谢你！」";
+I18N.hant.exact["\"A dragon never forgets a friend. I'll always remember you!\""] = "「龍永遠不會忘記朋友。我會一直記得你！」"; I18N.hans.exact["\"A dragon never forgets a friend. I'll always remember you!\""] = "「龙永远不会忘记朋友。我会一直记得你！」";
+I18N.hant.exact["\"Breathe fire, fly high, never stop!\""] = "「噴火、高飛、永不停止！」"; I18N.hans.exact["\"Breathe fire, fly high, never stop!\""] = "「喷火、高飞、永不停止！」";
+I18N.hant.exact["\"Some say dragons are just legends. You and I know better!\""] = "「有人說龍只是傳說。你和我都知道不是這樣！」"; I18N.hans.exact["\"Some say dragons are just legends. You and I know better!\""] = "「有人说龙只是传说。你和我都知道不是这样！」";
+I18N.hant.exact["\"Team Dragon soars higher than everyone!\""] = "「龍之隊飛得比誰都高！」"; I18N.hans.exact["\"Team Dragon soars higher than everyone!\""] = "「龙之队飞得比谁都高！」";
+I18N.hant.exact["\"Shiny! You're worth more than all the gold in my castle!\""] = "「閃閃發亮！你比我城堡裡所有的黃金都珍貴！」"; I18N.hans.exact["\"Shiny! You're worth more than all the gold in my castle!\""] = "「闪闪发亮！你比我城堡里所有的黄金都珍贵！」";
+I18N.hant.exact["\"A king knows treasure when he sees it. And I see a champion!\""] = "「國王一眼就看得出寶藏。我看到的是一位冠軍！」"; I18N.hans.exact["\"A king knows treasure when he sees it. And I see a champion!\""] = "「国王一眼就看得出宝藏。我看到的是一位冠军！」";
+I18N.hant.exact["\"Gold never rusts, and neither does your spirit!\""] = "「黃金永遠不會生鏽，你的精神也是！」"; I18N.hans.exact["\"Gold never rusts, and neither does your spirit!\""] = "「黄金永远不会生锈，你的精神也是！」";
+I18N.hant.exact["\"I polished my crown just for this visit!\""] = "「我特地為了這次拜訪把王冠擦亮了！」"; I18N.hans.exact["\"I polished my crown just for this visit!\""] = "「我特地为了这次拜访把王冠擦亮了！」";
+I18N.hant.exact["\"Every goal you reach is another golden coin in your story!\""] = "「你達成的每個目標，都是你故事裡的一枚金幣！」"; I18N.hans.exact["\"Every goal you reach is another golden coin in your story!\""] = "「你达成的每个目标，都是你故事里的一枚金币！」";
+I18N.hant.exact["\"Royal decree: you are AWESOME!\""] = "「國王的命令：你超級厲害！」"; I18N.hans.exact["\"Royal decree: you are AWESOME!\""] = "「国王的命令：你超级厉害！」";
+I18N.hant.exact["\"My treasure room has room for your trophies. Keep winning!\""] = "「我的寶物室還有空間放你的獎盃。繼續贏吧！」"; I18N.hans.exact["\"My treasure room has room for your trophies. Keep winning!\""] = "「我的宝物室还有空间放你的奖杯。继续赢吧！」";
+I18N.hant.exact["\"Team Gold shines brightest when you're around!\""] = "「有你在，金之隊最閃亮！」"; I18N.hans.exact["\"Team Gold shines brightest when you're around!\""] = "「有你在，金之队最闪亮！」";
+I18N.hant.exact["\"Strong as steel, bright as the moon. That's you!\""] = "「像鋼鐵一樣強，像月亮一樣亮。那就是你！」"; I18N.hans.exact["\"Strong as steel, bright as the moon. That's you!\""] = "「像钢铁一样强，像月亮一样亮。那就是你！」";
+I18N.hant.exact["\"My armor shines brighter when you win!\""] = "「你贏的時候，我的盔甲更亮了！」"; I18N.hans.exact["\"My armor shines brighter when you win!\""] = "「你赢的时候，我的盔甲更亮了！」";
+I18N.hant.exact["\"Silver is tough and shiny. Just like your team!\""] = "「銀又堅固又閃亮，就像你的隊伍！」"; I18N.hans.exact["\"Silver is tough and shiny. Just like your team!\""] = "「银又坚固又闪亮，就像你的队伍！」";
+I18N.hant.exact["\"Clang clang! That's the sound of me cheering!\""] = "「鏘鏘！這是我在為你加油的聲音！」"; I18N.hans.exact["\"Clang clang! That's the sound of me cheering!\""] = "「锵锵！这是我在为你加油的声音！」";
+I18N.hant.exact["\"A strong team is built one battle at a time.\""] = "「強大的隊伍是一場一場對戰練出來的。」"; I18N.hans.exact["\"A strong team is built one battle at a time.\""] = "「强大的队伍是一场一场对战练出来的。」";
+I18N.hant.exact["\"You're as sharp as a silver sword!\""] = "「你像銀色寶劍一樣鋒利！」"; I18N.hans.exact["\"You're as sharp as a silver sword!\""] = "「你像银色宝剑一样锋利！」";
+I18N.hant.exact["\"Polish your skills and you'll always shine!\""] = "「好好磨練你的技巧，你就會一直閃耀！」"; I18N.hans.exact["\"Polish your skills and you'll always shine!\""] = "「好好磨练你的技巧，你就会一直闪耀！」";
+I18N.hant.exact["\"Team Silver stands strong, together!\""] = "「銀之隊團結一心，堅強無比！」"; I18N.hans.exact["\"Team Silver stands strong, together!\""] = "「银之队团结一心，坚强无比！」";
+I18N.hant.exact["\"You reached your 10th goal! I'll come visit you at every goal that ends in 0.\""] = "「你達成第 10 個目標了！以後每個尾數是 0 的目標，我都會來看你。」"; I18N.hans.exact["\"You reached your 10th goal! I'll come visit you at every goal that ends in 0.\""] = "「你达成第 10 个目标了！以后每个尾数是 0 的目标，我都会来看你。」";
+I18N.hant.exact["\"HALFWAY! 500 goals! You're a true legend of the team!\""] = "「一半了！500 個目標！你是隊伍真正的傳奇！」"; I18N.hans.exact["\"HALFWAY! 500 goals! You're a true legend of the team!\""] = "「一半了！500 个目标！你是队伍真正的传奇！」";
+I18N.hant.exact["\"990 goals! Only ten more squares to go. Something amazing is waiting...\""] = "「990 個目標！只剩十格了。有很棒的東西在等著你……」"; I18N.hans.exact["\"990 goals! Only ten more squares to go. Something amazing is waiting...\""] = "「990 个目标！只剩十格了。有很棒的东西在等著你……」";
+I18N.hant.exact["\"You did it! ALL 1000 GOALS! You are the greatest tamer our team has ever had!\""] = "「你做到了！全部 1000 個目標！你是我們隊伍有史以來最厲害的馴獸師！」"; I18N.hans.exact["\"You did it! ALL 1000 GOALS! You are the greatest tamer our team has ever had!\""] = "「你做到了！全部 1000 个目标！你是我们队伍有史以来最厉害的驯兽师！」";
+I18N.hant.exact["Mythical \u00b7 only for Team Leaf \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪獸 · 葉之隊專屬 · 在隊伍目標第 999 格出現 · Lv 600"; I18N.hans.exact["Mythical \u00b7 only for Team Leaf \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪兽 · 叶之队专属 · 在队伍目标第 999 格出现 · Lv 600";
+I18N.hant.exact["Legendary \u00b7 only for Team Leaf \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "傳說 · 葉之隊專屬 · 隊伍目標第 1000 格的大問號 · Lv 500"; I18N.hans.exact["Legendary \u00b7 only for Team Leaf \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "传说 · 叶之队专属 · 队伍目标第 1000 格的大问号 · Lv 500";
+I18N.hant.exact["Mythical \u00b7 only for Team Electric \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪獸 · 電之隊專屬 · 在隊伍目標第 999 格出現 · Lv 600"; I18N.hans.exact["Mythical \u00b7 only for Team Electric \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪兽 · 电之队专属 · 在队伍目标第 999 格出现 · Lv 600";
+I18N.hant.exact["Legendary \u00b7 only for Team Electric \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "傳說 · 電之隊專屬 · 隊伍目標第 1000 格的大問號 · Lv 500"; I18N.hans.exact["Legendary \u00b7 only for Team Electric \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "传说 · 电之队专属 · 队伍目标第 1000 格的大问号 · Lv 500";
+I18N.hant.exact["Mythical \u00b7 only for Team Fire \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪獸 · 火之隊專屬 · 在隊伍目標第 999 格出現 · Lv 600"; I18N.hans.exact["Mythical \u00b7 only for Team Fire \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪兽 · 火之队专属 · 在队伍目标第 999 格出现 · Lv 600";
+I18N.hant.exact["Legendary \u00b7 only for Team Fire \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "傳說 · 火之隊專屬 · 隊伍目標第 1000 格的大問號 · Lv 500"; I18N.hans.exact["Legendary \u00b7 only for Team Fire \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "传说 · 火之队专属 · 队伍目标第 1000 格的大问号 · Lv 500";
+I18N.hant.exact["Mythical \u00b7 only for Team Water \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪獸 · 水之隊專屬 · 在隊伍目標第 999 格出現 · Lv 600"; I18N.hans.exact["Mythical \u00b7 only for Team Water \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪兽 · 水之队专属 · 在队伍目标第 999 格出现 · Lv 600";
+I18N.hant.exact["Legendary \u00b7 only for Team Water \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "傳說 · 水之隊專屬 · 隊伍目標第 1000 格的大問號 · Lv 500"; I18N.hans.exact["Legendary \u00b7 only for Team Water \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "传说 · 水之队专属 · 队伍目标第 1000 格的大问号 · Lv 500";
+I18N.hant.exact["Mythical \u00b7 only for Team Dragon \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪獸 · 龍之隊專屬 · 在隊伍目標第 999 格出現 · Lv 600"; I18N.hans.exact["Mythical \u00b7 only for Team Dragon \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪兽 · 龙之队专属 · 在队伍目标第 999 格出现 · Lv 600";
+I18N.hant.exact["Legendary \u00b7 only for Team Dragon \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "傳說 · 龍之隊專屬 · 隊伍目標第 1000 格的大問號 · Lv 500"; I18N.hans.exact["Legendary \u00b7 only for Team Dragon \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "传说 · 龙之队专属 · 队伍目标第 1000 格的大问号 · Lv 500";
+I18N.hant.exact["Mythical \u00b7 only for Team Gold \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪獸 · 金之隊專屬 · 在隊伍目標第 999 格出現 · Lv 600"; I18N.hans.exact["Mythical \u00b7 only for Team Gold \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪兽 · 金之队专属 · 在队伍目标第 999 格出现 · Lv 600";
+I18N.hant.exact["Legendary \u00b7 only for Team Gold \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "傳說 · 金之隊專屬 · 隊伍目標第 1000 格的大問號 · Lv 500"; I18N.hans.exact["Legendary \u00b7 only for Team Gold \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "传说 · 金之队专属 · 队伍目标第 1000 格的大问号 · Lv 500";
+I18N.hant.exact["Mythical \u00b7 only for Team Silver \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪獸 · 銀之隊專屬 · 在隊伍目標第 999 格出現 · Lv 600"; I18N.hans.exact["Mythical \u00b7 only for Team Silver \u00b7 appears at Team Goal 999 \u00b7 Lv 600"] = "幻之怪兽 · 银之队专属 · 在队伍目标第 999 格出现 · Lv 600";
+I18N.hant.exact["Legendary \u00b7 only for Team Silver \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "傳說 · 銀之隊專屬 · 隊伍目標第 1000 格的大問號 · Lv 500"; I18N.hans.exact["Legendary \u00b7 only for Team Silver \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500"] = "传说 · 银之队专属 · 队伍目标第 1000 格的大问号 · Lv 500";
+I18N.hant.hand["blossomyth"] = "花語幻靈"; I18N.hans.hand["blossomyth"] = "花语幻灵";
+I18N.hant.hand["sylvanorm"] = "森林巨神"; I18N.hans.hand["sylvanorm"] = "森林巨神";
+I18N.hant.hand["voltwisp"] = "電光小精"; I18N.hans.hand["voltwisp"] = "电光小精";
+I18N.hant.hand["thundaros"] = "雷霆戰獸"; I18N.hans.hand["thundaros"] = "雷霆战兽";
+I18N.hant.hand["emberly"] = "小燼火"; I18N.hans.hand["emberly"] = "小烬火";
+I18N.hant.hand["pyroclaw"] = "烈爪炎龍"; I18N.hans.hand["pyroclaw"] = "烈爪炎龙";
+I18N.hant.hand["coralette"] = "珊瑚公主"; I18N.hans.hand["coralette"] = "珊瑚公主";
+I18N.hant.hand["tidalord"] = "海潮霸主"; I18N.hans.hand["tidalord"] = "海潮霸主";
+I18N.hant.hand["wyrmlet"] = "小龍寶"; I18N.hans.hand["wyrmlet"] = "小龙宝";
+I18N.hant.hand["drakonyx"] = "暗翼龍王"; I18N.hans.hand["drakonyx"] = "暗翼龙王";
+I18N.hant.hand["aurelia"] = "金光女神"; I18N.hans.hand["aurelia"] = "金光女神";
+I18N.hant.hand["goldrion"] = "黃金神鷹"; I18N.hans.hand["goldrion"] = "黄金神鹰";
+I18N.hant.hand["argenta"] = "銀晶精靈"; I18N.hans.hand["argenta"] = "银晶精灵";
+I18N.hant.hand["mercurex"] = "水銀巨像"; I18N.hans.hand["mercurex"] = "水银巨像";
+TPL_SRC.unshift("^(.+) \u00b7 Goal (\\d+)$"); I18N.hant.tpl.unshift("$1 · 第 $2 個目標"); I18N.hans.tpl.unshift("$1 · 第 $2 个目标");
+TPL_SRC.unshift("^(.+) Goals$"); I18N.hant.tpl.unshift("$1目標"); I18N.hans.tpl.unshift("$1目标");
+TPL_SRC.unshift("^Battle (.+) again$"); I18N.hant.tpl.unshift("再次挑戰 $1"); I18N.hans.tpl.unshift("再次挑战 $1");
+TPL_SRC.unshift("^Mega Stone: (.+)$"); I18N.hant.tpl.unshift("超級石：$1"); I18N.hans.tpl.unshift("超级石：$1");
+TPL_SRC.unshift("^The mythical (.+) appears!$"); I18N.hant.tpl.unshift("幻之 $1 出現了！"); I18N.hans.tpl.unshift("幻之 $1 出现了！");
+TPL_SRC.unshift("^You got: (.+)$"); I18N.hant.tpl.unshift("你得到了：$1"); I18N.hans.tpl.unshift("你得到了：$1");
+TPL_SRC.unshift("^Team Goal (\\d+) done! You got (.+)\\.$"); I18N.hant.tpl.unshift("完成隊伍目標第 $1 格！你得到了 $2。"); I18N.hans.tpl.unshift("完成队伍目标第 $1 格！你得到了 $2。");
+TPL_SRC.unshift("^Your team's mythical (.+) appeared!$"); I18N.hant.tpl.unshift("你隊伍的幻之 $1 出現了！"); I18N.hans.tpl.unshift("你队伍的幻之 $1 出现了！");
+TPL_SRC.unshift("^The big question mark glowed\\.\\.\\. the legendary (.+) appeared!$"); I18N.hant.tpl.unshift("大問號發光了……傳說的 $1 出現了！"); I18N.hans.tpl.unshift("大问号发光了……传说的 $1 出现了！");
+TPL_SRC.unshift("^Every goal is done! (.+) is so proud of you\\.$"); I18N.hant.tpl.unshift("所有目標都完成了！$1 以你為榮。"); I18N.hans.tpl.unshift("所有目标都完成了！$1 以你为荣。");
+TPL_SRC.unshift("^Leader: (.+)\\. Win a battle or catch a creature to fill the next square\\. Next prize: (.+)$"); I18N.hant.tpl.unshift("隊長：$1。贏一場對戰或抓到一隻怪獸，就能填滿下一格。下一個獎品：$2"); I18N.hans.tpl.unshift("队长：$1。赢一场对战或抓到一只怪兽，就能填满下一格。下一个奖品：$2");
+TPL_SRC.unshift("^Goal (\\d+): (.+)$"); I18N.hant.tpl.unshift("第 $1 格：$2"); I18N.hans.tpl.unshift("第 $1 格：$2");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
