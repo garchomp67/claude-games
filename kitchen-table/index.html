@@ -4260,6 +4260,8 @@ async function snapTake() {
       style:{ transform:`translate(${-x}px, ${-y}px)`, transformOrigin:'top left' }, filter:n => n.id !== 'snap-root' };
     if (window.SNAP_FONT_CSS) opt.fontEmbedCSS = window.SNAP_FONT_CSS; else opt.skipFonts = true;
     const ua = navigator.userAgent, webkit = /AppleWebKit/.test(ua) && !/Chrome|Chromium|CriOS|Android|Edg/.test(ua);
+    // iPad draws picture text a hair wider than the screen, so squeeze the letters a tiny bit (only in the picture, not on screen)
+    if (webkit) opt.fontEmbedCSS = (opt.fontEmbedCSS || '') + '*{letter-spacing:-0.035em !important;word-spacing:-0.05em !important}';
     if (webkit) {   // iPad / Safari / the Claude app: fonts and pictures only show up after a few warm-up drawings
       for (let i = 0; i < 3; i++) { await htmlToImage.toCanvas(document.body, opt).catch(() => {}); await new Promise(r => setTimeout(r, 120)); }
     }
