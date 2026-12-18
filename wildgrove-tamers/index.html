@@ -861,7 +861,8 @@ async function popWonder(o) {
     startBattle(makeMon(k, z.max + 2 + Math.floor(Math.random()*4)), `The Wonder Orb burst open... a wild ${SP[k].n} jumped out!`);
   } else if (roll < 0.65) {                // a giant Dynamax creature
     const pool = Object.keys(SP).filter(k => !SP[k].evo && !SP[k].legend && !SP[k].megaOf), k = pool[Math.floor(Math.random()*pool.length)];
-    const m = makeMon(k, z.max + 10 + Math.floor(Math.random()*10));
+    const top = Math.max(...S.party.map(p => p.lv));   // giants are as strong as your strongest creature, or a bit stronger
+    const m = makeMon(k, Math.max(z.max + 20, Math.round(top*(1 + Math.random()*0.15))));
     await startBattle(m, `The Wonder Orb glowed red... a GIANT ${SP[k].n} appeared!`);
     if (B && B.foe === m) { B.raid = true; m.dmax = 99; m.hp = stats(m).hp; renderActions(); $('#hint').textContent = ''; }
   } else {                                 // a prize
