@@ -364,6 +364,36 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .rv-ask{display:flex;flex-direction:column;gap:8px;background:#f5f7ff;border-radius:12px;padding:10px}.rv-ask input{font:inherit;padding:10px;border-radius:10px;border:2px solid var(--line,#ccd)}
 .rv-ask [data-act=rv-reason]{border:2px solid #c9d2f0;border-radius:999px;background:#fff;padding:6px 12px}
 .rv-peek{background:#fafafa;border-radius:12px;padding:10px;max-height:340px;overflow:auto}
+
+.tabs{grid-template-columns:repeat(9,1fr)}
+@media (max-width:860px){.tabs{grid-template-columns:repeat(5,1fr)}}
+.tab-craft{--t:#d9480f!important}.tab-band{--t:#5f3dc4!important}
+.cr-card{border:3px solid var(--c);border-radius:22px;padding:16px;margin:12px 0;display:flex;flex-direction:column;gap:12px;background:color-mix(in srgb,var(--c) 6%,#fff)}
+.cr-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.cr-head>div{flex:1 1 200px}.cr-head h2{margin:2px 0;color:var(--c)}.cr-ic{font-size:3rem}
+.cr-vid{display:inline-flex;align-items:center;gap:6px;background:#e03131;color:#fff;font-weight:700;border-radius:999px;padding:10px 16px;text-decoration:none}
+.cr-path{display:flex;gap:8px;flex-wrap:wrap}.cr-step{flex:1 1 120px;border:2px dashed #ccd;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:2px;opacity:.6}
+.cr-step span{font-size:.8rem;font-weight:700;color:var(--c)}.cr-step.done{opacity:1;border-style:solid;border-color:#2b8a3e;background:#ebfbee}.cr-step.now{opacity:1;border:3px solid var(--c);background:#fff}
+.cr-today{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.cr-today h3{margin:0;font-size:1.4rem}.cr-today p{margin:0;font-size:1.1rem;line-height:1.5}
+.cr-today.wait,.cr-today.done{align-items:center;text-align:center}.cr-need ul{margin:4px 0 0;padding-left:20px}
+.cr-past{display:flex;gap:8px;flex-wrap:wrap}.cr-past span{border:2px solid var(--c);border-radius:999px;padding:6px 12px;font-weight:700}
+.mu-inst{border:3px solid #5f3dc4;border-radius:20px;padding:14px;margin:12px 0}.mu-inst h2{margin:0}
+.mu-path{display:flex;flex-direction:column;gap:6px;margin-top:10px}.mu-sec{display:flex;align-items:center;gap:10px;border:2px solid var(--line,#e3e6ef);border-radius:14px;padding:8px 10px}
+.mu-sec.locked{opacity:.5}.mu-sec.now{border-color:#5f3dc4;background:#f3f0ff}.mu-sec.done{background:#ebfbee;border-color:#8ce99a}
+.mu-num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#5f3dc4;color:#fff;font-weight:700;flex:none}.mu-sec.done .mu-num{background:#2b8a3e}.mu-sec.locked .mu-num{background:#adb5bd}
+.mu-mine{border:3px dashed #5f3dc4;border-radius:20px;padding:14px;margin:12px 0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.mu-mine h2{margin:0}.mu-mine .list{width:100%}
+.mu-add{width:100%;display:flex;flex-direction:column;gap:10px}.mu-add textarea{font:inherit;font-size:1.1rem;padding:10px;border-radius:12px;border:2px solid var(--line,#ccd);width:100%;box-sizing:border-box}
+.mp-stage{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.mp-robot{display:flex;gap:12px;align-items:center}.mp-bot{font-size:3.4rem}.mp-bot.sing{animation:botbob .5s ease-in-out infinite alternate}@keyframes botbob{to{transform:translateY(-6px) rotate(6deg)}}
+.mp-next{align-self:center;width:96px;height:96px;border-radius:50%;background:var(--k);color:#fff;font:700 3rem var(--f-display,system-ui);display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.mp-strip{display:flex;gap:4px;overflow-x:auto;padding:4px}.mp-strip span{flex:none;min-width:30px;text-align:center;border-radius:8px;padding:4px 6px;border:2px solid var(--k);color:var(--k);font-weight:700}
+.mp-strip span.ok{background:var(--k);color:#fff;opacity:.55}.mp-strip span.cur{background:var(--k);color:#fff;transform:scale(1.2)}
+.mp-bar{height:10px;border-radius:99px;background:#e9ecef;overflow:hidden}.mp-bar div{height:100%;background:#5f3dc4}
+.mk-board{position:relative;display:flex;height:190px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.mk-w{flex:1;border:2px solid #333;border-radius:0 0 10px 10px;background:#fff;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;margin:0 1px;box-shadow:none;min-width:0}
+.mk-w span{font-weight:700;color:var(--k)}.mk-w.hi{background:var(--k)}.mk-w.hi span{color:#fff}
+.mk-b{position:absolute;top:0;height:58%;background:#222;border:none;border-radius:0 0 8px 8px;padding:0;z-index:2;box-shadow:none;min-width:0}.mk-b.hi{background:#f59f00}
+.mk-w:active,.mk-b:active{filter:brightness(.85)}
+.chip-btn{border-radius:999px;padding:6px 12px}.chip-btn[aria-pressed="true"]{background:#5f3dc4;color:#fff;border-color:#5f3dc4}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -552,6 +582,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const frac = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
 const P = (q, a, at) => ({ q, a, at: at ?? String(a) });
 const ICON = {
+  craft:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>',
+  band:'<svg class="i" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
   math:'<svg class="i" viewBox="0 0 24 24"><path d="M12 4v10M7 9h10M7 19h10"/></svg>',
   write:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>',
   read:'<svg class="i" viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg>',
@@ -4418,6 +4450,7 @@ function grownView() {
     ${sciPicker('science')}
     ${sciPicker('social')}
     ${writePicker()}
+    ${artMusicPicker()}
     <div class="list"><b>How hard is the math in Balloon Pop?</b><span class="small muted">Pick any level for each kid. It does not have to match their grade.</span>
       <div class="row">${S.kids.map(k => `<label class="field">${esc(k.name)}<select data-gamelevel="${k.id}">
         <option value="" ${!S.gameLevel?.[k.id] ? 'selected' : ''}>Same as their grade (${gradeName(k.grade)})</option>
@@ -4477,7 +4510,7 @@ function kidsView() {
   else if (ui.tab === 'games') { ui.gameSel ||= GAMES[0]?.id; body = ui.play ? playView() : levelsView(); }
   else if (ui.tab === 'videos') body = ui.video ? playerView() : choiceBack + videosHome(kid);
   else if (ui.tab === 'art') body = ui.art ? artView(kid) : choiceBack + artView(kid);
-  else { const f = funRoute(kid) ?? moreRoute(kid); if (f !== null) body = f; }
+  else { const f = funRoute(kid) ?? moreRoute(kid) ?? amRoute(kid); if (f !== null) body = f; }
   coinCheck(kid.id, kidStats(kid.id)); greatDayCheck(kid.id);
   const earned = earnedBadges(kid.id);
   S.seen ||= {}; const seen = S.seen[kid.id] || [];
@@ -4492,7 +4525,7 @@ function kidsView() {
     ${newBadges.length ? `<div class="new-badge" role="status">${stickerArt(newBadges[0], true)}
       <div><b>New sticker${newBadges.length > 1 ? 's' : ''}!</b> ${newBadges.map(b => esc(b.name)).join(', ')} · +${5 * newBadges.length} coins</div>
       ${ui.tab !== 'stickers' ? `<button data-act="tab" data-id="stickers">Open my sticker book</button>` : ''}</div>` : coinToastHtml()}
-    <nav class="tabs">${tab('math','Math', todo?` <span class="count">${todo}</span>`:'')}${tab('write','Write')}${tab('read','Read')}${tab('science','Science')}${tab('social','Social')}${tab('lang','Languages')}<button class="tab-choice" data-act="tab" data-id="choice" aria-pressed="${inChoice}">${ICON.choice}<span>Choice Time${locked ? ' ' + ICON.lock : ''}</span></button></nav>
+    <nav class="tabs">${tab('math','Math', todo?` <span class="count">${todo}</span>`:'')}${tab('write','Write')}${tab('read','Read')}${tab('science','Science')}${tab('social','Social')}${tab('lang','Languages')}${tab('craft','Art')}${tab('band','Music')}<button class="tab-choice" data-act="tab" data-id="choice" aria-pressed="${inChoice}">${ICON.choice}<span>Choice Time${locked ? ' ' + ICON.lock : ''}</span></button></nav>
     ${rvBanner(kid)}
     ${body}
   </section>`;
@@ -5034,8 +5067,8 @@ function rvAdd(kid, kind, title, ref, score) {
   L.unshift({ id:uid(), kid, kind, title, ref, score:score || null, at:Date.now(), st:'new', redo:!!again });
   if (L.length > 200) L.length = 200;
 }
-const rvSame = (a, b) => a && b && (a.book ? a.book === b.book : a.tid === b.tid && a.n === b.n);
-const RV_ICON = { write:'✏️', science:'🔬', social:'🌎' };
+const rvSame = (a, b) => a && b && JSON.stringify(a) === JSON.stringify(b);
+const RV_ICON = { write:'✏️', science:'🔬', social:'🌎', art:'🎨', music:'🎵' };
 const rvWhen = t => { const d = (Date.now() - t) / 60000; return d < 1 ? 'just now' : d < 60 ? `${Math.round(d)} min ago` : d < 1440 ? `${Math.round(d / 60)} hr ago` : new Date(t).toLocaleDateString(undefined, { month:'short', day:'numeric' }); };
 const rvScore = r => r.score ? `<span class="pill ${r.score[0] === r.score[1] ? 'done' : r.score[0] / r.score[1] >= .8 ? 'going' : 'late'}">${r.score[0]} / ${r.score[1]} right</span>` : '';
 
@@ -5072,6 +5105,8 @@ function rvBanner(kid) {
 }
 acts['rv-go'] = id => { const r = rvList().find(x => x.id === id); if (!r) return;
   ui.play = ui.video = ui.art = ui.work = ui.reading = null;
+  if (r.ref.craft) { ui.tab = 'craft'; const p = craftProg(r.kid, r.ref.craft); p.steps.pop(); save(); return; }
+  if (r.ref.song) { ui.tab = 'band'; ui.mp = { src:'sec', inst:r.ref.inst, song:r.ref.song, i:0, miss:0 }; return; }
   if (r.ref.book) { if (!S.books.some(b => b.id === r.ref.book)) { r.st = 'redone'; save(); return; } ui.tab = 'write'; ui.book = r.ref.book; ui.page = 0; return; }
   ui.tab = r.ref.subj; sciState(r.kid)['topic_' + r.ref.subj] = r.ref.tid; ui.sci = null; save();
   if (sciTopic(r.ref.tid)) { try { sciHush(); } catch (e) {} sciOpen(r.ref.n); }
@@ -5096,7 +5131,7 @@ function rvInbox() {
       ${peek}${ask}</div>`;
   };
   return `<section class="panel rv-inbox"><h2>📨 Finished work ${fresh.length ? `<span class="count">${fresh.length}</span>` : ''}</h2>
-    <p class="small muted">Every finished writing piece, science lesson and social studies lesson shows up here. Tap <b>Ask to redo</b> and your kid will see your reason next time they open Kitchen Table.</p>
+    <p class="small muted">Every finished writing piece, science and social studies lesson, art project and music section shows up here. Tap <b>Ask to redo</b> and your kid will see your reason next time they open Kitchen Table.</p>
     ${fresh.length ? `<div class="list">${fresh.slice(0, 30).map(row).join('')}</div>` : `<div class="empty">Nothing new to look at.</div>`}
     ${waiting.length ? `<span class="eyebrow">Waiting for a redo</span><div class="list">${waiting.map(row).join('')}</div>` : ''}
     ${fresh.length > 1 ? `<div class="row"><button class="ghost" data-act="rv-all-ok">👍 Mark all as looked at</button></div>` : ''}</section>`;
@@ -5117,6 +5152,320 @@ Object.assign(acts, {
 });
 
 /*REVIEW-END*/
+/*AM-START*/
+/* ---------- 🎨 Art (a craft each week, one part a day) and 🎵 Music (practice your instruments with the robot) ---------- */
+const yt = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+const CRAFTS = [
+  { id:'clay-bird', name:'Clay Bird', icon:'🐦', color:'#e8590c', video:'easy clay bird for kids air dry clay', need:['Air-dry clay (a ball as big as an orange)', 'A toothpick', 'Paint and a brush', 'A paper plate to work on'], steps:[
+    { t:'Roll and shape', d:'Roll a big ball for the body and a small ball for the head. Press them together. Pinch out a tail at the back and a little beak at the front. Use the toothpick to poke eyes and draw feathers.' },
+    { t:'Let it dry', d:'Put your bird on the paper plate somewhere safe, like a window sill. Do not touch it today! Clay needs a whole day to get hard. While you wait, draw a picture of how you will paint it.' },
+    { t:'Paint it', d:'Paint your bird with your plan. Do the big colors first, let them dry a little, then add eyes, wings and a beak. Give your bird a name!' } ] },
+  { id:'plate-fish', name:'Paper Plate Fish', icon:'🐠', color:'#1c7ed6', video:'paper plate fish craft for kids', need:['A paper plate', 'Scissors', 'Glue', 'Paint or markers', 'Colored paper or tissue paper'], steps:[
+    { t:'Cut the mouth', d:'Cut a triangle out of the plate. That is the fish mouth! Glue the triangle on the other side as the tail.' },
+    { t:'Color it', d:'Paint or color your fish all over. Try stripes, spots or a rainbow.' },
+    { t:'Scales and eye', d:'Tear little pieces of colored paper and glue them on as scales. Draw or glue a big eye.' } ] },
+  { id:'salt-dough', name:'Salt Dough Ornament', icon:'⭐', color:'#c2255c', video:'salt dough ornaments for kids', need:['1 cup flour', '½ cup salt', '½ cup water', 'Cookie cutters', 'A straw', 'Paint', 'String'], steps:[
+    { t:'Make the dough', d:'With a grown-up, mix the flour, salt and water in a bowl. Squish it with your hands until it feels like play dough.' },
+    { t:'Cut the shapes', d:'Roll the dough flat and cut shapes with cookie cutters. Poke a hole at the top with the straw for the string.' },
+    { t:'Dry or bake', d:'Let the shapes dry for a day, or ask a grown-up to bake them on low heat until hard. Do not touch the hot oven yourself!' },
+    { t:'Paint and hang', d:'Paint your ornaments. When they are dry, put string through the hole and hang them up or give them as a present.' } ] },
+  { id:'rock-bug', name:'Painted Rock Ladybug', icon:'🐞', color:'#e03131', video:'painted rock ladybug for kids', need:['A smooth rock', 'Red and black paint', 'A brush', 'White paint or a marker'], steps:[
+    { t:'Find and wash a rock', d:'Find a smooth, round rock outside. Wash it with soap and water and let it dry.' },
+    { t:'Paint it red', d:'Paint the top of your rock red. Let it dry. Add a second coat if you can still see the rock.' },
+    { t:'Spots and face', d:'Paint a black head and a line down the middle. Add black spots, then two white eyes. Hide your ladybug in the garden!' } ] },
+  { id:'bag-puppet', name:'Paper Bag Puppet', icon:'🐶', color:'#5c940d', video:'paper bag puppet craft for kids', need:['A paper lunch bag', 'Colored paper', 'Scissors', 'Glue', 'Markers'], steps:[
+    { t:'Plan your animal', d:'Pick an animal. The bottom flap of the bag is the face. Draw ears, eyes, nose and a tongue on colored paper.' },
+    { t:'Cut and glue', d:'Cut out the parts and glue them on the flap. Put the tongue under the flap so it shows when the mouth opens.' },
+    { t:'Put on a show', d:'Put your hand in the bag and make your puppet talk! Do a little show for your family.' } ] },
+  { id:'frog', name:'Origami Jumping Frog', icon:'🐸', color:'#2b8a3e', video:'easy origami jumping frog for kids', need:['Square paper (or an index card)', 'Markers'], steps:[
+    { t:'Fold the head', d:'Follow the video to fold the triangle at the top. Pause the video after every fold and copy it.' },
+    { t:'Fold the legs', d:'Fold the bottom up, then fold it back down in half to make the springy legs. Take your time.' },
+    { t:'Decorate and jump', d:'Draw eyes and spots. Press on the back of your frog and slide your finger off. How far does it jump?' } ] },
+  { id:'rocket', name:'Paper Roll Rocket', icon:'🚀', color:'#364fc7', video:'toilet paper roll rocket craft for kids', need:['A paper towel or toilet paper roll', 'Colored paper', 'Glue and tape', 'Scissors', 'Markers'], steps:[
+    { t:'Cover the roll', d:'Wrap colored paper around the roll and glue it on.' },
+    { t:'Nose and fins', d:'Make a cone from a paper circle for the nose. Cut three triangle fins and tape them at the bottom.' },
+    { t:'Blast off', d:'Draw windows and your name. Glue red and yellow paper strips at the bottom for fire!' } ] },
+  { id:'mosaic', name:'Paper Mosaic Picture', icon:'🌈', color:'#f08c00', video:'paper mosaic art for kids', need:['Old magazines or colored paper', 'Glue stick', 'A pencil', 'Thick paper'], steps:[
+    { t:'Draw and tear', d:'Draw a big simple shape, like a sun, a heart or a fish. Tear lots of tiny paper squares, sorted by color.' },
+    { t:'Glue the pieces', d:'Glue the squares inside your shape, close together like puzzle pieces.' },
+    { t:'Fill the background', d:'Fill the space around it with a different color. Step back. It looks like a tile picture!' } ] },
+];
+const SPECIALS = [
+  { id:'bday-card', name:'Birthday Card', icon:'🎂', color:'#d6336c', video:'easy pop up birthday card for kids', need:['Thick paper', 'Markers or crayons', 'Glue', 'Stickers (if you have them)'], steps:[
+    { t:'Fold and plan', d:'Fold your paper in half. Plan the front: a cake, balloons, or something they love.' },
+    { t:'Make the front', d:'Draw and color the front. Add stickers or glitter.' },
+    { t:'Write inside', d:'Write "Happy Birthday" and a kind message. Sign your name!' } ] },
+  { id:'party-hat', name:'Party Hat', icon:'🥳', color:'#7048e8', video:'how to make a party hat for kids', need:['Thick paper or a paper plate', 'Tape', 'String or elastic', 'Markers, stickers, cotton balls'], steps:[
+    { t:'Make the cone', d:'Draw a big quarter circle, cut it out and roll it into a cone. Tape it closed.' },
+    { t:'Decorate', d:'Color it, add stickers, and glue a pom-pom or cotton ball on top.' },
+    { t:'Add the string', d:'Ask a grown-up to poke two holes and tie the string so it stays on.' } ] },
+  { id:'banner', name:'Party Banner', icon:'🎉', color:'#f76707', video:'diy party banner for kids', need:['Colored paper', 'Scissors', 'Markers', 'String', 'Tape'], steps:[
+    { t:'Cut the flags', d:'Cut a triangle flag for each letter of the message, like HAPPY BIRTHDAY.' },
+    { t:'Letters', d:'Write one big letter on each flag and decorate around it.' },
+    { t:'Hang it', d:'Tape the flags on the string in order and hang it up with a grown-up.' } ] },
+  { id:'gift-wrap', name:'Homemade Gift Wrap', icon:'🎁', color:'#0ca678', video:'potato stamp wrapping paper kids', need:['Big plain paper', 'Paint', 'A potato or sponge cut into a shape', 'Tape'], steps:[
+    { t:'Make a stamp', d:'Ask a grown-up to cut a shape into a potato or sponge, like a star or heart.' },
+    { t:'Stamp the paper', d:'Dip the stamp in paint and stamp all over the paper. Let it dry.' },
+    { t:'Wrap the present', d:'Wrap the gift with your paper and make a little name tag.' } ] },
+  { id:'thanks-card', name:'Thank-You Card', icon:'💌', color:'#1098ad', video:'easy thank you card kids craft', need:['Paper', 'Markers', 'Glue'], steps:[
+    { t:'Front', d:'Fold the paper and draw a picture of what you are thankful for.' },
+    { t:'Message', d:'Write what you liked and why you are thankful. Sign your name and give it!' } ] },
+  { id:'ornament', name:'Holiday Decoration', icon:'🎄', color:'#2f9e44', video:'easy holiday decorations kids craft', need:['Paper, pipe cleaners or pinecones', 'Glue', 'Paint or glitter', 'String'], steps:[
+    { t:'Pick and plan', d:'Watch the video and pick a decoration to make. Get your supplies.' },
+    { t:'Make it', d:'Build your decoration. Pause the video after each step and copy it.' },
+    { t:'Hang it up', d:'Add a string and hang it up, or give it as a gift.' } ] },
+];
+const craftWeek = () => { const d0 = new Date(2026, 0, 5), now = new Date(); return Math.floor((now - d0) / 6048e5); };
+function craftThisWeek() { const i = S.craftPick ? CRAFTS.findIndex(c => c.id === S.craftPick) : -1; return i >= 0 && S.craftPickWk === craftWeek() ? CRAFTS[i] : CRAFTS[((craftWeek() % CRAFTS.length) + CRAFTS.length) % CRAFTS.length]; }
+const craftProg = (kid, key) => ((S.craftProg ||= {})[kid] ||= {})[key] ||= { steps:[] };
+const craftDone = kid => Object.entries(S.craftProg?.[kid] || {}).filter(([k, p]) => { const c = craftByKey(k); return c && p.steps.length >= c.steps.length; });
+function craftByKey(key) { if (key.startsWith('sp:')) { const sp = (S.specials || []).find(x => x.id === key.slice(3)); return sp && SPECIALS.find(x => x.id === sp.type); } return CRAFTS.find(c => c.id === key.split('@')[0]); }
+const weekKey = c => `${c.id}@${craftWeek()}`;
+const daysTo = iso => Math.round((new Date(iso + 'T12:00') - new Date(dayISO(0) + 'T12:00')) / 864e5);
+
+function craftCard(kid, c, key, opts = {}) {
+  const p = craftProg(kid.id, key), n = p.steps.length, all = n >= c.steps.length, today = dayISO(0);
+  const waiting = !all && !opts.noWait && n > 0 && p.steps[n - 1] === today;
+  const path = c.steps.map((s, i) => `<div class="cr-step ${i < n ? 'done' : i === n && !waiting ? 'now' : ''}"><span>${i < n ? '✓' : opts.noWait ? i + 1 : 'Day ' + (i + 1)}</span><b>${esc(s.t)}</b></div>`).join('');
+  const st = c.steps[Math.min(n, c.steps.length - 1)];
+  return `<div class="cr-card" style="--c:${c.color}">
+    <div class="cr-head"><span class="cr-ic">${c.icon}</span><div><span class="eyebrow">${esc(opts.label || "This week's art")}</span><h2>${esc(c.name)}</h2>${opts.sub ? `<span class="small">${opts.sub}</span>` : ''}</div>
+      <a class="cr-vid" href="${yt(c.video)}" target="_blank" rel="noopener">▶ Watch the video</a></div>
+    <div class="cr-path">${path}</div>
+    ${all ? `<div class="cr-today done"><b>🎉 You finished your ${esc(c.name)}!</b><p>Tap the 📸 camera to take a picture of the screen, or show your grown-ups the real thing.</p></div>`
+      : waiting ? `<div class="cr-today wait"><b>⏳ Great work today!</b><p>The next part is tomorrow. Things like clay and paint need time to dry.</p><p class="small muted">Tomorrow: ${esc(c.steps[n].t)}</p></div>`
+      : `<div class="cr-today"><span class="eyebrow">${opts.noWait ? 'Step' : 'Today'} ${n + 1} of ${c.steps.length}</span><h3>${esc(st.t)}</h3><p>${esc(st.d)}</p>
+        ${n === 0 ? `<div class="cr-need"><b>You need:</b><ul>${c.need.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+        <p class="small muted">Watch the video. Pause it after every part and copy it. Then come back here.</p>
+        <button class="primary big" data-act="cr-step" data-id="${esc(key)}">✓ I finished ${opts.noWait ? 'this step' : "today's part"}</button></div>`}
+  </div>`;
+}
+function craftView(kid) {
+  const sps = (S.specials || []).filter(s => (!s.kid || s.kid === kid.id) && daysTo(s.date) >= -3);
+  const c = craftThisWeek();
+  const past = craftDone(kid.id).map(([k]) => craftByKey(k)).filter(Boolean);
+  return `${sps.map(s => { const t = SPECIALS.find(x => x.id === s.type); if (!t) return ''; const d = daysTo(s.date);
+      return craftCard(kid, t, 'sp:' + s.id, { noWait:true, label:'⭐ Special project from your grown-ups', sub:`For ${esc(s.forWho || 'someone special')} · ${d > 1 ? `${d} days left` : d === 1 ? 'tomorrow!' : d === 0 ? 'today!' : 'done'}` }); }).join('')}
+    ${craftCard(kid, c, weekKey(c))}
+    ${past.length ? `<span class="eyebrow">Art I made</span><div class="cr-past">${past.map(x => `<span style="--c:${x.color}">${x.icon} ${esc(x.name)}</span>`).join('')}</div>` : ''}`;
+}
+
+/* ----- music ----- */
+const INSTRUMENTS = [
+  { id:'piano', name:'Piano', icon:'🎹', tip:'Play the keys the robot lights up.' },
+  { id:'keyboard', name:'Keyboard', icon:'🎹', tip:'Play the keys the robot lights up.' },
+  { id:'xylophone', name:'Xylophone', icon:'🎶', tip:'Find the bar with the same letter and color.' },
+  { id:'recorder', name:'Recorder', icon:'🎶', tip:'Play each note the robot shows. Cover the holes gently and blow softly.' },
+  { id:'ukulele', name:'Ukulele', icon:'🎸', tip:'Pluck each note the robot shows.' },
+  { id:'guitar', name:'Guitar', icon:'🎸', tip:'Pluck each note the robot shows.' },
+  { id:'violin', name:'Violin', icon:'🎻', tip:'Play each note the robot shows. Nice long bows!' },
+  { id:'singing', name:'Singing', icon:'🎤', tip:'Listen to the robot, then sing each note.' },
+];
+const BAND_SONGS = [
+  { id:'jingle', name:'Jingle Bells', n:'E E Eh E E Eh E G Cd De Ew F F Fd Fe F E E Ee Ee E D D E Dh Gh E E Eh E E Eh E G Cd De Ew F F Fd Fe F E E Ee Ee G G F D Cw' },
+  { id:'buns', name:'Hot Cross Buns', n:'E D Ch E D Ch Ce Ce Ce Ce De De De De E D Ch' },
+  { id:'mary', name:'Mary Had a Little Lamb', n:'E D C D E E Eh D D Dh E G Gh E D C D E E E E D D E D Cw' },
+  { id:'twinkle', name:'Twinkle Twinkle Little Star', n:'C C G G A A Gh F F E E D D Ch G G F F E E Dh G G F F E E Dh C C G G A A Gh F F E E D D Cw' },
+  { id:'ode', name:'Ode to Joy', n:'E E F G G F E D C C D E Ed De Dh E E F G G F E D C C D E Dd Ce Ch' },
+  { id:'row', name:'Row, Row, Row Your Boat', n:'Cd Cd C De Ed E De E Fe Gw C5e C5e C5e Ge Ge Ge Ee Ee Ee Ce Ce Ce G Fe E De Cw' },
+  { id:'london', name:'London Bridge', n:'Gd Ae G F E F Gh D E Fh E F Gh Gd Ae G F E F Gh Dh G E Cw' },
+  { id:'frere', name:'Frère Jacques', n:'C D E C C D E C E F Gh E F Gh Ge Ae Ge Fe E C Ge Ae Ge Fe E C C G3 Ch C G3 Ch' },
+  { id:'saints', name:'When the Saints Go Marching In', n:'C E F Gw C E F Gw C E F Gh Eh Ch Eh Dw E E D Ch Cd Eh Gh Gh Fw E F Gh Eh Ch Dh Cw' },
+  { id:'bday', name:'Happy Birthday', n:'G3d G3e A3 G3 C B3h G3d G3e A3 G3 D Ch G3d G3e G E C B3 A3h Fd Fe E C D Ch' },
+];
+const SONG_DAYS = 3;   // practice a section on 3 different days to pass it
+const NOTE_IDX = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 }, DUR = { w:4, h:2, q:1, e:.5, d:1.5 };
+const NOTE_COL = ['#e03131', '#e03131', '#f76707', '#f76707', '#f59f00', '#37b24d', '#37b24d', '#1c7ed6', '#1c7ed6', '#7048e8', '#7048e8', '#d6336c'];
+function parseNotes(str) {
+  return String(str || '').trim().split(/[\s,|]+/).map(t => {
+    const m = /^([A-Ga-g])(#|b)?([2-6])?([whqed])?$/.exec(t), r = /^R([whqed])?$/i.exec(t);
+    if (r) return { rest:true, b:DUR[r[1]?.toLowerCase() || 'q'] };
+    if (!m) return null;
+    let o = +(m[3] || 4); o = Math.max(3, Math.min(5, o));
+    let midi = 12 * (o + 1) + NOTE_IDX[m[1].toUpperCase()] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+    while (midi < 55) midi += 12; while (midi > 76) midi -= 12;   // keep it on the keyboard (G3 to E5)
+    return { midi, b:DUR[m[4] || 'q'] };
+  }).filter(Boolean);
+}
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const noteName = m => NOTE_NAMES[m % 12];
+const instById = id => INSTRUMENTS.find(i => i.id === id);
+const myInst = kidId => (S.instruments?.[kidId] || []).filter(instById);
+const musProg = (kid, inst) => (((S.musicProg ||= {})[kid] ||= {})[inst] ||= { sec:0, days:{}, last:'' });
+const practicedToday = (kid, inst) => musProg(kid, inst).last === dayISO(0);
+function playTone(midi, secs = .5) {
+  const c = musCtx(); if (!c) return; const t = c.currentTime, f = 440 * Math.pow(2, (midi - 69) / 12);
+  [[1, 'triangle', .22], [2, 'sine', .07]].forEach(([mul, type, vol]) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f * mul;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + Math.max(.25, secs)); o.connect(g).connect(c.destination); o.start(t); o.stop(t + secs + .05); });
+}
+function keyboardHtml(hi) {
+  const whites = [], blacks = [];
+  for (let m = 55; m <= 76; m++) { if ([1, 3, 6, 8, 10].includes(m % 12)) blacks.push(m); else whites.push(m); }
+  const W = 100 / whites.length;
+  return `<div class="mk-board">${whites.map(m => `<button class="mk-w ${m === hi ? 'hi' : ''}" data-act="mk" data-id="${m}" style="--k:${NOTE_COL[m % 12]}"><span>${noteName(m)}</span></button>`).join('')}
+    ${blacks.map(m => { const left = whites.indexOf(m - 1) * W + W * .68; return `<button class="mk-b ${m === hi ? 'hi' : ''}" data-act="mk" data-id="${m}" style="left:${left}%;width:${W * .64}%"></button>`; }).join('')}</div>`;
+}
+function songById(kid, src, id) { if (src === 'mine') { const s = (S.mySongs?.[kid] || []).find(x => x.id === id); return s && { id:s.id, name:s.name, n:s.notes, mine:true }; } return BAND_SONGS.find(s => s.id === id); }
+
+let mpTimer = null;
+function mpStop() { clearTimeout(mpTimer); mpTimer = null; if (ui.mp) ui.mp.listening = false; }
+function mpView(kid) {
+  const mp = ui.mp, song = songById(kid.id, mp.src, mp.song), notes = parseNotes(song?.n).filter(n => !n.rest), inst = instById(mp.inst) || INSTRUMENTS[0];
+  if (!song || !notes.length) { ui.mp = null; return musicHome(kid); }
+  const i = Math.min(mp.i, notes.length), cur = notes[i];
+  const done = i >= notes.length;
+  return `<div class="row between"><button class="ghost" data-act="mp-close">← Music</button><span class="small muted">${inst.icon} ${esc(inst.name)}</span></div>
+    <div class="mp-stage">
+      <div class="mp-robot"><div class="mp-bot ${mp.listening ? 'sing' : ''}">🤖</div><div class="bubble"><b>${esc(song.name)}</b><br>
+        <span id="mp-say">${done ? `🎉 You played the whole song${mp.miss ? ` with ${mp.miss} oops` : ' with no mistakes'}! ${mp.counted ? 'Practice counted for today.' : ''}` : mp.listening ? 'Listen to me play it first…' : i === 0 ? `${esc(inst.tip)} Tap <b>Listen</b> to hear it, or start with the first note.` : 'Next note! You can do it.'}</span></div></div>
+      ${done ? '' : `<div class="mp-next" id="mp-next" style="--k:${NOTE_COL[cur.midi % 12]}">${noteName(cur.midi)}</div>`}
+      <div class="mp-strip" id="mp-strip">${notes.map((n, k) => `<span class="${k < i ? 'ok' : k === i ? 'cur' : ''}" style="--k:${NOTE_COL[n.midi % 12]}">${noteName(n.midi)}</span>`).join('')}</div>
+      <div class="mp-bar"><div style="width:${Math.round(i / notes.length * 100)}%"></div></div>
+      ${keyboardHtml(done || mp.listening ? -1 : cur.midi)}
+      <div class="row" style="justify-content:center">
+        <button data-act="mp-listen">${mp.listening ? '⏹ Stop' : '🔊 Listen'}</button>
+        ${done ? `<button class="primary big" data-act="mp-again">🔁 Play it again</button>` : `<button class="primary" data-act="mp-real">🤖 I played it on my ${esc(inst.name.toLowerCase())}, next note</button>`}
+        ${song.mine ? '' : `<a class="cr-vid" href="${yt(song.name + ' ' + inst.name + ' easy tutorial for kids')}" target="_blank" rel="noopener">▶ Video</a>`}
+      </div></div>`;
+}
+function mpFinish(kid) {
+  const mp = ui.mp; if (mp.counted) return; mp.counted = true;
+  const p = musProg(kid, mp.inst), today = dayISO(0); p.last = today;
+  const inst = instById(mp.inst), song = songById(kid, mp.src, mp.song);
+  logEvt(kid, 'music', `Practiced ${song.name} on ${inst.name}`);
+  if (mp.src === 'sec') {
+    const d = p.days[mp.song] ||= []; if (!d.includes(today)) d.push(today);
+    const idx = BAND_SONGS.findIndex(s => s.id === mp.song);
+    if (idx === p.sec && d.length >= SONG_DAYS) { p.sec = idx + 1; earnCoins(kid, 10, `finished ${song.name}`);
+      logEvt(kid, 'music', `Finished section ${idx + 1}: ${song.name} on ${inst.name}!`);
+      rvAdd(kid, 'music', `Music: ${inst.name} · section ${idx + 1} “${song.name}”`, { inst:mp.inst, song:mp.song }); mp.passed = true; }
+  }
+  save();
+}
+function mpAdvance(kid) { const mp = ui.mp, notes = parseNotes(songById(kid, mp.src, mp.song).n).filter(n => !n.rest); mp.i++; if (mp.i >= notes.length) mpFinish(kid); }
+function mpListen(kid) {
+  const mp = ui.mp; if (mp.listening) { mpStop(); return; }
+  const all = parseNotes(songById(kid, mp.src, mp.song).n); mp.listening = true; let k = 0, shown = 0; const beat = .55;
+  const step = () => {
+    if (!ui.mp || !ui.mp.listening) return; if (k >= all.length) { mpStop(); render(); return; }
+    const n = all[k++];
+    if (!n.rest) { playTone(n.midi, n.b * beat * .95); document.querySelectorAll('.mk-board .hi').forEach(x => x.classList.remove('hi'));
+      const key = document.querySelector(`.mk-board [data-id="${n.midi}"]`); key?.classList.add('hi');
+      const chips = document.querySelectorAll('#mp-strip span'); chips.forEach((c, j) => c.classList.toggle('cur', j === shown)); chips[shown]?.scrollIntoView({ block:'nearest', inline:'center' }); shown++; }
+    mpTimer = setTimeout(step, n.b * beat * 1000);
+  };
+  step();
+}
+function musicHome(kid) {
+  const insts = myInst(kid.id);
+  const mine = S.mySongs?.[kid.id] || [];
+  const instHtml = insts.map(id => { const inst = instById(id), p = musProg(kid.id, id), today = practicedToday(kid.id, id);
+    return `<div class="mu-inst"><div class="row between"><h2>${inst.icon} ${esc(inst.name)}</h2><span class="pill ${today ? 'done' : 'todo'}">${today ? '✓ Practiced today' : 'Practice today'}</span></div>
+      <div class="mu-path">${BAND_SONGS.map((s, i) => { const d = (p.days[s.id] || []).length, open = i <= p.sec, passed = i < p.sec;
+        return `<div class="mu-sec ${passed ? 'done' : i === p.sec ? 'now' : 'locked'}"><span class="mu-num">${passed ? '✓' : open ? i + 1 : '🔒'}</span>
+          <div class="item-main"><b>${esc(s.name)}</b><span class="small muted">${passed ? 'Done!' : open ? `Practice on ${SONG_DAYS} days to pass · ${'●'.repeat(Math.min(d, SONG_DAYS))}${'○'.repeat(Math.max(0, SONG_DAYS - d))}` : `Section ${i + 1}`}</span></div>
+          ${open ? `<button class="${i === p.sec ? 'primary' : ''}" data-act="mp-open" data-id="sec:${id}:${s.id}">${i === p.sec ? 'Practice' : 'Play'}</button>` : ''}</div>`; }).join('')}
+      ${p.sec >= BAND_SONGS.length ? `<div class="fb ok">🏆 You finished all ${BAND_SONGS.length} sections on ${esc(inst.name)}!</div>` : ''}</div>
+    </div>`; }).join('');
+  const mySongs = `<section class="mu-mine"><h2>📄 My own songs</h2><p class="small muted">Got a song you love that is not here? Put in your own playing sheet and the robot will help you play it.</p>
+      ${mine.length ? `<div class="list">${mine.map(s => `<div class="item"><div class="item-main"><h3>${esc(s.name)}</h3><span class="small muted">${parseNotes(s.notes).filter(n => !n.rest).length} notes</span></div>
+        <div class="row">${(insts.length ? insts : ['piano']).map(id => `<button class="primary" data-act="mp-open" data-id="mine:${id}:${s.id}">${instById(id).icon} Play</button>`).join('')}<button class="ghost danger" data-act="my-del" data-id="${s.id}">${ui.confirm === s.id ? 'Delete?' : '✕'}</button></div></div>`).join('')}</div>` : ''}
+      ${ui.addSong ? addSongView() : `<button class="primary big" data-act="add-song">➕ Put in my own playing sheet</button>`}</section>`;
+  return `${insts.length ? `<p class="muted">Practice ${insts.length > 1 ? 'each instrument' : 'your instrument'} every day to open Choice Time. 🤖 Robo will help you!</p>${instHtml}`
+    : `<div class="empty">🎵 Ask a grown-up to pick your instruments in <b>Grown-ups</b>. Until then you can play your own songs on the piano below.</div>`}${mySongs}`;
+}
+function addSongView() {
+  const a = ui.addSong;
+  return `<div class="mu-add"><label class="field">Song name<input id="as-name" maxlength="40" placeholder="e.g. My favorite song" value="${esc(a.name || '')}"></label>
+    <div class="row"><button data-act="scan-sheet" ${a.busy ? 'disabled' : ''}>📷 Scan my playing sheet</button><input type="file" id="as-file" accept="image/*" capture="environment" hidden>
+      <span class="small muted">${a.busy ? '🤖 Robo is reading your sheet…' : 'Take a picture of your music paper. Robo reads the notes for you.'}</span></div>
+    ${a.msg ? `<div class="fb ${a.err ? 'bad' : 'ok'}">${esc(a.msg)}</div>` : ''}
+    <label class="field">The notes<textarea id="as-notes" rows="3" placeholder="Type the letters with spaces, like: E D C D E E E">${esc(a.notes || '')}</textarea></label>
+    <p class="small muted">Letters A to G. Add # for sharp. Add a number for a high or low note (C5 is high C). Add h for a long note or e for a quick one, like Eh or Ce.</p>
+    <div class="row"><button class="primary" data-act="save-song">Save my song</button><button class="ghost" data-act="add-song-x">Cancel</button></div></div>`;
+}
+const keepSongForm = () => { if (!ui.addSong) return; const n = document.getElementById('as-name'), t = document.getElementById('as-notes'); if (n) ui.addSong.name = n.value; if (t) ui.addSong.notes = t.value; };
+let sampleP = null; const getSample = () => sampleP ||= (window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null));
+async function scanSheet(file) {
+  const a = ui.addSong; if (!a || !file) return; a.busy = true; a.msg = ''; a.err = false; render();
+  try {
+    const sample = await getSample(); if (!sample) throw new Error('none');
+    const out = await sample.json(`A child took this photo of a music sheet (or a hand-written song) to practice it. Read the melody notes in order.
+Return JSON {"title": string, "notes": string}. "notes" is the melody as space-separated tokens: a letter A-G, then # or b if needed, then the octave number (middle C is C4), then a length letter: w (whole), h (half), q (quarter), e (eighth), d (dotted quarter). Rests are R plus a length. Example: "E4q D4q C4h R4q". Only the main melody, at most 120 notes. If you cannot read any notes, return {"title":"","notes":""}.`, { images:[file], modelTier:'default' });
+    const notes = String(out?.notes || '').replace(/R4/g, 'R').replace(/([A-G][#b]?)4([whqed])/g, '$1$2').replace(/([A-G][#b]?)4(?=\s|$)/g, '$1');
+    if (!parseNotes(notes).filter(n => !n.rest).length) throw new Error('empty');
+    a.notes = notes; if (!a.name && out.title) a.name = String(out.title).slice(0, 40); a.msg = 'Robo read your sheet! Check the notes, fix any mistakes, then save.';
+  } catch (e) {
+    a.err = true; a.msg = e?.code === 'not_granted' || e?.message === 'none' ? 'Scanning only works in the Claude app. You can type the notes instead.' : e?.message === 'empty' ? 'Robo could not read notes in that picture. Try a closer, brighter picture, or type the notes.' : 'Robo could not read it right now. Try again, or type the notes.';
+  }
+  a.busy = false; render();
+}
+document.addEventListener('change', e => { if (e.target.id === 'as-file' && e.target.files?.[0]) { keepSongForm(); scanSheet(e.target.files[0]); } });
+
+const AM_ACTS = {
+  'cr-step': key => { const kid = ui.kid, c = craftByKey(key); if (!c) return; const p = craftProg(kid, key), today = dayISO(0);
+    if (p.steps.length >= c.steps.length || (!key.startsWith('sp:') && p.steps[p.steps.length - 1] === today)) return;
+    p.steps.push(today); logEvt(kid, 'art', `Art: ${c.name}, step ${p.steps.length} “${c.steps[p.steps.length - 1].t}”`);
+    if (p.steps.length === c.steps.length) { earnCoins(kid, 10, `made a ${c.name}`); logEvt(kid, 'art', `Finished the ${c.name}!`); rvAdd(kid, 'art', `Art: ${c.name}`, { craft:key }); }
+    save(); },
+  'mp-open': id => { const [src, inst, song] = id.split(':'); mpStop(); ui.mp = { src, inst, song, i:0, miss:0 }; },
+  'mp-close': () => { mpStop(); ui.mp = null; },
+  'mp-listen': () => mpListen(ui.kid),
+  'mp-again': () => { mpStop(); Object.assign(ui.mp, { i:0, miss:0, counted:false, passed:false }); },
+  'mp-real': () => { const mp = ui.mp; mpStop(); const n = parseNotes(songById(ui.kid, mp.src, mp.song).n).filter(x => !x.rest)[mp.i]; if (n) playTone(n.midi, .45); mpAdvance(ui.kid); },
+  mk: m => { m = +m; playTone(m, .5); const mp = ui.mp; if (!mp || mp.listening) return; const n = parseNotes(songById(ui.kid, mp.src, mp.song).n).filter(x => !x.rest)[mp.i];
+    if (!n) return; if (n.midi % 12 === m % 12) mpAdvance(ui.kid); else mp.miss++; },
+  'add-song': () => { ui.addSong = { name:'', notes:'' }; },
+  'add-song-x': () => { ui.addSong = null; },
+  'scan-sheet': () => { keepSongForm(); document.getElementById('as-file')?.click(); },
+  'save-song': () => { keepSongForm(); const a = ui.addSong; if (!a) return;
+    if (!parseNotes(a.notes).filter(n => !n.rest).length) { a.err = true; a.msg = 'Type at least one note, like C D E.'; return; }
+    ((S.mySongs ||= {})[ui.kid] ||= []).push({ id:uid(), name:(a.name || '').trim() || 'My song', notes:a.notes.trim() }); ui.addSong = null; logEvt(ui.kid, 'music', 'Added my own song'); save(); },
+  'my-del': id => { if (ui.confirm !== id) { ui.confirm = id; return; } ui.confirm = null; const L = S.mySongs?.[ui.kid] || []; const i = L.findIndex(s => s.id === id); if (i >= 0) L.splice(i, 1); save(); },
+  // grown-ups
+  'g-inst': id => { const [kid, inst] = id.split(':'); S.instruments ||= {}; const L = S.instruments[kid] ||= [];
+    const i = L.indexOf(inst); if (i >= 0) L.splice(i, 1); else { if (L.length >= 2) L.shift(); L.push(inst); } save(); },
+  'g-craft': () => {},
+  'g-sp-add': () => { const g = id => document.getElementById(id)?.value || ''; const type = g('sp-type'), date = g('sp-date');
+    if (!type || !date) { ui.spMsg = 'Pick a project and a date.'; return; }
+    (S.specials ||= []).push({ id:uid(), type, kid:g('sp-kid'), forWho:g('sp-who').trim().slice(0, 40), date }); ui.spMsg = 'Added! Your kids will see it in Art.'; save(); },
+  'g-sp-del': id => { S.specials = (S.specials || []).filter(s => s.id !== id); save(); },
+};
+document.addEventListener('change', e => { if (e.target.id === 'g-craft-pick') { S.craftPick = e.target.value || null; S.craftPickWk = craftWeek(); save(); render(); } });
+function artMusicPicker() {
+  const c = craftThisWeek();
+  return `<div class="list"><b>🎨 Art</b><span class="small muted">Each week there is a new craft, done one part a day (clay needs a day to dry!). This week: <b>${c.icon} ${esc(c.name)}</b>.</span>
+      <label class="field">Change this week's craft<select id="g-craft-pick"><option value="">Automatic</option>${CRAFTS.map(x => `<option value="${x.id}" ${S.craftPick === x.id && S.craftPickWk === craftWeek() ? 'selected' : ''}>${x.icon} ${esc(x.name)}</option>`).join('')}</select></label>
+      <b class="small">⭐ Special projects</b><span class="small muted">Birthday coming up? Add a special project. It shows up at the top of Art until the day.</span>
+      ${(S.specials || []).map(s => { const t = SPECIALS.find(x => x.id === s.type); return `<div class="row between small"><span>${t?.icon || '⭐'} ${esc(t?.name || '')} for ${esc(s.forWho || 'someone')} · ${fmtDay(s.date)} · ${esc(kidById(s.kid)?.name || 'all kids')}</span><button class="ghost danger" data-act="g-sp-del" data-id="${s.id}">Remove</button></div>`; }).join('')}
+      <div class="row"><label class="field">Project<select id="sp-type">${SPECIALS.map(x => `<option value="${x.id}">${x.icon} ${esc(x.name)}</option>`).join('')}</select></label>
+        <label class="field">For who<input id="sp-who" maxlength="40" placeholder="e.g. Grandma's birthday"></label>
+        <label class="field">Date<input id="sp-date" type="date" value="${dayISO(7)}"></label>
+        <label class="field">Kid<select id="sp-kid"><option value="">All kids</option>${S.kids.map(k => `<option value="${k.id}">${esc(k.name)}</option>`).join('')}</select></label>
+        <button style="align-self:flex-end" data-act="g-sp-add">Add</button></div>
+      ${ui.spMsg ? `<span class="small">${esc(ui.spMsg)}</span>` : ''}</div>
+    <div class="list"><b>🎵 Music</b><span class="small muted">Pick one or two instruments for each kid. They practice each one every day before Choice Time opens. Each instrument has ${BAND_SONGS.length} songs; a song is passed after ${SONG_DAYS} days of practice.</span>
+      ${S.kids.map(k => `<div><span class="small"><b>${esc(k.name)}</b></span><div class="row">${INSTRUMENTS.map(i => `<button class="chip-btn" aria-pressed="${myInst(k.id).includes(i.id)}" data-act="g-inst" data-id="${k.id}:${i.id}">${i.icon} ${esc(i.name)}</button>`).join('')}</div></div>`).join('')}</div>`;
+}
+function amRoute(kid) {
+  if (ui.tab === 'craft') return craftView(kid);
+  if (ui.tab === 'band') return ui.mp ? mpView(kid) : musicHome(kid);
+  return null;
+}
+// Choice Time waits for music practice
+const _choiceLeft = choiceLeft;
+choiceLeft = function (kidId) { const out = _choiceLeft(kidId); for (const id of myInst(kidId)) if (!practicedToday(kidId, id)) out.push({ tab:'band', text:`Practice ${instById(id).name.toLowerCase()} today` }); return out; };
+const _choiceSteps = choiceSteps;
+choiceSteps = function (kidId) { return [..._choiceSteps(kidId), ...myInst(kidId).map(id => ({ tab:'band', text:`Practice ${instById(id).name.toLowerCase()} today`, done:practicedToday(kidId, id) }))]; };
+// stamps for finished crafts and songs
+const _stampListAM = stampList;
+stampList = function (kidId) { const out = _stampListAM(kidId);
+  for (const [k] of craftDone(kidId)) { const c = craftByKey(k); if (c) out.push({ icon:c.icon, top:'ART', label:c.name, color:c.color }); }
+  for (const [inst, p] of Object.entries(S.musicProg?.[kidId] || {})) for (let i = 0; i < Math.min(p.sec, BAND_SONGS.length); i++) out.push({ icon:'🎵', top:'MUSIC', label:`${BAND_SONGS[i].name} (${instById(inst)?.name || inst})`, color:'#5f3dc4' });
+  return out; };
+
+Object.assign(acts, AM_ACTS);
+/*AM-END*/
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   e.preventDefault(); ui.flash = null; acts[b.dataset.act]?.(b.dataset.id); render();
