@@ -2431,7 +2431,87 @@ const SCI = (() => {
     box: (c, x, y, s, o) => { c.fillStyle = o.color || '#fff'; c.fillRect(x - (o.w || 60) / 2, y - (o.h || 40) / 2, o.w || 60, o.h || 40); },
     check: (c, x, y, s) => { circ(c, x, y, 18 * s, '#1f9a63'); c.strokeStyle = '#fff'; c.lineWidth = 4 * s; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 8 * s, y); c.lineTo(x - 2 * s, y + 7 * s); c.lineTo(x + 9 * s, y - 7 * s); c.stroke(); },
     cross: (c, x, y, s) => { circ(c, x, y, 18 * s, '#d9472f'); line(c, x - 7 * s, y - 7 * s, x + 7 * s, y + 7 * s, '#fff', 4 * s); line(c, x + 7 * s, y - 7 * s, x - 7 * s, y + 7 * s, '#fff', 4 * s); },
-    question: (c, x, y, s) => { circ(c, x, y, 22 * s, '#7a3fb8'); T(c, '?', x, y + 2, 30 * s, '#fff'); }
+    question: (c, x, y, s) => { circ(c, x, y, 22 * s, '#7a3fb8'); T(c, '?', x, y + 2, 30 * s, '#fff'); },
+    // ---- emoji: any single emoji as a picture (instruments, devices, tools, people, animals...)
+    emoji: (c, x, y, s, o) => { c.font = `${(o.size || 48) * s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.ch || '⭐', x, y); },
+    // ---- geometry
+    shape: (c, x, y, s, o) => { const r = (o.r || 40) * s, k = o.kind || 'square', col = o.color || '#7cc242', st = o.stroke || '#1d2b4f';
+      const pts = n => Array.from({ length:n }, (_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n + (n === 4 ? Math.PI / 4 : 0) + (n === 8 ? Math.PI / 8 : 0); return [x + Math.cos(a) * r, y + Math.sin(a) * r]; });
+      let P2;
+      if (k === 'circle') { c.beginPath(); c.arc(x, y, r, 0, 7); }
+      else if (k === 'oval') { c.beginPath(); c.ellipse(x, y, r * 1.35, r * .8, 0, 0, 7); }
+      else { P2 = { triangle:pts(3), square:pts(4), pentagon:pts(5), hexagon:pts(6), octagon:pts(8),
+        rectangle:[[x - r * 1.4, y - r * .8], [x + r * 1.4, y - r * .8], [x + r * 1.4, y + r * .8], [x - r * 1.4, y + r * .8]],
+        rhombus:[[x, y - r * 1.1], [x + r * .8, y], [x, y + r * 1.1], [x - r * .8, y]],
+        trapezoid:[[x - r * .7, y - r * .7], [x + r * .7, y - r * .7], [x + r * 1.3, y + r * .7], [x - r * 1.3, y + r * .7]],
+        parallelogram:[[x - r * .7, y - r * .7], [x + r * 1.3, y - r * .7], [x + r * .7, y + r * .7], [x - r * 1.3, y + r * .7]],
+        right:[[x - r, y - r], [x - r, y + r], [x + r, y + r]],
+        star:Array.from({ length:10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; return [x + Math.cos(a) * rr, y + Math.sin(a) * rr]; }) }[k] || pts(4);
+        c.beginPath(); P2.forEach(([px, py], i) => i ? c.lineTo(px, py) : c.moveTo(px, py)); c.closePath(); }
+      if (!o.outline) { c.fillStyle = col; c.fill(); } c.strokeStyle = st; c.lineWidth = (o.lw || 3) * s; c.lineJoin = 'round'; c.stroke();
+      if (o.half) { c.save(); c.clip(); c.fillStyle = 'rgba(255,255,255,.75)'; if (o.half === 'v') c.fillRect(x, y - r * 2, r * 3, r * 4); else c.fillRect(x - r * 3, y, r * 6, r * 3); c.restore(); }
+      if (o.split) { c.strokeStyle = st; c.lineWidth = 2 * s; c.setLineDash([6 * s, 5 * s]); c.beginPath(); const n = o.split; for (let i = 1; i < n; i++) { const fx = x - r * 1.4 + i * 2.8 * r / n; c.moveTo(fx, y - r * 1.2); c.lineTo(fx, y + r * 1.2); } c.stroke(); c.setLineDash([]); }
+      if (o.label) T(c, o.label, x, y + r + 16 * s, 16 * s, '#1d2b4f'); },
+    poly: (c, x, y, s, o) => { const pts = o.pts || [[-40, 30], [40, 30], [0, -40]]; c.beginPath(); pts.forEach(([px, py], i) => i ? c.lineTo(x + px * s, y + py * s) : c.moveTo(x + px * s, y + py * s)); if (!o.open) c.closePath();
+      if (!o.open && o.color !== 'none') { c.fillStyle = o.color || '#9ad9ff'; c.fill(); } c.strokeStyle = o.stroke || '#1d2b4f'; c.lineWidth = (o.lw || 3) * s; c.lineJoin = 'round'; c.stroke();
+      (o.labels || []).forEach((l, i) => { if (l && pts[i]) T(c, l, x + pts[i][0] * s * 1.18, y + pts[i][1] * s * 1.18, 15 * s, '#1d2b4f'); }); },
+    seg: (c, x, y, s, o) => { const x2 = o.x2 ?? x + 100, y2 = o.y2 ?? y, col = o.color || '#1d2b4f', w = (o.lw || 4) * s; c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; if (o.dash) c.setLineDash([8 * s, 7 * s]);
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]);
+      const head = (ax, ay, bx, by) => { const a = Math.atan2(by - ay, bx - ax), h = 12 * s; c.fillStyle = col; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx - h * Math.cos(a - .45), by - h * Math.sin(a - .45)); c.lineTo(bx - h * Math.cos(a + .45), by - h * Math.sin(a + .45)); c.fill(); };
+      if (o.ends === 'arrow' || o.ends === 'both') head(x, y, x2, y2); if (o.ends === 'both') head(x2, y2, x, y);
+      if (o.ends === 'dots' || o.ends === 'ray') { circ(c, x, y, 5 * s, col); if (o.ends === 'dots') circ(c, x2, y2, 5 * s, col); else head(x, y, x2, y2); }
+      if (o.label) T(c, o.label, (x + x2) / 2, (y + y2) / 2 - 14 * s, 15 * s, col); },
+    angle: (c, x, y, s, o) => { const d = (o.deg ?? 90) * Math.PI / 180, r0 = -(o.rot || 0) * Math.PI / 180, L = (o.len || 90) * s, col = o.color || '#1d2b4f';
+      c.strokeStyle = col; c.lineWidth = 4 * s; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + Math.cos(r0) * L, y + Math.sin(r0) * L); c.lineTo(x, y); c.lineTo(x + Math.cos(r0 - d) * L, y + Math.sin(r0 - d) * L); c.stroke();
+      c.strokeStyle = o.mark || '#d9472f'; c.lineWidth = 3 * s; c.beginPath();
+      if (Math.abs((o.deg ?? 90) - 90) < .5 && !o.arc) { const q = 16 * s, ax = Math.cos(r0), ay = Math.sin(r0), bx = Math.cos(r0 - d), by = Math.sin(r0 - d); c.moveTo(x + ax * q, y + ay * q); c.lineTo(x + (ax + bx) * q, y + (ay + by) * q); c.lineTo(x + bx * q, y + by * q); }
+      else c.arc(x, y, 24 * s, r0 - d, r0); c.stroke(); circ(c, x, y, 4 * s, col);
+      if (o.label) T(c, o.label, x + Math.cos(r0 - d / 2) * 44 * s, y + Math.sin(r0 - d / 2) * 44 * s, 15 * s, '#d9472f'); },
+    grid: (c, x, y, s, o) => { const cols = o.cols || 5, rows = o.rows || 4, q = (o.cell || 30) * s, x0 = x - cols * q / 2, y0 = y - rows * q / 2;
+      (o.fill || []).forEach(([cx, cy]) => { c.fillStyle = o.color || '#9ad9ff'; c.fillRect(x0 + cx * q, y0 + cy * q, q, q); });
+      c.strokeStyle = o.stroke || '#5b6a8c'; c.lineWidth = 1.5 * s; c.beginPath(); for (let i = 0; i <= cols; i++) { c.moveTo(x0 + i * q, y0); c.lineTo(x0 + i * q, y0 + rows * q); } for (let j = 0; j <= rows; j++) { c.moveTo(x0, y0 + j * q); c.lineTo(x0 + cols * q, y0 + j * q); } c.stroke();
+      if (o.outline) { c.strokeStyle = '#1d2b4f'; c.lineWidth = 3.5 * s; c.strokeRect(x0, y0, cols * q, rows * q); } },
+    coords: (c, x, y, s, o) => { const n = o.n || 6, q = (o.cell || 30) * s, x0 = x - n * q / 2, y0 = y + n * q / 2;
+      c.strokeStyle = '#c9d0da'; c.lineWidth = 1 * s; c.beginPath(); for (let i = 0; i <= n; i++) { c.moveTo(x0 + i * q, y0); c.lineTo(x0 + i * q, y0 - n * q); c.moveTo(x0, y0 - i * q); c.lineTo(x0 + n * q, y0 - i * q); } c.stroke();
+      c.strokeStyle = '#1d2b4f'; c.lineWidth = 2.5 * s; c.beginPath(); c.moveTo(x0, y0 - n * q - 6 * s); c.lineTo(x0, y0); c.lineTo(x0 + n * q + 6 * s, y0); c.stroke();
+      for (let i = 0; i <= n; i++) { T(c, String(i), x0 + i * q, y0 + 12 * s, 11 * s, '#5b6a8c'); if (i) T(c, String(i), x0 - 10 * s, y0 - i * q, 11 * s, '#5b6a8c'); }
+      if (o.axes !== false) { T(c, 'x', x0 + n * q + 14 * s, y0, 13 * s, '#1d2b4f'); T(c, 'y', x0, y0 - n * q - 14 * s, 13 * s, '#1d2b4f'); }
+      (o.points || []).forEach(([px, py, lab, col]) => { circ(c, x0 + px * q, y0 - py * q, 6 * s, col || '#d9472f'); if (lab) T(c, lab, x0 + px * q + 12 * s, y0 - py * q - 10 * s, 13 * s, col || '#d9472f'); }); },
+    solid: (c, x, y, s, o) => { const r = (o.r || 40) * s, k = o.kind || 'cube', col = o.color || '#f6c445', st = '#1d2b4f', d = r * .45;
+      const poly = (pts, f) => { c.beginPath(); pts.forEach(([px, py], i) => i ? c.lineTo(px, py) : c.moveTo(px, py)); c.closePath(); c.fillStyle = f; c.fill(); c.strokeStyle = st; c.lineWidth = 2.5 * s; c.lineJoin = 'round'; c.stroke(); };
+      const shade = (f, k2) => { c.save(); c.globalAlpha = k2; c.fillStyle = f; c.fill(); c.restore(); };
+      if (k === 'cube' || k === 'prism') { const w = k === 'prism' ? r * 1.5 : r, h = r; poly([[x - w, y - h + d], [x + w - d * 2, y - h + d], [x + w - d * 2, y + h], [x - w, y + h]], col);
+        poly([[x - w, y - h + d], [x - w + d * 2, y - h - d], [x + w, y - h - d], [x + w - d * 2, y - h + d]], col); shade('#fff', .35);
+        poly([[x + w - d * 2, y - h + d], [x + w, y - h - d], [x + w, y + h - d * 2], [x + w - d * 2, y + h]], col); shade('#000', .18); }
+      else if (k === 'sphere') { const g = c.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.25, col); g.addColorStop(1, col); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = g; c.fill(); c.strokeStyle = st; c.lineWidth = 2.5 * s; c.stroke(); c.beginPath(); c.ellipse(x, y, r, r * .3, 0, 0, Math.PI); c.setLineDash([4 * s, 4 * s]); c.stroke(); c.setLineDash([]); }
+      else if (k === 'cylinder') { c.beginPath(); c.moveTo(x - r * .8, y - r); c.lineTo(x - r * .8, y + r); c.ellipse(x, y + r, r * .8, r * .28, 0, Math.PI, 0, true); c.lineTo(x + r * .8, y - r); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = st; c.lineWidth = 2.5 * s; c.stroke();
+        c.beginPath(); c.ellipse(x, y - r, r * .8, r * .28, 0, 0, 7); c.fillStyle = col; c.fill(); shade('#fff', .35); c.stroke(); }
+      else if (k === 'cone') { c.beginPath(); c.moveTo(x, y - r * 1.1); c.lineTo(x + r * .85, y + r * .8); c.ellipse(x, y + r * .8, r * .85, r * .28, 0, 0, Math.PI); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = st; c.lineWidth = 2.5 * s; c.stroke();
+        c.beginPath(); c.ellipse(x, y + r * .8, r * .85, r * .28, 0, Math.PI, 0); c.setLineDash([4 * s, 4 * s]); c.stroke(); c.setLineDash([]); }
+      else if (k === 'pyramid') { poly([[x, y - r * 1.1], [x - r, y + r * .7], [x + r * .25, y + r]], col); poly([[x, y - r * 1.1], [x + r * .25, y + r], [x + r, y + r * .55]], col); shade('#000', .18); }
+      if (o.label) T(c, o.label, x, y + r * 1.35 + 8 * s, 15 * s, '#1d2b4f'); },
+    // ---- art
+    wheel: (c, x, y, s, o) => { const n = o.n || 12, r = (o.r || 70) * s, cols12 = ['#ffd400', '#ffae00', '#ff7b00', '#ff4b1f', '#e8233a', '#c2187a', '#7a3fb8', '#4b3fb8', '#2e6ff2', '#1fa0c2', '#1f9a63', '#8ac926'], cols6 = ['#ffd400', '#ff7b00', '#e8233a', '#7a3fb8', '#2e6ff2', '#1f9a63'];
+      const cs = n === 6 ? cols6 : n === 3 ? ['#ffd400', '#e8233a', '#2e6ff2'] : cols12; cs.forEach((col, i) => { const a0 = -Math.PI / 2 + i * 2 * Math.PI / cs.length - Math.PI / cs.length; c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, a0, a0 + 2 * Math.PI / cs.length); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2 * s; c.stroke(); });
+      circ(c, x, y, r * .28, '#fff'); },
+    swatch: (c, x, y, s, o) => { c.fillStyle = o.color || '#e8233a'; c.beginPath(); if (c.roundRect) c.roundRect(x - 32 * s, y - 32 * s, 64 * s, 64 * s, 10 * s); else c.rect(x - 32 * s, y - 32 * s, 64 * s, 64 * s); c.fill(); c.strokeStyle = '#1d2b4f'; c.lineWidth = 2 * s; c.stroke(); if (o.label) T(c, o.label, x, y + 46 * s, 14 * s, '#1d2b4f'); },
+    // ---- music
+    staff: (c, x, y, s, o) => { const w = (o.w || 300) * s, g = 12 * s, x0 = x - w / 2; c.strokeStyle = '#1d2b4f'; c.lineWidth = 1.6 * s; c.beginPath(); for (let i = 0; i < 5; i++) { c.moveTo(x0, y + (i - 2) * g); c.lineTo(x0 + w, y + (i - 2) * g); } c.stroke();
+      if (o.clef !== false) T(c, '𝄞', x0 + 18 * s, y + 4 * s, 62 * s, '#1d2b4f');
+      const notes = o.notes || [], startX = x0 + (o.clef !== false ? 60 : 24) * s, step = (w - (startX - x0) - 20 * s) / Math.max(1, notes.length);
+      notes.forEach((n, i) => { const [pos, type, lab] = Array.isArray(n) ? n : [n, 'quarter']; const nx = startX + step * (i + .5), ny = y + 2 * g - pos * g / 2;
+        if (pos < -1 || pos > 9) { c.beginPath(); for (let L = pos < 0 ? -2 : 10; pos < 0 ? L >= pos : L <= pos; L += pos < 0 ? -2 : 2) { const ly = y + 2 * g - L * g / 2; c.moveTo(nx - 13 * s, ly); c.lineTo(nx + 13 * s, ly); } c.stroke(); }
+        P.note(c, nx, ny, s, { type, stemDown:pos >= 4, g });
+        if (lab) T(c, lab, nx, y + 3 * g + 16 * s, 14 * s, '#d9472f'); }); },
+    note: (c, x, y, s, o) => { const t = o.type || 'quarter', g = o.g || 12 * s, col = o.color || '#1d2b4f', rx = g * .62, ry = g * .45;
+      if (t.startsWith('rest')) { c.fillStyle = col; if (t === 'rest-whole') c.fillRect(x - 9 * s, y - 6 * s, 18 * s, 6 * s); else if (t === 'rest-half') c.fillRect(x - 9 * s, y - 3 * s, 18 * s, 6 * s); else T(c, '𝄽', x, y, 40 * s, col); return; }
+      c.save(); c.translate(x, y); c.rotate(-.35); c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 7); c.restore();
+      if (t === 'whole' || t === 'half') { c.strokeStyle = col; c.lineWidth = 2.4 * s; c.stroke(); } else { c.fillStyle = col; c.fill(); }
+      if (t !== 'whole') { const up = !o.stemDown, sx = up ? x + rx * .9 : x - rx * .9, ey = up ? y - g * 3.2 : y + g * 3.2; line(c, sx, y, sx, ey, col, 2 * s);
+        if (t === 'eighth') { c.strokeStyle = col; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(sx, ey); c.quadraticCurveTo(sx + 12 * s, ey + (up ? 10 : -10) * s, sx + 10 * s, ey + (up ? 24 : -24) * s); c.stroke(); } } },
+    keys: (c, x, y, s, o) => { const n = o.n || 8, kw = (o.kw || 30) * s, kh = kw * 4, x0 = x - n * kw / 2, y0 = y - kh / 2, names = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], mark = o.mark || [];
+      for (let i = 0; i < n; i++) { const nm = names[(i + (o.start || 0)) % 7]; c.fillStyle = mark.includes(nm) ? (o.markColor || '#ffd400') : '#fff'; c.fillRect(x0 + i * kw, y0, kw, kh); c.strokeStyle = '#1d2b4f'; c.lineWidth = 1.5 * s; c.strokeRect(x0 + i * kw, y0, kw, kh); if (o.labels) T(c, nm, x0 + i * kw + kw / 2, y0 + kh - 12 * s, 12 * s, '#1d2b4f'); }
+      for (let i = 0; i < n - 1; i++) { const nm = names[(i + (o.start || 0)) % 7]; if (nm === 'E' || nm === 'B') continue; c.fillStyle = mark.includes(nm + '#') ? (o.markColor || '#ffd400') : '#1d2b4f'; c.fillRect(x0 + (i + 1) * kw - kw * .3, y0, kw * .6, kh * .6); } }
   };
   P.pot = P.pot; // keep
   const NAMES = Object.keys(P), BGS = Object.keys(BG), ANIMS = ['bob', 'spin', 'pulse', 'fadein', 'slide', 'drop', 'grow', 'orbit'];
@@ -2494,6 +2574,19 @@ const sciTopic = id => SCIENCE_TOPICS.find(t => t.id === id);
 const sciReady = () => SCIENCE_TOPICS.map(t => t.id);
 const SCI_PASS = .7, FINAL_PASS = .75;
 const SECTIONS = Array.from({ length:15 }, (_, i) => { const n = i + 1; if (n === 15) return { n, kind:'final' }; if (n === 5 || n === 10) return { n, kind:'quiz', from:n === 5 ? [0, 4] : [4, 8] }; const li = n < 5 ? n - 1 : n < 10 ? n - 2 : n - 3; return { n, kind:'lesson', li }; });
+// Circles 16-20: challenge rounds built from the topic's own questions
+const BONUS = [['pics', 'Picture challenge', '🖼️'], ['tf', 'True or false', '⚖️'], ['mix', 'Mix-up review', '🔀'], ['hard', 'Tricky questions', '🧠'], ['champ', 'Champion test', '🏆']];
+BONUS.forEach(([b, title, icon], k) => SECTIONS.push({ n:16 + k, kind:'bonus', b, title, icon }));
+const SEC_N = SECTIONS.length;
+function bonusQs(T, b) {
+  const checks = T.lessons.flatMap(L => L.check), all = [...checks, ...T.final];
+  if (b === 'pics') { const pics = all.filter(q => q.choicePics); return shuffle(pics.length >= 6 ? pics : [...pics, ...shuffle(checks)]).slice(0, 10); }
+  if (b === 'tf') return shuffle(checks).slice(0, 10).map(q => { const yes = Math.random() < .5, wrong = q.choices.map((c, i) => i).filter(i => i !== q.answer), ci = yes ? q.answer : wrong[Math.floor(Math.random() * wrong.length)];
+    return { q:`True or false? ${q.q} Answer: “${q.choices[ci]}”`, choices:['True', 'False'], answer:yes ? 0 : 1, why:q.why, scene:q.scene }; });
+  if (b === 'mix') return shuffle(checks).slice(0, 12);
+  if (b === 'hard') return shuffle(T.final).slice(0, 12);
+  return shuffle(all).slice(0, 20);
+}
 function sciState(kidId) { S.science ||= {}; return S.science[kidId] ||= { prog:{} }; }
 function sciProg(kidId, tid) { const st = sciState(kidId); return st.prog[tid] ||= { done:0, scores:{} }; }
 const sciPicks = (kidId, subj = curSubj()) => { const v = S[SUBJ[subj].pick]?.[kidId]; return (Array.isArray(v) ? v : v ? [v] : []).filter(id => sciTopic(id)); };
@@ -2501,7 +2594,7 @@ function sciCurrentTopic(kidId, subj = curSubj()) {
   const allowed = sciPicks(kidId, subj); if (!allowed.length) return null;
   const st = sciState(kidId), cur = st['topic_' + subj]; return allowed.includes(cur) ? cur : allowed[0];
 }
-const sciTopicsDone = (kidId, subj = 'science') => SCIENCE_TOPICS.filter(t => topicSubj(t.id) === subj && (sciState(kidId).prog[t.id]?.done || 0) >= 15).length;
+const sciTopicsDone = (kidId, subj = 'science') => SCIENCE_TOPICS.filter(t => topicSubj(t.id) === subj && (sciState(kidId).prog[t.id]?.done || 0) >= SEC_N).length;
 const sciLessonsDone = (kidId, subj = 'science') => Object.entries(sciState(kidId).prog).filter(([id]) => topicSubj(id) === subj).reduce((s, [, p]) => s + SECTIONS.filter(x => x.kind === 'lesson' && x.n <= p.done).length, 0);
 
 const ROBOT = `<svg class="robot" viewBox="0 0 80 90" aria-hidden="true"><line x1="40" y1="4" x2="40" y2="14" stroke="#5b6a8c" stroke-width="3"/><circle class="robot-ant" cx="40" cy="5" r="4" fill="#e8690f"/>
@@ -2532,15 +2625,15 @@ function sciHome(kid) {
   const subj = curSubj(), SN = SUBJ[subj].name, tid = sciCurrentTopic(kid.id, subj);
   if (!tid) return `<h2>${SN}</h2>${robotSays(`Hi ${esc(kid.name)}! Your grown-up picks what you learn in ${SN.toLowerCase()}. Ask a grown-up to choose a ${SN.toLowerCase()} topic for you on the Grown-ups page.`)}`;
   const T = sciTopic(tid), p = sciProg(kid.id, tid), choices = sciPicks(kid.id, subj);
-  const xs = [11, 30, 50, 70, 89], pts = [...xs.map(x => [x, 84]), ...xs.slice().reverse().map(x => [x, 52]), ...xs.map(x => [x, 19])];
+  const xs = [11, 30, 50, 70, 89], rowsY = [88, 64, 40, 15], pts = rowsY.flatMap((y, r) => (r % 2 ? xs.slice().reverse() : xs).map(x => [x, y]));
   const P2 = q => [q[0] * 4, q[1] * 3];
-  const path = `M${P2(pts[0])} L${P2(pts[4])} C${[400, 252]} ${[400, 156]} ${P2(pts[5])} L${P2(pts[9])} C${[0, 156]} ${[0, 57]} ${P2(pts[10])} L${P2(pts[14])}`;
+  let path = `M${P2(pts[0])}`; for (let r = 0; r < rowsY.length; r++) { path += ` L${P2(pts[r * 5 + 4])}`; if (r < rowsY.length - 1) { const ex = r % 2 ? 0 : 400; path += ` C${[ex, rowsY[r] * 3]} ${[ex, rowsY[r + 1] * 3]} ${P2(pts[r * 5 + 5])}`; } }
   const circle = (sec, i) => {
     const [x, y] = pts[i], done = sec.n <= p.done, cur = sec.n === p.done + 1, open = done || cur;
-    const label = sec.kind === 'lesson' ? T.lessons[sec.li].title : sec.kind === 'quiz' ? `Mini test ${sec.n === 5 ? 1 : 2}` : 'Final test';
+    const label = sec.kind === 'lesson' ? T.lessons[sec.li].title : sec.kind === 'quiz' ? `Mini test ${sec.n === 5 ? 1 : 2}` : sec.kind === 'bonus' ? sec.title : 'Final test';
     const sc = p.scores[sec.n];
     return `<button class="sci-dot ${sec.kind} ${done ? 'done' : cur ? 'cur' : 'locked'}" style="left:${x}%;top:${y}%;--c:${T.color}" data-act="sci-open" data-id="${sec.n}" ${open ? '' : 'disabled'} aria-label="${sec.n}. ${esc(label)}${done ? ', done' : cur ? ', next up' : ', locked'}">
-      <span class="sci-num">${done ? '✓' : sec.kind === 'final' ? '★' : sec.kind === 'quiz' ? '?' : sec.n}</span>${cur ? `<span class="sci-tip">${esc(label)}</span>` : ''}${sc != null ? `<span class="sci-score">${Math.round(sc * 100)}%</span>` : ''}</button>`;
+      <span class="sci-num">${done ? '✓' : sec.kind === 'final' ? '★' : sec.kind === 'quiz' ? '?' : sec.kind === 'bonus' ? sec.icon : sec.n}</span>${cur ? `<span class="sci-tip">${esc(label)}</span>` : ''}${sc != null ? `<span class="sci-score">${Math.round(sc * 100)}%</span>` : ''}</button>`;
   };
   if (!p.intro) return `<div class="row between"><div class="item-main"><span class="eyebrow">${SN} · ${gradeName(T.grade)}</span><h2>${esc(T.title)}</h2></div></div>
     ${choices.length > 1 ? `<div class="cats" role="group" aria-label="Pick a topic">${choices.map(id => `<button data-act="sci-topic" data-id="${id}" aria-pressed="${id === tid}">${esc(sciTopic(id).title)}</button>`).join('')}</div>` : ''}
@@ -2552,14 +2645,14 @@ function sciHome(kid) {
     <p class="small muted">If you know a lot, you'll take a quick check. Do well and you skip ahead on the map!</p>`;
   const next = SECTIONS[p.done] || null;
   return `<div class="row between"><div class="item-main"><span class="eyebrow">${SN} · ${gradeName(T.grade)}</span><h2>${esc(T.title)}</h2></div>
-      <span class="pill ${p.done >= 15 ? 'done' : 'going'}">${p.done >= 15 ? 'Finished!' : `${p.done} of 15 done`}</span></div>
+      <span class="pill ${p.done >= SEC_N ? 'done' : 'going'}">${p.done >= SEC_N ? 'Finished!' : `${p.done} of ${SEC_N} done`}</span></div>
     ${choices.length > 1 ? `<div class="cats" role="group" aria-label="Topics your grown-up picked">${choices.map(id => `<button data-act="sci-topic" data-id="${id}" aria-pressed="${id === tid}">${esc(sciTopic(id).title)}</button>`).join('')}</div>` : ''}<p class="small muted">Your grown-up picked ${choices.length > 1 ? 'these topics' : 'this topic'}.</p>
     <div class="sci-map" style="--c:${T.color}">
       <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 16"/></svg>
       ${SECTIONS.map(circle).join('')}
     </div>
-    <div class="sci-legend small muted"><span><b class="lg l"></b>Lesson</span><span><b class="lg q"></b>Mini test (every 5)</span><span><b class="lg f">★</b>Final test</span></div>
-    ${next ? `<button class="primary big" data-act="sci-open" data-id="${next.n}">${next.kind === 'lesson' ? `Start lesson: ${esc(T.lessons[next.li].title)}` : next.kind === 'quiz' ? 'Take the mini test' : 'Take the final test (about 15 to 20 minutes)'}</button>`
+    <div class="sci-legend small muted"><span><b class="lg l"></b>Lesson</span><span><b class="lg q"></b>Mini test (every 5)</span><span><b class="lg f">★</b>Final test</span><span>🏆 Challenges 16 to 20</span></div>
+    ${next ? `<button class="primary big" data-act="sci-open" data-id="${next.n}">${next.kind === 'lesson' ? `Start lesson: ${esc(T.lessons[next.li].title)}` : next.kind === 'quiz' ? 'Take the mini test' : next.kind === 'bonus' ? `${next.icon} ${next.title}` : 'Take the final test (about 15 to 20 minutes)'}</button>`
       : `<div class="banner"><b>You finished ${esc(T.title)}!</b> Ask your grown-up for a new science topic.</div>`}`;
 }
 
@@ -2571,6 +2664,8 @@ function sciOpen(n) {
   else if (sec.kind === 'quiz') {
     const pool = T.lessons.slice(sec.from[0], sec.from[1]).flatMap(L => L.check);
     ui.sci = { tid, n, kind:'quiz', qs:shuffle(pool).slice(0, 10), qi:0, right:0, picked:null, phase:'q' };
+  } else if (sec.kind === 'bonus') {
+    ui.sci = { tid, n, kind:'quiz', bonus:sec.b, title:sec.title, qs:bonusQs(T, sec.b), qi:0, right:0, picked:null, phase:'q' };
   } else {
     const saved = sciState(kid).final?.[tid];
     ui.sci = saved && saved.qi < T.final.length ? { tid, n, kind:'final', qs:T.final, qi:saved.qi, right:saved.right, picked:null, phase:'q', started:Date.now() - (saved.secs || 0) * 1000 }
@@ -2578,7 +2673,7 @@ function sciOpen(n) {
   }
 }
 function sciView() {
-  const sc = ui.sci, T = sciTopic(sc.tid), back = `<div class="row between"><button class="ghost" data-act="sci-close">← Map</button><span class="small muted">${esc(T.title)} · ${sc.n ? 'Circle ' + sc.n + ' of 15' : 'Quick check'}</span></div>`;
+  const sc = ui.sci, T = sciTopic(sc.tid), back = `<div class="row between"><button class="ghost" data-act="sci-close">← Map</button><span class="small muted">${esc(T.title)} · ${sc.n ? 'Circle ' + sc.n + ' of ' + SEC_N + (sc.title ? ' · ' + sc.title : '') : 'Quick check'}</span></div>`;
   if (sc.kind === 'lesson' && sc.phase === 'slides') {
     const L = T.lessons[sc.li], sl = L.slides[sc.slide];
     return `${back}<div class="game-box"><h2 style="text-align:center">${esc(L.title)}</h2>
@@ -2689,7 +2784,7 @@ const SCI_ACTS = {
   'sci-reread': () => { ui.sci.spoken = null; },
   'sci-begin': () => { ui.sci.phase = 'q'; ui.sci.started = Date.now(); },
   'sci-retry': () => { const n = ui.sci.n; sciHush(); if (ui.sci.kind === 'final') { const st = sciState(ui.kid); if (st.final) delete st.final[ui.sci.tid]; } sciOpen(n); },
-  'sci-next': () => { const n = ui.sci.n + 1; sciHush(); ui.sci = null; if (n <= 15) sciOpen(n); }
+  'sci-next': () => { const n = ui.sci.n + 1; sciHush(); ui.sci = null; if (n <= SEC_N) sciOpen(n); }
 };
 function sciPicker(subj = 'science') {
   if (!S.kids.length) return '';
@@ -2704,7 +2799,7 @@ function sciReportTiles(kidId) {
   if (!rows.length) return '<div class="empty">No science yet.</div>';
   return `<div class="list">${rows.map(([id, p]) => { const T = sciTopic(id);
     return `<div class="skill-row"><div class="item-main"><b>${esc(T.title)}</b><span class="small muted">${SUBJ[topicSubj(id)].name} · ${gradeName(T.grade)} · Mini tests: ${[5, 10].map(n => p.scores[n] != null ? Math.round(p.scores[n] * 100) + '%' : '–').join(', ')} · Final: ${p.scores[15] != null ? Math.round(p.scores[15] * 100) + '%' : '–'}</span></div>
-      <div class="meter ${p.done >= 15 ? 'hi' : p.done >= 7 ? 'mid' : 'lo'}"><i style="width:${p.done / 15 * 100}%"></i></div><span class="pct">${p.done}/15</span></div>`; }).join('')}</div>`;
+      <div class="meter ${p.done >= SEC_N ? 'hi' : p.done >= 7 ? 'mid' : 'lo'}"><i style="width:${p.done / SEC_N * 100}%"></i></div><span class="pct">${p.done}/${SEC_N}</span></div>`; }).join('')}</div>`;
 }
 
 /*SCIENCE-END*/
@@ -2720,7 +2815,7 @@ function choiceLeft(kidId) {
   const out = [];
   if (S.mathFirst !== false) { const n = mathLeft(kidId); if (n) out.push({ tab:'math', text:`Finish all your math (${n} set${n === 1 ? '' : 's'} left)` }); }
   if (S.choiceLessons !== false) for (const subj of ['science', 'social']) {
-    const open = sciPicks(kidId, subj).filter(id => (sciProg(kidId, id).done || 0) < 15);
+    const open = sciPicks(kidId, subj).filter(id => (sciProg(kidId, id).done || 0) < SEC_N);
     if (!open.length) continue;                          // nothing picked, or everything finished
     if (sciState(kidId).day?.[subj] === dayISO(0)) continue;  // already did one today
     out.push({ tab:subj, text:`Finish one ${SUBJ[subj].name} lesson today` });
@@ -2731,7 +2826,7 @@ function choiceSteps(kidId) {
   const all = [];
   if (S.mathFirst !== false) all.push({ tab:'math', text:'Finish all your math' });
   if (S.choiceLessons !== false) for (const subj of ['science', 'social'])
-    if (sciPicks(kidId, subj).some(id => (sciProg(kidId, id).done || 0) < 15)) all.push({ tab:subj, text:`Finish one ${SUBJ[subj].name} lesson today` });
+    if (sciPicks(kidId, subj).some(id => (sciProg(kidId, id).done || 0) < SEC_N)) all.push({ tab:subj, text:`Finish one ${SUBJ[subj].name} lesson today` });
   const left = choiceLeft(kidId).map(x => x.tab);
   return all.map(x => ({ ...x, done:!left.includes(x.tab), text:left.includes(x.tab) ? choiceLeft(kidId).find(y => y.tab === x.tab).text : x.text }));
 }
@@ -2995,7 +3090,7 @@ function stickerBookView(kid, earned) {
 // Stamps: one for each topic finished, each book read and each great day
 function stampList(kidId) {
   const out = [];
-  for (const t of SCIENCE_TOPICS) if ((sciProg(kidId, t.id).done || 0) >= 15) { const soc = topicSubj(t.id) === 'social';
+  for (const t of SCIENCE_TOPICS) if ((sciProg(kidId, t.id).done || 0) >= SEC_N) { const soc = topicSubj(t.id) === 'social';
     out.push({ icon:soc ? '🌎' : '🔬', top:soc ? 'SOCIAL STUDIES' : 'SCIENCE', label:t.title, color:t.color }); }
   for (const id of S.reads?.[kidId] || []) { const b = LIBRARY.find(x => x.id === id) || S.books.find(x => x.id === id);
     if (b) out.push({ icon:'📚', top:'I READ IT', label:b.title, color:'#d9407f' }); }
