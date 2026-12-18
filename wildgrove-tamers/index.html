@@ -35,6 +35,9 @@ canvas#screen{display:block;width:100%;height:auto;image-rendering:pixelated}
 .starters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .actions .dmaxbtn{background:#ffe0ea;border-color:#e8285a}.actions .dmaxbtn:hover:not(:disabled){background:#ff9ab8}
 .goalgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.evgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.evh{font-family:var(--display);text-align:center;color:#8a81a3;font-size:.8rem}
+.evday{aspect-ratio:1;min-width:0;border-radius:6px;background:#fbf8f1;border:2px solid #d6cdbb;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1rem;line-height:1;padding:0}
+.evday i{font-style:normal;font-family:var(--display);font-size:.6rem;color:#8a81a3}.evday.wk{background:#fdf0d6}.evday.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .goal{aspect-ratio:1;min-width:0;border-radius:5px;background:#fbf8f1;border:2px solid #d6cdbb;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-size:.95rem;position:relative}
 .goal i{font-style:normal;font-family:var(--display);font-size:.55rem;color:#8a81a3;margin-top:1px}
 .goal.done{background:var(--tc);border-color:var(--tc)}.goal.done i{color:#fff}
@@ -194,7 +197,7 @@ canvas#screen:focus{outline:none}
         <span></span><button type="button" data-d="down" aria-label="Down">▼</button><span></span>
       </div>
       <div class="status">
-        <div class="counts"><span class="coin" id="coinCount">Coins 0</span><span id="orbCount">Orbs 0</span><span id="berryCount">Berries 0</span><span id="badgeCount">Badges 0/9</span><span id="dmaxCount" style="background:#ffd0dd">Dynamax 0/30</span><span class="coin" id="keyCount" hidden>Keys 0</span><span class="coin" id="megaCount" hidden>Mega Stones 0</span><button type="button" class="logbtn" id="teamChip" hidden aria-expanded="false" aria-controls="goalsDeck"></button><button type="button" class="logbtn" id="dexCount" aria-expanded="false" aria-controls="dex">Grove Log 0/605</button><button type="button" class="logbtn" id="mapBtn" aria-pressed="false">Big map</button><button type="button" class="logbtn" id="friendsBtn" aria-expanded="false" aria-controls="friendsDeck">Friends</button><button type="button" class="logbtn" id="boxBtn" aria-expanded="false" aria-controls="boxDeck">Team &amp; Box</button><button type="button" class="logbtn" id="typeBtn" aria-expanded="false" aria-controls="typeChart">Type chart</button></div>
+        <div class="counts"><span class="coin" id="coinCount">Coins 0</span><span id="orbCount">Orbs 0</span><span id="berryCount">Berries 0</span><span id="badgeCount">Badges 0/9</span><span id="dmaxCount" style="background:#ffd0dd">Dynamax 0/30 · G-Max 0/10 · Eternamax 0/5</span><span class="coin" id="keyCount" hidden>Keys 0</span><span class="coin" id="megaCount" hidden>Mega Stones 0</span><button type="button" class="logbtn" id="teamChip" hidden aria-expanded="false" aria-controls="goalsDeck"></button><button type="button" class="logbtn" id="dexCount" aria-expanded="false" aria-controls="dex">Grove Log 0/605</button><button type="button" class="logbtn" id="eventsBtn" aria-expanded="false" aria-controls="eventsDeck">Events</button><button type="button" class="logbtn" id="mapBtn" aria-pressed="false">Big map</button><button type="button" class="logbtn" id="friendsBtn" aria-expanded="false" aria-controls="friendsDeck">Friends</button><button type="button" class="logbtn" id="boxBtn" aria-expanded="false" aria-controls="boxDeck">Team &amp; Box</button><button type="button" class="logbtn" id="typeBtn" aria-expanded="false" aria-controls="typeChart">Type chart</button></div>
         <div class="team" id="team"></div>
         <p class="hint" id="hint">Walk into the dark tall grass to find wild creatures. The blue spring heals your team.</p>
       </div>
@@ -204,6 +207,15 @@ canvas#screen:focus{outline:none}
   <section class="deck" id="friendsDeck" hidden>
     <div class="dexhead"><h2>Friends</h2></div>
     <div id="friendsBody"></div>
+  </section>
+
+  <section class="deck" id="eventsDeck" hidden>
+    <div class="dexhead"><h2>Events calendar</h2><span id="evMonth"></span></div>
+    <p class="dexnote" id="evToday"></p>
+    <div class="dexpages"><button type="button" id="evPrev">◀</button><button type="button" id="evNext">▶</button></div>
+    <div class="evgrid" id="evGrid"></div>
+    <p class="dexnote" id="evPick"></p>
+    <p class="dexnote">🐾 outbreak · 🔴 Giant Gym Weekend · ✨ mythical visit · 🪙 Double Coins · 🔮 Wonder Orb Festival</p>
   </section>
 
   <section class="deck" id="goalsDeck" hidden>
@@ -257,7 +269,7 @@ canvas#screen:focus{outline:none}
     <div class="tchart"><table id="typeTable"><thead><tr><th>Type</th><th>Strong against</th><th>Weak against</th></tr></thead><tbody></tbody></table></div>
   </section>
 
-  <p class="help">Move with the arrow keys, <kbd>WASD</kbd>, or the pad. Tap the little map in the corner (or press <kbd>M</kbd>) to see the whole world. Follow the dirt paths through gaps in the trees to reach new areas; the minimap shows where you are. Weaken a wild creature before throwing an orb to raise your catch odds. Step into a gym's door to challenge its leader, or climb down the hole beside it to explore the caves. Step into a purple teleport hole to travel anywhere fast. Walk into a trainer with a red ! to battle for coins, then spend them at the blue-striped shops. Walk into a crystal to smash it for coins. Watch for tiny twinkles on the ground: hidden items (even Mega Stones!) are waiting to be found. Swim in lakes and ponds to find water creatures. Walk into a lava pool in Ember Hollow and its bubbles will teleport you to Lava Island. Climb Frostspire Mountain on Crystal Peak to reach a legendary at the top. Win all 9 badges to open the BOSS building in Sunny Meadow. Walk into a glowing Wonder Orb to see what pops out (they come back every day). Look for the 30 glowing red Dynamax Gyms too: in any gym battle you can make one creature GIANT for 3 turns!</p>
+  <p class="help">Move with the arrow keys, <kbd>WASD</kbd>, or the pad. Tap the little map in the corner (or press <kbd>M</kbd>) to see the whole world. Follow the dirt paths through gaps in the trees to reach new areas; the minimap shows where you are. Weaken a wild creature before throwing an orb to raise your catch odds. Step into a gym's door to challenge its leader, or climb down the hole beside it to explore the caves. Step into a purple teleport hole to travel anywhere fast. Walk into a trainer with a red ! to battle for coins, then spend them at the blue-striped shops. Walk into a crystal to smash it for coins. Watch for tiny twinkles on the ground: hidden items (even Mega Stones!) are waiting to be found. Swim in lakes and ponds to find water creatures. Walk into a lava pool in Ember Hollow and its bubbles will teleport you to Lava Island. Climb Frostspire Mountain on Crystal Peak to reach a legendary at the top. Win all 9 badges to open the BOSS building in Sunny Meadow. Walk into a glowing Wonder Orb to see what pops out (they come back every day). Check the Events calendar for outbreaks, giant gyms and visiting mythicals. Look for the 30 red Dynamax Gyms, 10 gold Gigantamax Gyms, 5 purple Eternamax Gyms and the Electro Gym on Crystal Peak too: in any gym battle you can make one creature GIANT for 3 turns!</p>
 </div>
 
 <script>/* QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license */
@@ -764,6 +776,7 @@ function eventOn(ev) {
   if (ev === 'legends') return LEGEND_KEYS.every(k => S.caught.includes(k));
   if (ev === 'crystals') return (S.smashed || 0) >= 100;
   if (ev === 'hidden') return HIDDEN.every(h => (S.found || []).includes(h.id));
+  if (ev === 'calendar') return eventToday().k === 'mythic';
   return false;
 }
 const spotLive = o => !S.caught.includes(o.sp) && (o.kind !== 'event' || eventOn(o.ev));
@@ -793,6 +806,11 @@ const DGYM_TYPES = ['EMBER','TIDE','BLOOM','SPARK','STONE','GALE','FROST','SHADE
 const DGYMS = ["Max Maxine", "Giga Gus", "Titan Tess", "Colossus Cole", "Mega Mia", "Huge Hugo", "Big Bea", "Tower Theo", "Mighty Mo", "Grand Gwen", "Jumbo Jax", "Super Sol", "Giant Gia", "Vast Vic", "Atlas Ada", "Boulder Bo", "Thunder Tia", "Kaiju Kai", "Mammoth Max", "Summit Sue", "Rocket Rex", "Storm Stella", "Nova Nate", "Blaze Bree", "Comet Cy", "Orbit Ori", "Zenith Zoe", "Apex Ace", "Ultra Uma", "Omega Otto"].map((leader, i) => ({id: 'dmax' + (i + 1), dmax: true, num: i + 1, leader, type: DGYM_TYPES[i % DGYM_TYPES.length],
   badge: `Dynamax Badge ${i + 1}`, lv: 60 + i*32, size: 3 + Math.floor(i / 10), team: [],
   intro: i === 29 ? 'This is the last Dynamax Gym. My giants have never lost. Ready?' : 'Welcome to my Dynamax Gym! Watch my creature grow GIANT!'}));
+/* Gigantamax and Eternamax gyms, and the Electro Gym: the strongest of all */
+["G-Max Gemma", "G-Max Grant", "G-Max Gloria", "G-Max Gideon", "G-Max Greta", "G-Max Gil", "G-Max Ginny", "G-Max Gordon", "G-Max Goldie", "G-Max Galen"].forEach((leader, i) => DGYMS.push({id: 'gmax' + (i + 1), dmax: true, kind: 'g', num: i + 1, leader, type: DGYM_TYPES[(i*3 + 1) % DGYM_TYPES.length], badge: `Gigantamax Badge ${i + 1}`, lv: 345 + i*45, size: 4, team: [], intro: 'My Gigantamax Gym is no joke. My last creature will become ENORMOUS!'}));
+["Eterna Eve", "Eterna Ezra", "Eterna Elsa", "Eterna Enzo", "Eterna Ember"].forEach((leader, i) => DGYMS.push({id: 'emax' + (i + 1), dmax: true, kind: 'e', num: i + 1, leader, type: DGYM_TYPES[(i*5 + 7) % DGYM_TYPES.length], badge: `Eternamax Badge ${i + 1}`, lv: 650 + i*60, size: 5, team: [], intro: 'Welcome to an Eternamax Gym. EVERY one of my creatures is Eternamaxed!'}));
+DGYMS.push({id: 'electro', dmax: true, kind: 'x', num: 1, leader: 'Electro Master Volt', type: 'SPARK', badge: 'Electro Crown', lv: 1000, size: 1, team: [['electrogon', 1000]], zone0: 8,
+  intro: 'This is the Electro Gym, the strongest gym in Wildgrove. My Electrogon is a Level 1000 legendary, stronger than any Eternamax gym. Only a very strong team can win!'});
 (() => {
   const R = mulberry32(4242), seen = new Uint8Array(MW*MH), q = [START[0], START[1]];
   seen[START[1]*MW + START[0]] = 1;
@@ -801,7 +819,7 @@ const DGYMS = ["Max Maxine", "Giga Gus", "Titan Tess", "Colossus Cole", "Mega Mi
                         ...TRAINERS.filter(t => t.layer === 'over').map(t => t.x + ',' + t.y), ...TELEPORTS.map(t => t.x + ',' + t.y)]);
   const fine = (x, y) => '.gfT'.includes(MAP[y][x]) && !busy.has(x + ',' + y);
   DGYMS.forEach((gym, i) => {
-    const z = i % 9, c = z % 3, r = Math.floor(z / 3);
+    const z = gym.zone0 != null ? gym.zone0 : i % 9, c = z % 3, r = Math.floor(z / 3);
     for (let tries = 0; tries < 20000; tries++) {
       const gx = c*RW + 6 + Math.floor(R()*(RW - 14)), gy = r*RH + 6 + Math.floor(R()*(RH - 14));
       let ok = true;
@@ -835,7 +853,7 @@ const WONDER = (() => {
   }
   return out;
 })();
-const today = () => new Date().toDateString();
+const today = () => new Date().toDateString() + (typeof eventToday === 'function' && eventToday().k === 'wonder' ? ' ' + new Date().getHours() : '');
 function wonderLive(o) { const d = (S.wonder || {})[o.id]; return d !== today(); }
 function wonderAt(x, y) { return S.layer === 'over' ? WONDER.find(o => o.x === x && o.y === y && wonderLive(o)) : null; }
 function drawWonder(t, x0, y0) {
@@ -851,6 +869,8 @@ function drawWonder(t, x0, y0) {
     ctx.fillStyle = '#fff'; ctx.globalAlpha = pulse; ctx.fillRect(X + 6, Y - 11, 2, 6); ctx.fillRect(X + 4, Y - 9, 6, 2); ctx.restore();
   });
 }
+/* Wonder Orb creatures match your team: the middle level of your team, give or take 10 (one Lv 1 creature does not drag it down) */
+function teamLv() { const L = S.party.map(m => m.lv).sort((a, b) => a - b), mid = L[Math.floor((L.length - 1) / 2)] || 5; return Math.max(3, mid - 10 + Math.floor(Math.random()*21)); }
 const WONDER_PRIZES = [['coins', 150, 'coins'], ['orbs', 5, 'Capture Orbs'], ['great', 2, 'Great Orbs'], ['berries', 4, 'Berries'], ['superb', 2, 'Super Berries'], ['revive', 1, 'Revive Seed']];
 async function popWonder(o) {
   S.wonder = S.wonder || {}; S.wonder[o.id] = today(); save();
@@ -858,17 +878,16 @@ async function popWonder(o) {
   const z = ZONES[o.z], roll = Math.random();
   if (roll < 0.45) {                       // a creature pops out
     const list = Math.random() < 0.5 ? z.rare : z.list, k = list[Math.floor(Math.random()*list.length)];
-    startBattle(makeMon(k, z.max + 2 + Math.floor(Math.random()*4)), `The Wonder Orb burst open... a wild ${SP[k].n} jumped out!`);
+    startBattle(makeMon(k, teamLv()), `The Wonder Orb burst open... a wild ${SP[k].n} jumped out!`);
   } else if (roll < 0.65) {                // a giant Dynamax creature
     const pool = Object.keys(SP).filter(k => !SP[k].evo && !SP[k].legend && !SP[k].megaOf), k = pool[Math.floor(Math.random()*pool.length)];
-    const top = Math.max(...S.party.map(p => p.lv));   // giants are as strong as your strongest creature, or a bit stronger
-    const m = makeMon(k, Math.max(z.max + 20, Math.round(top*(1 + Math.random()*0.15))));
+    const m = makeMon(k, teamLv());   // giants match how strong your team is
     await startBattle(m, `The Wonder Orb glowed red... a GIANT ${SP[k].n} appeared!`);
     if (B && B.foe === m) { B.raid = true; m.dmax = 99; m.hp = stats(m).hp; renderActions(); $('#hint').textContent = ''; }
   } else {                                 // a prize
     const [k, n, label] = WONDER_PRIZES[Math.floor(Math.random()*WONDER_PRIZES.length)];
     S[k] = (S[k] || 0) + n; renderStatus(); save();
-    $('#hint').textContent = `The Wonder Orb popped! You got ${n} ${label}. It will come back tomorrow.`;
+    $('#hint').textContent = `The Wonder Orb popped! You got ${n} ${label}. ${eventToday().k === 'wonder' ? 'It will come back in an hour.' : 'It will come back tomorrow.'}`;
   }
 }
 function hiddenAt(x, y) { const id = S.layer.charAt(0) + ':' + x + ',' + y; return HIDDEN.find(h => h.id === id && !(S.found || []).includes(h.id)); }
@@ -1310,6 +1329,8 @@ Object.assign(SP, {
   argenta:{n:'Argenta',t:'SILVER',legend:1,mythic:1,teamOnly:1,b:[100,104,120,100],col:'#c8d0d8',c2:'#9fe0ff',f:['gem','crystal','wing'],big:1,xp:320,learn:[[1,'steelspin'],[1,'ironcomet'],[1,'glacier'],[1,'megaslam']]},
   mercurex:{n:'Mercurex',t:'SILVER',legend:1,teamOnly:1,b:[124,118,132,86],col:'#8e9aa8',c2:'#ffd35a',f:['golem','armor','spikes','mightyhorns'],big:1,xp:350,learn:[[1,'ironcomet'],[1,'steelspin'],[1,'quakeslam'],[1,'megaslam']]}
 });
+SP.electrogon = {n:'Electrogon',t:'SPARK',legend:1,gymOnly:1,b:[150,170,140,170],col:'#f2d22e',c2:'#3a2fb0',f:['wyrm','zigbolts','greatwings','mightyhorns','bolttail'],big:1,xp:500,learn:[[1,'thunderclap'],[1,'stormcrash'],[1,'dragonstorm'],[1,'megaslam']],
+  where: 'Legendary · waits in the Electro Gym on Crystal Peak · beat it and Electrogon joins you · Lv 1000'};
 Object.values(SP).filter(v => v.legend).forEach(v => { v.b = v.b.map(x => Math.round(x*1.5)); v.sz = v.mythic ? 1.25 : 1.45; });
 SP.tempestra.where = "Legendary \u00b7 on a glowing altar in the far corner of Breezy Bluffs \u00b7 Lv 500";
 SP.cosmora.where = "Legendary \u00b7 on a glowing altar in the far corner of Sunny Meadow \u00b7 Lv 500";
@@ -1347,7 +1368,7 @@ SP.aurelia.where = "Mythical \u00b7 only for Team Gold \u00b7 appears at Team Go
 SP.goldrion.where = "Legendary \u00b7 only for Team Gold \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500";
 SP.argenta.where = "Mythical \u00b7 only for Team Silver \u00b7 appears at Team Goal 999 \u00b7 Lv 600";
 SP.mercurex.where = "Legendary \u00b7 only for Team Silver \u00b7 the big question mark at Team Goal 1000 \u00b7 Lv 500";
-const LEGEND_KEYS = Object.keys(SP).filter(k => SP[k].legend && !SP[k].mythic && !SP[k].megaOf && !SP[k].teamOnly);
+const LEGEND_KEYS = Object.keys(SP).filter(k => SP[k].legend && !SP[k].mythic && !SP[k].megaOf && !SP[k].teamOnly && !SP[k].gymOnly);
 
 /* Mega Evolution: 80 special creatures can Mega Evolve. Each one needs its own Mega Stone (Pyrewyrm needs a Pyrewyrmite). */
 const MEGA_LIST = (() => {
@@ -1404,12 +1425,13 @@ const TOTAL_SPECIES = DEX.length;
 DGYMS.forEach((gym, i) => {
   const sum = k => SP[k].b.reduce((a, b) => a + b, 0);
   const pool = Object.keys(SP).filter(k => SP[k].t === gym.type && !SP[k].evo && !SP[k].legend && !SP[k].megaOf).sort((a, b) => sum(b) - sum(a));
+  if (gym.kind === 'x') return;
   for (let n = 0; n < gym.size; n++) gym.team.push([pool[(Math.floor(i / DGYM_TYPES.length)*gym.size + n) % pool.length], gym.lv + n*4]);
 });
 
 function stats(m) {
   const b = SP[m.sp].b, L = m.lv;
-  return { hp: (Math.floor(b[0]*2*L/100)+L+10) * (m.dmax ? 2 : 1), atk: Math.floor(b[1]*2*L/100)+5,
+  return { hp: Math.floor((Math.floor(b[0]*2*L/100)+L+10) * (m.dmax ? maxMult(m) : 1)), atk: Math.floor(b[1]*2*L/100)+5,
            def: Math.floor(b[2]*2*L/100)+5, spd: Math.floor(b[3]*2*L/100)+5 };
 }
 const need = lv => 8*lv + 12;
@@ -2114,7 +2136,8 @@ function drawLocker(lk, X, Y, t) {
 }
 function drawGym(gym, t) {
   const X = gym.x*TS, Y = gym.y*TS, w = 3*TS, col = TYPES[gym.type].c, won = (gym.dmax ? (S.dbadges || []) : S.badges).includes(gym.id);
-  if (gym.dmax) { const pr = 0.5 + Math.sin(t/260)*0.5, gl = ctx.createRadialGradient(X + w/2, Y + w/2, 10, X + w/2, Y + w/2, w); gl.addColorStop(0, `rgba(232,40,90,${0.25 + pr*0.25})`); gl.addColorStop(1, 'rgba(232,40,90,0)'); ctx.fillStyle = gl; ctx.fillRect(X - w/2, Y - w/2, w*2, w*2); }
+  const kc = {g: '242,170,40', e: '150,40,200', x: '255,230,40'}[gym.kind] || '232,40,90';
+  if (gym.dmax) { const pr = 0.5 + Math.sin(t/260)*0.5, gl = ctx.createRadialGradient(X + w/2, Y + w/2, 10, X + w/2, Y + w/2, w); gl.addColorStop(0, `rgba(${kc},${0.25 + pr*0.25})`); gl.addColorStop(1, `rgba(${kc},0)`); ctx.fillStyle = gl; ctx.fillRect(X - w/2, Y - w/2, w*2, w*2); }
   ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(X + 4, Y + 3*TS - 4, w - 4, 8);
   ctx.fillStyle = '#efe6d2'; ctx.fillRect(X + 4, Y + 30, w - 8, 3*TS - 32);
   ctx.strokeStyle = '#2b2540'; ctx.lineWidth = 2; ctx.strokeRect(X + 4, Y + 30, w - 8, 3*TS - 32);
@@ -2126,8 +2149,8 @@ function drawGym(gym, t) {
   const pulse = 1 + Math.sin(t/300)*0.08;
   ctx.fillStyle = '#f3efe6'; ctx.beginPath(); ctx.arc(X + w/2, Y + 19, 10*pulse, 0, Math.PI*2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = won ? '#f2a541' : col; ctx.font = '700 12px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(won ? '★' : gym.dmax ? String(gym.num) : (gym.champion ? '♛' : 'G'), X + w/2, Y + 20); ctx.textAlign = 'left';
-  if (gym.dmax) { ctx.fillStyle = '#e8285a'; ctx.font = '700 9px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.fillText('DYNAMAX', X + w/2, Y + 38); ctx.textAlign = 'left'; }
+  ctx.fillText(won ? '★' : gym.kind === 'x' ? '⚡' : gym.dmax ? String(gym.num) : (gym.champion ? '♛' : 'G'), X + w/2, Y + 20); ctx.textAlign = 'left';
+  if (gym.dmax) { ctx.fillStyle = `rgb(${kc})`; ctx.font = '700 9px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.fillText({g: 'G-MAX', e: 'ETERNAMAX', x: 'ELECTRO'}[gym.kind] || 'DYNAMAX', X + w/2, Y + 38); ctx.textAlign = 'left'; }
 }
 function drawShop(sh, t) {
   const X = sh.x*TS, Y = sh.y*TS, w = 3*TS;
@@ -2231,7 +2254,7 @@ function drawBigMap(t) {
   if (S.layer === 'over') {
     ZONES.forEach((z, i) => { const [x, y] = P((i % RC)*RW + RW/2, Math.floor(i/RC)*RH + 10); label(z.n, x, y, '#f3efe6', 10); });
     TELEPORTS.forEach(tp => { const [x, y] = P(tp.x, tp.y); dot(x, y, '#b080ff', 4); });
-    DGYMS.forEach(gm => { if (gm.x == null) return; const [x, y] = P(gm.x + 1, gm.y + 1); dot(x, y, '#e8285a', 4); });
+    DGYMS.forEach(gm => { if (gm.x == null) return; const [x, y] = P(gm.x + 1, gm.y + 1); dot(x, y, {g: '#f2aa28', e: '#9628c8', x: '#ffe628'}[gm.kind] || '#e8285a', gm.kind === 'x' ? 6 : 4); });
     GYMS.forEach(gm => { const [x, y] = P(gm.x + 1, gm.y + 1); dot(x, y, TYPES[gm.type].c, 5); ctx.fillStyle = '#fff'; ctx.font = '700 8px "Pixelify Sans", monospace'; ctx.fillText(S.badges.includes(gm.id) ? '★' : 'G', x, y + 1); });
     { const [x, y] = P(BOSS.x + 1, BOSS.y + 1); dot(x, y, '#2b2540', 6); label('BOSS', x, y - 13, '#f2a541', 10); }
     { const [x, y] = P(MOUNTAIN.x + MOUNTAIN.w/2, MOUNTAIN.y + 2);
@@ -2389,12 +2412,13 @@ function drawBattle(t) {
   const shake = who => (B.shake && B.shake.who === who && performance.now() < B.shake.until) ? Math.sin(performance.now()/25)*6 : 0;
   const flashOn = who => B.shake && B.shake.who === who && performance.now() < B.shake.until && Math.floor(performance.now()/70) % 2 === 0;
   const me = S.party[B.act];
-  const giant = (m, x, y, r) => { if (!m || !m.dmax) return; const g = ctx.createRadialGradient(x, y, r*0.3, x, y, r*2.4); g.addColorStop(0, 'rgba(232,40,90,.55)'); g.addColorStop(1, 'rgba(232,40,90,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r*2.4, 0, Math.PI*2); ctx.fill(); };
+  const GK = {d: [1.4, '232,40,90'], g: [1.5, '242,170,40'], e: [1.6, '150,40,200'], x: [1.6, '255,230,40']}, gk = m => GK[m.maxKind || 'd'];
+  const giant = (m, x, y, r) => { if (!m || !m.dmax) return; const c = gk(m)[1], g = ctx.createRadialGradient(x, y, r*0.3, x, y, r*2.4); g.addColorStop(0, `rgba(${c},.6)`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r*2.4, 0, Math.PI*2); ctx.fill(); };
   if (!B.hideFoe) giant(B.foe, 350, 120, 42*1.4);
-  if (!B.hideFoe && !flashOn('foe')) drawMon(ctx, B.foe.sp, 350 + shake('foe'), B.foe.dmax ? 118 : 130, B.foe.dmax ? 42*1.4 : 42, -1, t);
+  if (!B.hideFoe && !flashOn('foe')) drawMon(ctx, B.foe.sp, 350 + shake('foe'), B.foe.dmax ? 118 : 130, B.foe.dmax ? 42*gk(B.foe)[0]*(SP[B.foe.sp].legend ? 0.72 : 1) : 42, -1, t);
   if (B.orb) drawOrb(ctx, B.orb.x, B.orb.y, 11, B.orb.w || 0);
   if (me && !B.hideMe) giant(me, 130, 240, 54*1.3);
-  if (me && !B.hideMe && !flashOn('me')) drawMon(ctx, me.sp, 130 + shake('me'), me.dmax ? 238 : 255, me.dmax ? 54*1.3 : 54, 1, t);
+  if (me && !B.hideMe && !flashOn('me')) drawMon(ctx, me.sp, 130 + shake('me'), me.dmax ? 238 : 255, me.dmax ? 54*Math.min(1.45, gk(me)[0] - 0.1) : 54, 1, t);
   if (B.evoFlash) { ctx.fillStyle = `rgba(255,255,255,${0.5 + Math.sin(t/80)*0.4})`; ctx.fillRect(0, 0, 480, 352); }
   infoBox(B.foe, 16, 16, 210, false);
   if (B.trainer) {
@@ -2430,6 +2454,60 @@ function showTeamPick() {
 
 /* Team Goals: 1000 little squares. Each win or catch fills one. Every square gives a prize; your leader visits at
    every goal that ends in 0; a mythical appears at 999 and a mystery legendary (the big question mark) at 1000. */
+
+/* Events calendar. The same for everyone: each weekend (Friday to Sunday) has a big event, Wednesdays are Double Coins,
+   and the other days have an outbreak of one creature. */
+const OUTBREAK_POOL = ['cappuff', 'cindrel', 'fluffin', 'zaplet', 'driplet', 'blazepup', 'sharkle', 'frostling', 'glimmite', 'duskbat', 'petalbud', 'chillpup', 'jellune', 'buzzbit', 'emberwick', 'leafbug'].filter(k => SP[k]);
+const EVENT_MYTHS = Object.keys(SP).filter(k => SP[k].mythic && !SP[k].teamOnly && !SP[k].megaOf);
+const WEEKEND_KINDS = ['giantgyms', 'mythic', 'outbreak', 'wonder', 'mythic', 'coins'];
+function eventFor(date) {
+  const dayNo = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5), dow = date.getDay(), week = Math.floor((dayNo + 3) / 7);
+  let k, sp = null;
+  if (dow === 5 || dow === 6 || dow === 0) { k = WEEKEND_KINDS[week % WEEKEND_KINDS.length];
+    if (k === 'mythic') sp = EVENT_MYTHS[(week*7) % EVENT_MYTHS.length]; if (k === 'outbreak') sp = OUTBREAK_POOL[(week*5) % OUTBREAK_POOL.length]; }
+  else if (dow === 3) k = 'coins';
+  else { k = 'outbreak'; sp = OUTBREAK_POOL[dayNo % OUTBREAK_POOL.length]; }
+  const weekend = dow === 5 || dow === 6 || dow === 0;
+  const info = {
+    outbreak: {icon: '🐾', n: `${SP[sp || OUTBREAK_POOL[0]].n} Outbreak`, d: `Tons of ${SP[sp || OUTBREAK_POOL[0]].n} are in the tall grass everywhere! Half of all wild creatures will be ${SP[sp || OUTBREAK_POOL[0]].n}.`},
+    giantgyms: {icon: '🔴', n: 'Giant Gym Weekend', d: 'All 9 gyms turn into Dynamax gyms: EVERY leader creature is Dynamaxed!'},
+    mythic: {icon: '✨', n: `${SP[sp || EVENT_MYTHS[0]].n} Visit`, d: `The mythical ${SP[sp || EVENT_MYTHS[0]].n} is waiting on a glowing altar next to the start of Sunny Meadow!`},
+    coins: {icon: '🪙', n: 'Double Coins', d: 'Every battle you win gives double coins!'},
+    wonder: {icon: '🔮', n: 'Wonder Orb Festival', d: 'Wonder Orbs come back every hour instead of every day!'}
+  }[k];
+  return {k, sp, weekend, ...info};
+}
+const eventToday = () => eventFor(new Date());
+// the altar for a visiting mythical, a few steps from the start
+(() => {
+  const bad = new Set([...WONDER.map(o => o.x + ',' + o.y), ...SPECIAL.filter(o => o.layer === 'over').map(o => o.x + ',' + o.y), ...TRAINERS.filter(t => t.layer === 'over').map(t => t.x + ',' + t.y)]);
+  for (let d = 3; d < 15; d++) for (let dy = -d; dy <= d; dy++) for (const dx of [-d, d]) {
+    const x = START[0] + dx, y = START[1] + dy;
+    if ('.gf'.includes(MAP[y][x]) && !bad.has(x + ',' + y) && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, b]) => '.pgf'.includes(MAP[y + b][x + a]))) {
+      const o = {layer: 'over', x, y, kind: 'event', ev: 'calendar'}; Object.defineProperty(o, 'sp', {get: () => eventToday().sp || EVENT_MYTHS[0]});
+      SPECIAL.push(o); return;
+    }
+  }
+})();
+let calMonth = null;
+function renderEvents() {
+  const now = new Date(), ev = eventToday();
+  if (!calMonth) calMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  $('#evToday').innerHTML = `<b>${ev.icon} Today: ${ev.n}</b><br>${ev.d}`;
+  const y = calMonth.getFullYear(), mo = calMonth.getMonth(), first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
+  $('#evMonth').textContent = calMonth.toLocaleDateString(LANG === 'en' ? 'en-US' : LANG === 'hans' ? 'zh-CN' : 'zh-TW', {month: 'long', year: 'numeric'});
+  const g = $('#evGrid'); g.innerHTML = '';
+  ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(d => { const h = document.createElement('div'); h.className = 'evh'; h.textContent = d; g.appendChild(h); });
+  for (let i = 0; i < first; i++) g.appendChild(document.createElement('div'));
+  for (let d = 1; d <= days; d++) {
+    const date = new Date(y, mo, d), e = eventFor(date), c = document.createElement('button'); c.type = 'button';
+    c.className = 'evday' + (e.weekend ? ' wk' : '') + (date.toDateString() === now.toDateString() ? ' today' : '');
+    c.innerHTML = `<i>${d}</i>${e.icon}`; c.title = e.n;
+    c.addEventListener('click', () => { $('#evPick').textContent = `${date.toLocaleDateString(LANG === 'en' ? 'en-US' : 'zh-TW', {weekday: 'long', month: 'short', day: 'numeric'})}: ${e.icon} ${e.n}. ${e.d}`; });
+    g.appendChild(c);
+  }
+  $('#evPick').textContent = 'Tap a day to see its event.';
+}
 const GOAL_MAX = 1000, GOAL_PAGE = 100;
 const TEAM_MYTH = {"BLOOM": ["blossomyth", "sylvanorm"], "SPARK": ["voltwisp", "thundaros"], "EMBER": ["emberly", "pyroclaw"], "TIDE": ["coralette", "tidalord"], "DRAGON": ["wyrmlet", "drakonyx"], "GOLD": ["aurelia", "goldrion"], "SILVER": ["argenta", "mercurex"]};
 const LEADER_LINES = {"BLOOM": ["Every big tree started as a tiny seed. Look how much you've grown!", "Take a deep breath of fresh grass air. You're doing great!", "My flowers bloom brighter every time you win.", "Plants need sun and water. Tamers need practice. Keep going!", "I found a four-leaf clover today. I think it was for you!", "The forest whispers your name now.", "Remember to heal your team at the spring. Happy creatures win more!", "Leafy power! You make Team Leaf proud."], "SPARK": ["Bzzt! Your energy is off the charts!", "Zap zap! You're charging up faster than a thunderstorm!", "Did you feel that? That was me being proud of you!", "Lightning never strikes twice... but you keep winning again and again!", "My hair is extra spiky today. That means you did something awesome!", "Stay charged, stay fast, stay Team Electric!", "Even the batteries in my flashlight are cheering for you!", "Kaboom! Another goal down. Let's keep the spark alive!"], "EMBER": ["Whoa, you're on fire! In a good way!", "Feel that heat? That's your team getting stronger!", "Hot hot hot! You burn through goals like a campfire!", "A tiny spark can start a giant blaze. Look at you now!", "I made toasted marshmallows to celebrate. Want one?", "Your courage glows brighter than lava!", "Fire creatures love brave tamers. That's you!", "Keep the flame going, partner. Team Fire never gives up!"], "TIDE": ["Splash! You're making big waves out there!", "Go with the flow, and you'll go far!", "The ocean is huge, and so is your heart!", "I saw a whale wave at me today. I think it heard about you!", "Stay cool like water, strong like a tidal wave!", "Every raindrop counts. Every win counts too!", "My shell collection is growing, and so is your team!", "Team Water flows together. I'm so glad you're with us!"], "DRAGON": ["ROAR! That's dragon for 'great job'!", "Dragons are the rarest creatures, and you're a rare tamer!", "I flew over the whole world today, and nobody trains like you!", "My wings get stronger when you win. Thanks!", "A dragon never forgets a friend. I'll always remember you!", "Breathe fire, fly high, never stop!", "Some say dragons are just legends. You and I know better!", "Team Dragon soars higher than everyone!"], "GOLD": ["Shiny! You're worth more than all the gold in my castle!", "A king knows treasure when he sees it. And I see a champion!", "Gold never rusts, and neither does your spirit!", "I polished my crown just for this visit!", "Every goal you reach is another golden coin in your story!", "Royal decree: you are AWESOME!", "My treasure room has room for your trophies. Keep winning!", "Team Gold shines brightest when you're around!"], "SILVER": ["Strong as steel, bright as the moon. That's you!", "My armor shines brighter when you win!", "Silver is tough and shiny. Just like your team!", "Clang clang! That's the sound of me cheering!", "A strong team is built one battle at a time.", "You're as sharp as a silver sword!", "Polish your skills and you'll always shine!", "Team Silver stands strong, together!"]}, LEADER_SPECIAL = {"10": "You reached your 10th goal! I'll come visit you at every goal that ends in 0.", "500": "HALFWAY! 500 goals! You're a true legend of the team!", "990": "990 goals! Only ten more squares to go. Something amazing is waiting...", "1000": "You did it! ALL 1000 GOALS! You are the greatest tamer our team has ever had!"};
@@ -2547,6 +2625,9 @@ function renderGoals() {
   }
   $('#goalKey').textContent = '🪙 coins · 🔵 orbs · 🍓 berries · ⭐ Great Orb · 🌱 Revive Seed · 💬 your leader visits · 💎 Mega Stone · ✨ mythical · ❓ mystery legendary';
 }
+$('#eventsBtn').addEventListener('click', () => { const d = $('#eventsDeck'); d.hidden = !d.hidden; $('#eventsBtn').setAttribute('aria-expanded', String(!d.hidden)); if (!d.hidden) { calMonth = null; renderEvents(); d.scrollIntoView({behavior: RM ? 'auto' : 'smooth', block: 'nearest'}); } });
+$('#evPrev').addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderEvents(); });
+$('#evNext').addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderEvents(); });
 $('#teamChip').addEventListener('click', () => {
   const d = $('#goalsDeck'); d.hidden = !d.hidden; $('#teamChip').setAttribute('aria-expanded', String(!d.hidden));
   if (!d.hidden) { goalPage = null; renderGoals(); d.scrollIntoView({behavior: RM ? 'auto' : 'smooth', block: 'nearest'}); }
@@ -2557,7 +2638,8 @@ function renderStatus() {
   $('#orbCount').textContent = 'Orbs ' + (S.orbs + S.great);
   $('#berryCount').textContent = 'Berries ' + (S.berries + S.superb);
   $('#badgeCount').textContent = 'Badges ' + S.badges.length + '/' + GYMS.length;
-  $('#dmaxCount').textContent = `Dynamax ${(S.dbadges || []).length}/${DGYMS.length}`;
+  { const b = S.dbadges || [], n = k => DGYMS.filter(g => (g.kind || 'd') === k).length, h = k => DGYMS.filter(g => (g.kind || 'd') === k && b.includes(g.id)).length;
+    $('#dmaxCount').textContent = `Dynamax ${h('d')}/${n('d')} · G-Max ${h('g')}/${n('g')} · Eternamax ${h('e')}/${n('e')}${b.includes('electro') ? ' · ⚡' : ''}`; }
   $('#keyCount').hidden = !S.bossWon; $('#keyCount').textContent = 'Keys ' + S.keys;
   $('#megaCount').hidden = !stoneCount(); $('#megaCount').textContent = 'Mega Stones ' + stoneCount();
   $('#dexCount').textContent = 'Grove Log ' + S.caught.length + '/' + TOTAL_SPECIES;
@@ -2996,7 +3078,8 @@ function encounter(x, y, ch) {
   }
   const pool = ch === 'm' ? MAGMA_ZONE : ch === 'a' ? LAVA_ZONE : ch === 'w' ? waterPool(x, y) : zoneAt(x, y);
   const list = pool.rare && Math.random() < 0.12 ? pool.rare : pool.list;
-  const sp = list[Math.floor(Math.random()*list.length)];
+  const evo = eventToday();
+  const sp = (evo.k === 'outbreak' && ch !== 'm' && ch !== 'a' && Math.random() < 0.5) ? evo.sp : list[Math.floor(Math.random()*list.length)];
   const lv = pool.min + Math.floor(Math.random()*(pool.max - pool.min + 1));
   startBattle(makeMon(sp, lv), ch === 'm' ? `A super strong ${SP[sp].n} burst out of the crater!` : undefined);
   if ((ch === 'a' || ch === 'm') && B) B.lava = true;
@@ -3042,8 +3125,10 @@ async function startGymBattle(gym) {
   const again = gym.boss ? S.bossWon : (gym.dmax ? (S.dbadges || []) : S.badges).includes(gym.id);
   await say(`${gym.leader}: "${again ? 'Back for a rematch? I won\'t go easy!' : gym.intro}"`, 2200);
   await say(`${gym.leader} has ${team.length} strong creatures. You can't run or catch here!`, 1800);
-  await say('This is a Dynamax battle! You can make one creature GIANT once. The leader will Dynamax their last creature!', 2200);
+  await say({g: 'This is a Gigantamax battle! You can Gigantamax one creature once. The leader will Gigantamax their last creature!', e: 'This is an Eternamax battle! Every leader creature is Eternamaxed. You can Eternamax one of yours once!',
+    x: 'This is the Electro Gym! Electrogon is Eternamaxed with 4 times its HP. You can Eternamax one of yours once!'}[gym.kind] || ((!gym.dmax && !gym.boss && eventToday().k === 'giantgyms') ? 'Giant Gym Weekend! EVERY leader creature is Dynamaxed! You can make one of yours GIANT once!' : 'This is a Dynamax battle! You can make one creature GIANT once. The leader will Dynamax their last creature!'), 2200);
   B.hideFoe = false; await say(`${gym.leader} sent out ${nm(team[0])} (Lv${team[0].lv})!`, 1100);
+  await foeDmax();
   B.hideMe = false; await say(`Go, ${nm(S.party[B.act])}!`, 700);
   B.busy = false; renderActions();
 }
@@ -3068,7 +3153,7 @@ function calcDmg(a, d, mv) {
   return {dmg: Math.max(1, Math.floor(base * e * stab * team * (crit ? 1.5 : 1) * (0.85 + Math.random()*0.15))), e, crit};
 }
 async function attack(att, def, mv, attIsMe) {
-  if (att.dmax) mv = maxMove(mv);
+  if (att.dmax) mv = maxMove(mv, att.maxKind);
   await say(`${attIsMe ? nm(att) : foeName(att)} used ${mv.n}!`, 750);
   if (Math.random() > mv.a) { await say('But it missed!', 750); return; }
   const r = calcDmg(att, def, mv);
@@ -3081,21 +3166,30 @@ async function attack(att, def, mv, attIsMe) {
 }
 
 /* Dynamax: a creature grows GIANT for 3 turns. Its HP doubles and its moves become Max moves. Only in gym battles. */
-const maxMove = mv => ({n: 'Max ' + TYPES[mv.t].n, t: mv.t, p: Math.max(100, Math.round(mv.p*1.4)), a: 1});
-function undmax(m) { if (!m || !m.dmax) return; delete m.dmax; if (m.hp > 0) m.hp = Math.max(1, Math.ceil(m.hp/2)); }
+function maxMult(m) { return {g: 2.5, e: 3, x: 4}[m.maxKind] || 2; }
+const MAX_WORD = {d: 'Dynamax', g: 'Gigantamax', e: 'Eternamax', x: 'Eternamax'};
+const maxMove = (mv, kind) => kind === 'g' ? {n: 'G-Max ' + TYPES[mv.t].n, t: mv.t, p: Math.max(120, Math.round(mv.p*1.6)), a: 1}
+  : (kind === 'e' || kind === 'x') ? {n: 'Eternal ' + TYPES[mv.t].n, t: mv.t, p: Math.max(140, Math.round(mv.p*1.8)), a: 1}
+  : {n: 'Max ' + TYPES[mv.t].n, t: mv.t, p: Math.max(100, Math.round(mv.p*1.4)), a: 1};
+function undmax(m) { if (!m || !m.dmax) return; const k = maxMult(m); delete m.dmax; delete m.maxKind; if (m.hp > 0) m.hp = Math.max(1, Math.ceil(m.hp/k)); }
+function makeGiant(m, kind, turns) { m.maxKind = kind; m.dmax = turns; m.hp = Math.floor(m.hp*maxMult(m)); }
+const gymKind = () => { const g = B && B.trainer && B.trainer.gym; return g && g.kind ? g.kind : 'd'; };
 const canDmax = () => B && ((B.trainer && B.trainer.gym) || B.raid) && !B.dmaxUsed;
 async function dynamaxMe() {
   const me = S.party[B.act]; if (!canDmax() || me.dmax) return;
   B.busy = true; B.menu = 'main'; renderActions();
-  await say(`${nm(me)} is Dynamaxing!`, 1000);
-  B.evoFlash = true; await sleep(900); me.dmax = 3; me.hp *= 2; B.dmaxUsed = true; B.evoFlash = false;
+  const kind = gymKind() === 'x' ? 'e' : gymKind(), word = MAX_WORD[kind];
+  await say(`${nm(me)} is ${word === 'Dynamax' ? 'Dynamaxing' : word === 'Gigantamax' ? 'Gigantamaxing' : 'Eternamaxing'}!`, 1000);
+  B.evoFlash = true; await sleep(900); makeGiant(me, kind, 3); B.dmaxUsed = true; B.evoFlash = false;
   await say(`${nm(me)} grew GIANT! Its moves are Max moves for 3 turns!`, 1600);
   B.busy = false; B.menu = 'fight'; renderActions(); save();
 }
 async function foeDmax() {
-  const tr = B && B.trainer; if (!tr || !tr.gym || B.foe.dmax || tr.idx !== tr.team.length - 1) return;
-  await say(`${tr.name} Dynamaxed ${nm(B.foe)}! It grew GIANT!`, 1600);
-  B.foe.dmax = 3; B.foe.hp *= 2;
+  const tr = B && B.trainer; if (!tr || !tr.gym || B.foe.dmax) return;
+  const kind = tr.gym.kind || 'd', all = kind === 'e' || kind === 'x' || (!tr.gym.dmax && !tr.gym.boss && eventToday().k === 'giantgyms');
+  if (!all && tr.idx !== tr.team.length - 1) return;
+  await say(`${tr.name} ${{d: 'Dynamaxed', g: 'Gigantamaxed', e: 'Eternamaxed', x: 'Eternamaxed'}[kind]} ${nm(B.foe)}! It grew GIANT!`, 1600);
+  makeGiant(B.foe, kind, kind === 'd' ? 3 : 99);
 }
 async function dmaxTick() {
   for (const [m, mine] of [[S.party[B.act], true], [B.foe, false]]) {
@@ -3142,7 +3236,7 @@ async function checkFaints() {
     else if (tr && tr.gym) await winGym(tr.gym);
     else if (tr) await winTrainer(tr);
     else if (B.challenge) { const c = 200 + Math.floor(B.foe.lv/2); S.coins += c; await say(`You got ${c} coins!`, 1100); await say(`${nm(B.foe)} ran back into the locker! Next time, weaken it and throw an orb to catch it.`, 1800); }
-    else { const c = 4 + Math.floor(B.foe.lv*1.5); S.coins += c; await say(`You picked up ${c} coins.`, 800); }
+    else { const c = (4 + Math.floor(B.foe.lv*1.5)) * (eventToday().k === 'coins' ? 2 : 1); S.coins += c; await say(`You picked up ${c} coins.`, 800); }
     teamGoal();   // every win fills a Team Goal square
     await endBattle();
     return true;
@@ -3172,6 +3266,7 @@ async function winTrainer(tr) {
   const total = tr.team.reduce((a, m) => a + m.lv, 0), coins = Math.round((total*12 + 30) * (tr.again ? 0.5 : 1));
   await say(`You beat ${tr.name}!`, 1100);
   await say(`${tr.name}: "${tr.again ? 'You got me again!' : 'Wow, you\'re good. Here, take this!'}"`, 1500);
+  if (eventToday().k === 'coins') { S.coins += coins; await say(`Double Coins day! You got ${coins} more!`, 1000); }
   S.coins += coins; if (!tr.again) S.beaten.push(tr.npc.id);
   await say(`You got ${coins} coins! You now have ${S.coins}.`, 1400);
 }
@@ -3191,11 +3286,18 @@ async function winDGym(gym) {
   const first = !S.dbadges.includes(gym.id);
   await say(`You beat ${gym.leader}!`, 1200);
   await say(`${gym.leader}: "${gym.num === 30 ? 'You beat the biggest giants in Wildgrove. You are the Dynamax Champion!' : 'What a giant battle! You earned this!'}"`, 2000);
-  const coins = (400 + gym.num*100) * (first ? 1 : 0.5);
+  const coins = ({g: 3000 + gym.num*500, e: 10000 + gym.num*2000, x: 50000}[gym.kind] || (400 + gym.num*100)) * (first ? 1 : 0.5);
   S.coins += coins; S.great += 3;
   if (first) {
-    S.dbadges.push(gym.id); await say(`You earned ${gym.badge}! (${S.dbadges.length} of ${DGYMS.length})`, 1500);
-    if (gym.num % 5 === 0) { const sk = CRYSTAL_STONES[(gym.num / 5 - 1) % CRYSTAL_STONES.length]; giveStone(sk); await say(`You got the ${stoneName(sk)}! It lets ${SP[sk].n} Mega Evolve.`, 1800); }
+    S.dbadges.push(gym.id); await say(`You earned the ${gym.badge}!`, 1500);
+    if (gym.kind === 'x') {
+      S.party.forEach(m => { m.lv += 100; m.moves = movesFor(m.sp, m.lv); m.hp = stats(m).hp; });
+      await say('Your whole team got 100 levels stronger!', 1800);
+      const eg = makeMon('electrogon', 1000); markCaught('electrogon');
+      if (S.party.length < 6) S.party.push(eg); else S.box.push(eg);
+      await say(`Electrogon wants to join you! It joined your ${S.party.includes(eg) ? 'team' : 'Grove Box'}!`, 2000);
+    }
+    if ((gym.kind === 'g' || gym.kind === 'e') || (!gym.kind && gym.num % 5 === 0)) { const off = {g: 6, e: 16}[gym.kind] || 0; const sk = CRYSTAL_STONES[(off + (gym.kind ? gym.num - 1 : gym.num / 5 - 1)) % CRYSTAL_STONES.length]; giveStone(sk); await say(`You got the ${stoneName(sk)}! It lets ${SP[sk].n} Mega Evolve.`, 1800); }
   }
   await say(`You got ${coins} coins and 3 Great Orbs.`, 1300);
   renderStatus();
@@ -3312,9 +3414,9 @@ function renderActions() {
     btn('Bag', `${S.orbs + S.great} orbs · ${S.berries + S.superb} berries`, () => { B.menu = 'bag'; renderActions(); });
     btn('Team', 'Switch creature', () => { B.menu = 'team'; renderActions(); }, S.party.filter(m => m.hp > 0).length < 2);
     btn('Run', B.trainer ? "Can't run from a trainer" : 'Leave the battle', run, !!B.trainer);
-    if ((B.trainer && B.trainer.gym) || B.raid) btn('Dynamax', me.dmax ? `GIANT for ${me.dmax} more turn${me.dmax > 1 ? 's' : ''}` : B.dmaxUsed ? 'Already used in this battle' : 'Grow GIANT for 3 turns', dynamaxMe, !canDmax() || !!me.dmax, 'dmaxbtn');
+    if ((B.trainer && B.trainer.gym) || B.raid) btn(MAX_WORD[gymKind() === 'x' ? 'e' : gymKind()], me.dmax ? `GIANT for ${me.dmax} more turn${me.dmax > 1 ? 's' : ''}` : B.dmaxUsed ? 'Already used in this battle' : 'Grow GIANT for 3 turns', dynamaxMe, !canDmax() || !!me.dmax, 'dmaxbtn');
   } else if (B.menu === 'fight') {
-    me.moves.forEach(k => { const mv = me.dmax ? maxMove(MOVES[k]) : MOVES[k], ty = TYPES[mv.t], e = eff(mv.t, SP[B.foe.sp].t);
+    me.moves.forEach(k => { const mv = me.dmax ? maxMove(MOVES[k], me.maxKind) : MOVES[k], ty = TYPES[mv.t], e = eff(mv.t, SP[B.foe.sp].t);
       const note = e > 1 ? ' · strong here' : e < 1 ? ' · weak here' : '';
       btn(mv.n, `<span class="chip" style="background:${ty.c}">${ty.n}</span> Power ${mv.p}${note}`, () => playerFight(k)); });
     btn('Back', '', () => { B.menu = 'main'; renderActions(); }, false, 'back');
@@ -3676,6 +3778,47 @@ if (I18N.hant.exact["coins"] == null) { I18N.hant.exact["coins"] = "金幣"; I18
 TPL_SRC.unshift("^The Wonder Orb burst open\\.\\.\\. a wild (.+) jumped out!$"); I18N.hant.tpl.unshift("奇蹟光球裂開了……一隻野生的 $1 跳了出來！"); I18N.hans.tpl.unshift("奇迹光球裂开了……一只野生的 $1 跳了出来！");
 TPL_SRC.unshift("^The Wonder Orb glowed red\\.\\.\\. a GIANT (.+) appeared!$"); I18N.hant.tpl.unshift("奇蹟光球發出紅光……巨大的 $1 出現了！"); I18N.hans.tpl.unshift("奇迹光球发出红光……巨大的 $1 出现了！");
 TPL_SRC.unshift("^The Wonder Orb popped! You got (\\d+) (.+)\\. It will come back tomorrow\\.$"); I18N.hant.tpl.unshift("奇蹟光球破了！你得到了 $1 個$2。明天它會再出現。"); I18N.hans.tpl.unshift("奇迹光球破了！你得到了 $1 个$2。明天它会再出现。");
+I18N.hant.exact["Events"] = "活動"; I18N.hans.exact["Events"] = "活动";
+I18N.hant.exact["Events calendar"] = "活動行事曆"; I18N.hans.exact["Events calendar"] = "活动行事历";
+I18N.hant.exact["Tap a day to see its event."] = "點一天看看那天有什麼活動。"; I18N.hans.exact["Tap a day to see its event."] = "点一天看看那天有什么活动。";
+I18N.hant.exact["\ud83d\udc3e outbreak \u00b7 \ud83d\udd34 Giant Gym Weekend \u00b7 \u2728 mythical visit \u00b7 \ud83e\ude99 Double Coins \u00b7 \ud83d\udd2e Wonder Orb Festival"] = "🐾 大量出現 · 🔴 巨大道館週末 · ✨ 幻之怪獸來訪 · 🪙 雙倍金幣 · 🔮 奇蹟光球祭"; I18N.hans.exact["\ud83d\udc3e outbreak \u00b7 \ud83d\udd34 Giant Gym Weekend \u00b7 \u2728 mythical visit \u00b7 \ud83e\ude99 Double Coins \u00b7 \ud83d\udd2e Wonder Orb Festival"] = "🐾 大量出现 · 🔴 巨大道馆周末 · ✨ 幻之怪兽来访 · 🪙 双倍金币 · 🔮 奇迹光球祭";
+I18N.hant.exact["Giant Gym Weekend"] = "巨大道館週末"; I18N.hans.exact["Giant Gym Weekend"] = "巨大道馆周末";
+I18N.hant.exact["All 9 gyms turn into Dynamax gyms: EVERY leader creature is Dynamaxed!"] = "9 座道館都變成極巨化道館：館主的每隻怪獸都會極巨化！"; I18N.hans.exact["All 9 gyms turn into Dynamax gyms: EVERY leader creature is Dynamaxed!"] = "9 座道馆都变成极巨化道馆：馆主的每只怪兽都会极巨化！";
+I18N.hant.exact["Double Coins"] = "雙倍金幣"; I18N.hans.exact["Double Coins"] = "双倍金币";
+I18N.hant.exact["Every battle you win gives double coins!"] = "每贏一場對戰都能得到雙倍金幣！"; I18N.hans.exact["Every battle you win gives double coins!"] = "每赢一场对战都能得到双倍金币！";
+I18N.hant.exact["Wonder Orb Festival"] = "奇蹟光球祭"; I18N.hans.exact["Wonder Orb Festival"] = "奇迹光球祭";
+I18N.hant.exact["Wonder Orbs come back every hour instead of every day!"] = "奇蹟光球每小時就會重新出現，不用等到明天！"; I18N.hans.exact["Wonder Orbs come back every hour instead of every day!"] = "奇迹光球每小时就会重新出现，不用等到明天！";
+I18N.hant.exact["Gigantamax"] = "超極巨化"; I18N.hans.exact["Gigantamax"] = "超极巨化";
+I18N.hant.exact["Eternamax"] = "無極巨化"; I18N.hans.exact["Eternamax"] = "无极巨化";
+I18N.hant.exact["Electro Crown"] = "電光王冠"; I18N.hans.exact["Electro Crown"] = "电光王冠";
+I18N.hant.exact["Electro Master Volt"] = "電光大師伏特"; I18N.hans.exact["Electro Master Volt"] = "电光大师伏特";
+I18N.hant.exact["My Gigantamax Gym is no joke. My last creature will become ENORMOUS!"] = "我的超極巨化道館可不是開玩笑的。我的最後一隻怪獸會變得超級巨大！"; I18N.hans.exact["My Gigantamax Gym is no joke. My last creature will become ENORMOUS!"] = "我的超极巨化道馆可不是开玩笑的。我的最后一只怪兽会变得超级巨大！";
+I18N.hant.exact["Welcome to an Eternamax Gym. EVERY one of my creatures is Eternamaxed!"] = "歡迎來到無極巨化道館。我的每一隻怪獸都會無極巨化！"; I18N.hans.exact["Welcome to an Eternamax Gym. EVERY one of my creatures is Eternamaxed!"] = "欢迎来到无极巨化道馆。我的每一只怪兽都会无极巨化！";
+I18N.hant.exact["This is the Electro Gym, the strongest gym in Wildgrove. My Electrogon is a Level 1000 legendary, stronger than any Eternamax gym. Only a very strong team can win!"] = "這裡是電光道館，荒林最強的道館。我的電光龍是 1000 級的傳說怪獸，比任何無極巨化道館都強。只有非常強的隊伍才能贏！"; I18N.hans.exact["This is the Electro Gym, the strongest gym in Wildgrove. My Electrogon is a Level 1000 legendary, stronger than any Eternamax gym. Only a very strong team can win!"] = "这里是电光道馆，荒林最强的道馆。我的电光龙是 1000 级的传说怪兽，比任何无极巨化道馆都强。只有非常强的队伍才能赢！";
+I18N.hant.exact["This is a Gigantamax battle! You can Gigantamax one creature once. The leader will Gigantamax their last creature!"] = "這是超極巨化對戰！你可以讓一隻怪獸超極巨化一次。館主會讓最後一隻怪獸超極巨化！"; I18N.hans.exact["This is a Gigantamax battle! You can Gigantamax one creature once. The leader will Gigantamax their last creature!"] = "这是超极巨化对战！你可以让一只怪兽超极巨化一次。馆主会让最后一只怪兽超极巨化！";
+I18N.hant.exact["This is an Eternamax battle! Every leader creature is Eternamaxed. You can Eternamax one of yours once!"] = "這是無極巨化對戰！館主的每隻怪獸都無極巨化了。你可以讓一隻怪獸無極巨化一次！"; I18N.hans.exact["This is an Eternamax battle! Every leader creature is Eternamaxed. You can Eternamax one of yours once!"] = "这是无极巨化对战！馆主的每只怪兽都无极巨化了。你可以让一只怪兽无极巨化一次！";
+I18N.hant.exact["This is the Electro Gym! Electrogon is Eternamaxed with 4 times its HP. You can Eternamax one of yours once!"] = "這裡是電光道館！電光龍無極巨化，HP 變成 4 倍。你可以讓一隻怪獸無極巨化一次！"; I18N.hans.exact["This is the Electro Gym! Electrogon is Eternamaxed with 4 times its HP. You can Eternamax one of yours once!"] = "这里是电光道馆！电光龙无极巨化，HP 变成 4 倍。你可以让一只怪兽无极巨化一次！";
+I18N.hant.exact["Giant Gym Weekend! EVERY leader creature is Dynamaxed! You can make one of yours GIANT once!"] = "巨大道館週末！館主的每隻怪獸都極巨化了！你可以讓一隻怪獸變巨大一次！"; I18N.hans.exact["Giant Gym Weekend! EVERY leader creature is Dynamaxed! You can make one of yours GIANT once!"] = "巨大道馆周末！馆主的每只怪兽都极巨化了！你可以让一只怪兽变巨大一次！";
+I18N.hant.exact["Your whole team got 100 levels stronger!"] = "你的整個隊伍都升了 100 級！"; I18N.hans.exact["Your whole team got 100 levels stronger!"] = "你的整个队伍都升了 100 级！";
+I18N.hant.exact["Legendary \u00b7 waits in the Electro Gym on Crystal Peak \u00b7 beat it and Electrogon joins you \u00b7 Lv 1000"] = "傳說 · 在水晶峰的電光道館等著你 · 打贏後電光龍會加入你 · Lv 1000"; I18N.hans.exact["Legendary \u00b7 waits in the Electro Gym on Crystal Peak \u00b7 beat it and Electrogon joins you \u00b7 Lv 1000"] = "传说 · 在水晶峰的电光道馆等著你 · 打赢后电光龙会加入你 · Lv 1000";
+I18N.hant.hand["electrogon"] = "電光龍"; I18N.hans.hand["electrogon"] = "电光龙";
+TPL_SRC.unshift("^Today: (.+)$"); I18N.hant.tpl.unshift("今天：$1"); I18N.hans.tpl.unshift("今天：$1");
+TPL_SRC.unshift("^Today's event: (.+)! (.+)$"); I18N.hant.tpl.unshift("今天的活動：$1！$2"); I18N.hans.tpl.unshift("今天的活动：$1！$2");
+TPL_SRC.unshift("^(.+) Outbreak$"); I18N.hant.tpl.unshift("$1大量出現"); I18N.hans.tpl.unshift("$1大量出现");
+TPL_SRC.unshift("^(.+) Visit$"); I18N.hant.tpl.unshift("$1來訪"); I18N.hans.tpl.unshift("$1来访");
+TPL_SRC.unshift("^Tons of (.+) are in the tall grass everywhere! Half of all wild creatures will be (.+)\\.$"); I18N.hant.tpl.unshift("到處的草叢裡都有好多 $1！一半的野生怪獸都會是 $2。"); I18N.hans.tpl.unshift("到处的草丛里都有好多 $1！一半的野生怪兽都会是 $2。");
+TPL_SRC.unshift("^The mythical (.+) is waiting on a glowing altar next to the start of Sunny Meadow!$"); I18N.hant.tpl.unshift("幻之 $1 在陽光草原起點旁的發光祭壇上等你！"); I18N.hans.tpl.unshift("幻之 $1 在阳光草原起点旁的发光祭坛上等你！");
+TPL_SRC.unshift("^Double Coins day! You got (\\d+) more!$"); I18N.hant.tpl.unshift("雙倍金幣日！你多得到了 $1 枚！"); I18N.hans.tpl.unshift("双倍金币日！你多得到了 $1 枚！");
+TPL_SRC.unshift("^Gigantamax Badge (\\d+)$"); I18N.hant.tpl.unshift("超極巨化徽章 $1"); I18N.hans.tpl.unshift("超极巨化徽章 $1");
+TPL_SRC.unshift("^Eternamax Badge (\\d+)$"); I18N.hant.tpl.unshift("無極巨化徽章 $1"); I18N.hans.tpl.unshift("无极巨化徽章 $1");
+TPL_SRC.unshift("^G-Max (.+)$"); I18N.hant.tpl.unshift("超極巨$1"); I18N.hans.tpl.unshift("超极巨$1");
+TPL_SRC.unshift("^Eternal (.+)$"); I18N.hant.tpl.unshift("無極$1"); I18N.hans.tpl.unshift("无极$1");
+TPL_SRC.unshift("^(.+) is (Gigantamaxing|Eternamaxing)!$"); I18N.hant.tpl.unshift("$1 正在變身！"); I18N.hans.tpl.unshift("$1 正在变身！");
+TPL_SRC.unshift("^(.+) (Gigantamaxed|Eternamaxed) (.+)! It grew GIANT!$"); I18N.hant.tpl.unshift("$1 讓 $3 變身了！牠變得超巨大！"); I18N.hans.tpl.unshift("$1 让 $3 变身了！牠变得超巨大！");
+TPL_SRC.unshift("^You earned the (.+)!$"); I18N.hant.tpl.unshift("你得到了$1！"); I18N.hans.tpl.unshift("你得到了$1！");
+TPL_SRC.unshift("^Electrogon wants to join you! It joined your (.+)!$"); I18N.hant.tpl.unshift("電光龍想加入你！牠加入了你的$1！"); I18N.hans.tpl.unshift("电光龙想加入你！牠加入了你的$1！");
+TPL_SRC.unshift("^Dynamax (\\d+)/(\\d+) \u00b7 G-Max (\\d+)/(\\d+) \u00b7 Eternamax (\\d+)/(\\d+)(.*)$"); I18N.hant.tpl.unshift("極巨化 $1/$2 · 超極巨化 $3/$4 · 無極巨化 $5/$6$7"); I18N.hans.tpl.unshift("极巨化 $1/$2 · 超极巨化 $3/$4 · 无极巨化 $5/$6$7");
+TPL_SRC.unshift("^(.+): (.+)\\. (.+)$"); I18N.hant.tpl.unshift("$1：$2。$3"); I18N.hans.tpl.unshift("$1：$2。$3");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
@@ -3838,6 +3981,7 @@ function start(data) {
   S.giftLegendStones = true; save(); Music.label();
   if (S.team && !S.teamV2) S.team = null;   // the 3 old teams became 7, so everyone picks again
   if (S.party.length && !S.team && S.mode !== 'start') showTeamPick();
+  { const e = eventToday(); if (S.party.length) $('#hint').textContent = `Today's event: ${e.icon} ${e.n}! ${e.d}`; }
   { const live = SPECIAL.filter(o => o.kind === 'event' && spotLive(o)); if (live.length && S.party.length) $('#hint').textContent = `A mythical creature has appeared! ${SP[live[0].sp].where}`; }
   { const hm = (location.hash || '').match(/challenge=([0-9A-Za-z_\-]+)/);
     if (hm && S.party.length) { const r = addFriendCode(decodeURIComponent(hm[1])); setTimeout(() => { $('#hint').textContent = r; }, 2000);
