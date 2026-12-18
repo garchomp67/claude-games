@@ -215,7 +215,8 @@ canvas#screen:focus{outline:none}
     <div class="dexpages"><button type="button" id="evPrev">◀</button><button type="button" id="evNext">▶</button></div>
     <div class="evgrid" id="evGrid"></div>
     <p class="dexnote" id="evPick"></p>
-    <p class="dexnote">🐾 outbreak · 🔴 Giant Gym Weekend · ✨ mythical visit · 🪙 Double Coins · 🔮 Wonder Orb Festival</p>
+    <p class="dexnote" id="evTrophies"></p>
+    <p class="dexnote">🐾 outbreak · 🔴 Giant Gym Weekend · 🪙 Double Coins · 🔮 Wonder Orb Festival · 🎪 Mythical Fair · 👑 Legendary Gym Weekend</p>
   </section>
 
   <section class="deck" id="goalsDeck" hidden>
@@ -776,7 +777,7 @@ function eventOn(ev) {
   if (ev === 'legends') return LEGEND_KEYS.every(k => S.caught.includes(k));
   if (ev === 'crystals') return (S.smashed || 0) >= 100;
   if (ev === 'hidden') return HIDDEN.every(h => (S.found || []).includes(h.id));
-  if (ev === 'calendar') return eventToday().k === 'mythic';
+  if (ev === 'calendar') return false;   // the mythical weekend is a fair now
   return false;
 }
 const spotLive = o => !S.caught.includes(o.sp) && (o.kind !== 'event' || eventOn(o.ev));
@@ -2348,7 +2349,7 @@ function drawMap(t) {
   if (land) GYMS.forEach(gym => { if (gym.x + 3 >= x0 && gym.x <= x0 + VW + 1 && gym.y + 3 >= y0 && gym.y <= y0 + VH + 1) drawGym(gym, t); });
   drawHiddenGlints(t, x0, y0);
   drawSpecialSpots(t, x0, y0);
-  if (S.layer === 'over') drawWonder(t, x0, y0);
+  if (S.layer === 'over') { drawWonder(t, x0, y0); drawFair(t, x0, y0); }
   if (S.party.length) { drawPlayer(t);
     if (tile(S.px, S.py) === 'w') { const X = S.px*TS, Y = S.py*TS; ctx.fillStyle = inCave() ? '#2b5579' : '#4a90c2'; ctx.fillRect(X + 3, Y + 20, 26, 12);
       ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5; const r = 6 + (t/120 % 8); ctx.beginPath(); ctx.ellipse(X + 16, Y + 22, r + 6, r/2.5 + 1, 0, 0, Math.PI*2); ctx.stroke(); } }
@@ -2476,7 +2477,7 @@ function showTeamPick() {
    and the other days have an outbreak of one creature. */
 const OUTBREAK_POOL = ['cappuff', 'cindrel', 'fluffin', 'zaplet', 'driplet', 'blazepup', 'sharkle', 'frostling', 'glimmite', 'duskbat', 'petalbud', 'chillpup', 'jellune', 'buzzbit', 'emberwick', 'leafbug'].filter(k => SP[k]);
 const EVENT_MYTHS = Object.keys(SP).filter(k => SP[k].mythic && !SP[k].teamOnly && !SP[k].megaOf);
-const WEEKEND_KINDS = ['giantgyms', 'mythic', 'outbreak', 'wonder', 'mythic', 'coins'];
+const WEEKEND_KINDS = ['giantgyms', 'mythic', 'outbreak', 'legendgyms', 'wonder', 'mythic', 'coins'];
 function eventFor(date) {
   const dayNo = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5), dow = date.getDay(), week = Math.floor((dayNo + 3) / 7);
   let k, sp = null;
@@ -2488,11 +2489,12 @@ function eventFor(date) {
   const info = {
     outbreak: {icon: '🐾', n: `${SP[sp || OUTBREAK_POOL[0]].n} Outbreak`, d: `Tons of ${SP[sp || OUTBREAK_POOL[0]].n} are in the tall grass everywhere! Half of all wild creatures will be ${SP[sp || OUTBREAK_POOL[0]].n}.`},
     giantgyms: {icon: '🔴', n: 'Giant Gym Weekend', d: 'All 9 gyms turn into Dynamax gyms: EVERY leader creature is Dynamaxed!'},
-    mythic: {icon: '✨', n: `${SP[sp || EVENT_MYTHS[0]].n} Visit`, d: `The mythical ${SP[sp || EVENT_MYTHS[0]].n} is waiting on a glowing altar next to the start of Sunny Meadow!`},
+    mythic: {icon: '🎪', n: 'Mythical Fair', d: 'A fair opens near the start of Sunny Meadow with 6 different mythicals! Run into one to battle it. Catch it and the Fair Boss gives you a trophy!'},
+    legendgyms: {icon: '👑', n: 'Legendary Gym Weekend', d: 'All 9 gym leaders battle with legendaries and mythicals instead of their usual team!'},
     coins: {icon: '🪙', n: 'Double Coins', d: 'Every battle you win gives double coins!'},
     wonder: {icon: '🔮', n: 'Wonder Orb Festival', d: 'Wonder Orbs come back every hour instead of every day!'}
   }[k];
-  return {k, sp, weekend, ...info};
+  return {k, sp, weekend, week, ...info};
 }
 const eventToday = () => eventFor(new Date());
 // the altar for a visiting mythical, a few steps from the start
@@ -2506,6 +2508,54 @@ const eventToday = () => eventFor(new Date());
     }
   }
 })();
+
+/* The Mythical Fair: 6 different mythicals each mythical weekend, around a fair tent near the start */
+const FAIR = (() => {
+  const bad = new Set([...WONDER.map(o => o.x + ',' + o.y), ...SPECIAL.filter(o => o.layer === 'over').map(o => o.x + ',' + o.y), ...TRAINERS.filter(t => t.layer === 'over').map(t => t.x + ',' + t.y)]);
+  const ok = (x, y) => MAP[y] && '.gf'.includes(MAP[y][x]) && !bad.has(x + ',' + y) && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, b]) => '.pgf'.includes(MAP[y + b][x + a]));
+  const spots = [];
+  for (let d = 4; d < 16 && spots.length < 7; d++) for (let dy = -d; dy <= d && spots.length < 7; dy += 2) for (const dx of [-d, d]) {
+    const x = START[0] + dx, y = START[1] + dy;
+    if (spots.length < 7 && ok(x, y) && spots.every(o => Math.abs(o.x - x) + Math.abs(o.y - y) >= 3)) spots.push({x, y});
+  }
+  return {tent: spots[0], spots: spots.slice(1)};
+})();
+const fairMyths = ev => FAIR.spots.map((_, j) => EVENT_MYTHS[(ev.week*6 + j) % EVENT_MYTHS.length]);
+function fairAt(x, y) {
+  const ev = eventToday(); if (ev.k !== 'mythic' || S.layer !== 'over') return null;
+  const j = FAIR.spots.findIndex(o => o.x === x && o.y === y); if (j < 0) return null;
+  const sp = fairMyths(ev)[j]; return ((S.fair || {})[ev.week] || []).includes(sp) ? null : sp;
+}
+function drawFair(t, x0, y0) {
+  const ev = eventToday(); if (ev.k !== 'mythic' || !FAIR.tent) return;
+  const T = FAIR.tent, X = T.x*TS + 16, Y = T.y*TS + 16;
+  if (Math.abs(T.x - x0 - VW/2) < VW + 6 && Math.abs(T.y - y0 - VH/2) < VH + 6) {
+    ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = '#2b2540';
+    ctx.fillStyle = '#fff'; ctx.fillRect(X - 18, Y - 4, 36, 20); ctx.strokeRect(X - 18, Y - 4, 36, 20);
+    for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#e8445a'; ctx.beginPath(); ctx.moveTo(X, Y - 26); ctx.lineTo(X - 22 + i*11, Y - 4); ctx.lineTo(X - 11 + i*11, Y - 4); ctx.closePath(); ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(X, Y - 26); ctx.lineTo(X - 22, Y - 4); ctx.lineTo(X + 22, Y - 4); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = '#ffd35a'; ctx.beginPath(); ctx.moveTo(X, Y - 26); ctx.lineTo(X, Y - 38); ctx.lineTo(X + 10, Y - 34); ctx.lineTo(X, Y - 30); ctx.fill();
+    ctx.fillStyle = '#2b2540'; ctx.fillRect(X - 5, Y + 4, 10, 12);
+    ctx.font = '700 9px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#e8445a'; ctx.fillText('FAIR', X, Y + 2); ctx.textAlign = 'left';
+    ctx.restore();
+  }
+  const ms = fairMyths(ev), won = (S.fair || {})[ev.week] || [];
+  FAIR.spots.forEach((o, j) => {
+    if (o.x < x0 - 1 || o.x > x0 + VW + 1 || o.y < y0 - 1 || o.y > y0 + VH + 1) return;
+    const sp = ms[j], X = o.x*TS + 16, Y = o.y*TS + 18;
+    if (won.includes(sp)) { ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🏆', X, Y + 4); ctx.textAlign = 'left'; return; }
+    const g = ctx.createRadialGradient(X, Y, 2, X, Y, 20); g.addColorStop(0, 'rgba(255,122,217,.7)'); g.addColorStop(1, 'rgba(255,122,217,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, 20, 0, Math.PI*2); ctx.fill();
+    drawMon(ctx, sp, X, Y + Math.sin(t/300 + j)*2, 9, j % 2 ? -1 : 1, t);
+  });
+}
+async function fairTrophy(sp) {
+  const ev = eventToday(); S.fair = S.fair || {}; (S.fair[ev.week] = S.fair[ev.week] || []).push(sp);
+  S.trophies = S.trophies || []; S.trophies.push(sp);
+  await say(`The Fair Boss gave you the ${SP[sp].n} Trophy! 🏆`, 1800);
+  const left = fairMyths(ev).filter(k => !S.fair[ev.week].includes(k)).length;
+  await say(left ? `${left} more mythicals are waiting at the fair.` : 'You won every trophy at this fair! Come back for the next one!', 1500);
+}
 let calMonth = null;
 function renderEvents() {
   const now = new Date(), ev = eventToday();
@@ -2524,6 +2574,7 @@ function renderEvents() {
     g.appendChild(c);
   }
   $('#evPick').textContent = 'Tap a day to see its event.';
+  const tr = S.trophies || []; $('#evTrophies').textContent = tr.length ? `Your trophies (${tr.length}): ` + tr.map(k => '🏆 ' + SP[k].n).join(', ') : 'Your trophies: none yet. Win them at a Mythical Fair!';
 }
 const GOAL_MAX = 1000, GOAL_PAGE = 100;
 const TEAM_MYTH = {"BLOOM": ["blossomyth", "sylvanorm"], "SPARK": ["voltwisp", "thundaros"], "EMBER": ["emberly", "pyroclaw"], "TIDE": ["coralette", "tidalord"], "DRAGON": ["wyrmlet", "drakonyx"], "GOLD": ["aurelia", "goldrion"], "SILVER": ["argenta", "mercurex"]};
@@ -2988,6 +3039,7 @@ function tryMove(d) {
   S.px = nx; S.py = ny; moving = true; setTimeout(() => moving = false, 140);
   { const h = hiddenAt(nx, ny); if (h) { pickHidden(h); save(); return; } }
   { const w = wonderAt(nx, ny); if (w) { popWonder(w); return; } }
+  { const f = fairAt(nx, ny); if (f) { save(); startBattle(makeMon(f, teamLv() + 10), `The mythical ${SP[f].n} jumped out at the fair! Catch it to win a trophy!`).then(() => { if (B) B.fair = f; }); return; } }
   { const o = specialAt(nx, ny); if (o) { save(); const m = makeMon(o.sp, SP[o.sp].mythic ? MYTHIC_LV : LEGEND_LV);
       startBattle(m, o.kind === 'legend' ? `On a glowing altar, the legendary ${SP[o.sp].n} awoke!` : `Something shimmered... the mythical ${SP[o.sp].n} appeared!`); return; } }
   if (ch === 'H') {
@@ -3140,14 +3192,18 @@ async function startTrainerBattle(npc) {
   B.hideMe = false; await say(`Go, ${nm(S.party[B.act])}!`, 700);
   B.busy = false; renderActions();
 }
+const LEGEND_POOL = () => Object.keys(SP).filter(k => SP[k].legend && !SP[k].teamOnly && !SP[k].gymOnly && !SP[k].megaOf);
 async function startGymBattle(gym) {
-  const team = gym.team.map(([sp, lv]) => { let e; while ((e = SP[sp].evo) && lv >= e[1]) sp = e[0]; return makeMon(sp, lv); });   // gym creatures show up in the form that fits their level
+  const evg = eventToday(), legendary = evg.k === 'legendgyms' && GYMS.includes(gym);
+  const gi = GYMS.indexOf(gym), pool = LEGEND_POOL();
+  const team = legendary ? gym.team.map(([sp, lv], n) => makeMon(pool[(evg.week*11 + gi*6 + n) % pool.length], lv)) : gym.team.map(([sp, lv]) => { let e; while ((e = SP[sp].evo) && lv >= e[1]) sp = e[0]; return makeMon(sp, lv); });   // gym creatures show up in the form that fits their level
   team.forEach(m => markSeen(m.sp));
   B = {foe: team[0], trainer:{name: gym.leader, gym, team, idx:0, color: gym.color || TYPES[gym.type].c}, act: Math.max(0, firstAlive()), menu:'main', busy:true, forced:false, shake:null, orb:null, hideFoe:true, hideMe:true};
   setMode('battle'); renderActions();
   const again = gym.boss ? S.bossWon : (gym.dmax ? (S.dbadges || []) : S.badges).includes(gym.id);
   await say(`${gym.leader}: "${again ? 'Back for a rematch? I won\'t go easy!' : gym.intro}"`, 2200);
   await say(`${gym.leader} has ${team.length} strong creatures. You can't run or catch here!`, 1800);
+  if (legendary) await say('Legendary Gym Weekend! The leader is battling with legendaries and mythicals!', 1800);
   await say({g: 'This is a Gigantamax battle! You can Gigantamax one creature once. The leader will Gigantamax their last creature!', e: 'This is an Eternamax battle! Every leader creature is Eternamaxed. You can Eternamax one of yours once!',
     m: 'This is a Master Gym! The leader\'s legendary is Eternamaxed. You can Eternamax one of yours once!',
     x: 'This is the Electro Gym! Electrogon is Eternamaxed with 4 times its HP. You can Eternamax one of yours once!'}[gym.master ? 'm' : gym.kind] || ((!gym.dmax && !gym.boss && eventToday().k === 'giantgyms') ? 'Giant Gym Weekend! EVERY leader creature is Dynamaxed! You can make one of yours GIANT once!' : 'This is a Dynamax battle! You can make one creature GIANT once. The leader will Dynamax their last creature!'), 2200);
@@ -3384,6 +3440,7 @@ async function throwOrb(kind = 'orbs') {
     await say(`Gotcha! ${nm(B.foe)} was caught!`, 1200);
     const m = B.foe; m.xp = 0; markCaught(m.sp); teamGoal();
     if (m.sp === S.teamSpawn) S.teamSpawn = null;
+    if (B.fair === m.sp) await fairTrophy(m.sp);
     if (SP[m.sp].legend && SP[m.sp].mega && !hasStone(m.sp)) { giveStone(m.sp); await say(`${nm(m)} left behind its ${stoneName(m.sp)}! Now it can Mega Evolve.`, 1800); }
     if (B.challenge) { S.challenges = (S.challenges || []).filter(c => c !== B.challenge); const c = 300 + Math.floor(m.lv/2); S.coins += c;
       await say(`You caught Trainer ${B.challenge.from}'s ${nm(m)}! They still keep theirs.`, 1800); await say(`You got ${c} coins!`, 1100); }
@@ -3852,6 +3909,18 @@ TPL_SRC.unshift("^Dynamax (\\d+)/(\\d+) \u00b7 G-Max (\\d+)/(\\d+) \u00b7 Eterna
 TPL_SRC.unshift("^\ud83d\udcac Talk to (.+)$"); I18N.hant.tpl.unshift("💬 和$1說話"); I18N.hans.tpl.unshift("💬 和$1说话");
 TPL_SRC.unshift("^You're on goal (\\d+)\\. Win or catch (\\d+) more and I'll come visit you with a prize!$"); I18N.hant.tpl.unshift("你現在在第 $1 個目標。再贏或抓 $2 次，我就會帶著獎品來看你！"); I18N.hans.tpl.unshift("你现在在第 $1 个目标。再赢或抓 $2 次，我就会带著奖品来看你！");
 TPL_SRC.unshift("^Gift: all your creatures are now Lv (\\d+)!$"); I18N.hant.tpl.unshift("禮物：你所有的怪獸現在都是 Lv $1 了！"); I18N.hans.tpl.unshift("礼物：你所有的怪兽现在都是 Lv $1 了！");
+I18N.hant.exact["Mythical Fair"] = "幻之怪獸園遊會"; I18N.hans.exact["Mythical Fair"] = "幻之怪兽园游会";
+I18N.hant.exact["A fair opens near the start of Sunny Meadow with 6 different mythicals! Run into one to battle it. Catch it and the Fair Boss gives you a trophy!"] = "陽光草原起點附近開了一個園遊會，有 6 隻不同的幻之怪獸！走過去碰牠就能對戰。抓到牠，園遊會老闆就會送你一座獎盃！"; I18N.hans.exact["A fair opens near the start of Sunny Meadow with 6 different mythicals! Run into one to battle it. Catch it and the Fair Boss gives you a trophy!"] = "阳光草原起点附近开了一个园游会，有 6 只不同的幻之怪兽！走过去碰牠就能对战。抓到牠，园游会老板就会送你一座奖杯！";
+I18N.hant.exact["Legendary Gym Weekend"] = "傳說道館週末"; I18N.hans.exact["Legendary Gym Weekend"] = "传说道馆周末";
+I18N.hant.exact["All 9 gym leaders battle with legendaries and mythicals instead of their usual team!"] = "9 位館主都改用傳說和幻之怪獸來對戰！"; I18N.hans.exact["All 9 gym leaders battle with legendaries and mythicals instead of their usual team!"] = "9 位馆主都改用传说和幻之怪兽来对战！";
+I18N.hant.exact["Legendary Gym Weekend! The leader is battling with legendaries and mythicals!"] = "傳說道館週末！館主用傳說和幻之怪獸來對戰！"; I18N.hans.exact["Legendary Gym Weekend! The leader is battling with legendaries and mythicals!"] = "传说道馆周末！馆主用传说和幻之怪兽来对战！";
+I18N.hant.exact["You won every trophy at this fair! Come back for the next one!"] = "你贏得了這次園遊會所有的獎盃！下次再來吧！"; I18N.hans.exact["You won every trophy at this fair! Come back for the next one!"] = "你赢得了这次园游会所有的奖杯！下次再来吧！";
+I18N.hant.exact["Your trophies: none yet. Win them at a Mythical Fair!"] = "你的獎盃：還沒有。去幻之怪獸園遊會贏吧！"; I18N.hans.exact["Your trophies: none yet. Win them at a Mythical Fair!"] = "你的奖杯：还没有。去幻之怪兽园游会赢吧！";
+I18N.hant.exact["\ud83d\udc3e outbreak \u00b7 \ud83d\udd34 Giant Gym Weekend \u00b7 \ud83e\ude99 Double Coins \u00b7 \ud83d\udd2e Wonder Orb Festival \u00b7 \ud83c\udfaa Mythical Fair \u00b7 \ud83d\udc51 Legendary Gym Weekend"] = "🐾 大量出現 · 🔴 巨大道館週末 · 🪙 雙倍金幣 · 🔮 奇蹟光球祭 · 🎪 幻之怪獸園遊會 · 👑 傳說道館週末"; I18N.hans.exact["\ud83d\udc3e outbreak \u00b7 \ud83d\udd34 Giant Gym Weekend \u00b7 \ud83e\ude99 Double Coins \u00b7 \ud83d\udd2e Wonder Orb Festival \u00b7 \ud83c\udfaa Mythical Fair \u00b7 \ud83d\udc51 Legendary Gym Weekend"] = "🐾 大量出现 · 🔴 巨大道馆周末 · 🪙 双倍金币 · 🔮 奇迹光球祭 · 🎪 幻之怪兽园游会 · 👑 传说道馆周末";
+TPL_SRC.unshift("^The mythical (.+) jumped out at the fair! Catch it to win a trophy!$"); I18N.hant.tpl.unshift("幻之 $1 在園遊會跳了出來！抓到牠就能贏得獎盃！"); I18N.hans.tpl.unshift("幻之 $1 在园游会跳了出来！抓到牠就能赢得奖杯！");
+TPL_SRC.unshift("^The Fair Boss gave you the (.+) Trophy! \ud83c\udfc6$"); I18N.hant.tpl.unshift("園遊會老闆送你 $1 獎盃！🏆"); I18N.hans.tpl.unshift("园游会老板送你 $1 奖杯！🏆");
+TPL_SRC.unshift("^(\\d+) more mythicals are waiting at the fair\\.$"); I18N.hant.tpl.unshift("園遊會還有 $1 隻幻之怪獸在等你。"); I18N.hans.tpl.unshift("园游会还有 $1 只幻之怪兽在等你。");
+TPL_SRC.unshift("^Your trophies \\((\\d+)\\): (.+)$"); I18N.hant.tpl.unshift("你的獎盃（$1）：$2"); I18N.hans.tpl.unshift("你的奖杯（$1）：$2");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
