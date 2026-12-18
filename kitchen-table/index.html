@@ -4228,6 +4228,12 @@ stampList = function (kidId) { const out = _stampListW(kidId);
 /* ---------- 📸 Take a picture of the screen, then save it (Photos on iPad, a file on a computer) ---------- */
 const SNAP_LIB = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
 let snapLibP = null, snapShot = null, snapDl = null;
+let snapFontP = null;
+function snapLoadFonts() {   // the app's own fonts, so words in the picture fit their boxes like on the screen
+  if (window.SNAP_FONT_CSS) return Promise.resolve();
+  return snapFontP ||= new Promise(ok => { const s = document.createElement('script'); s.src = 'fonts/snapfonts.js'; s.onload = ok;
+    s.onerror = () => { const t = document.createElement('script'); t.src = 'https://garchomp67.github.io/claude-games/kitchen-table/fonts/snapfonts.js'; t.onload = t.onerror = ok; document.head.appendChild(t); }; document.head.appendChild(s); });
+}
 function snapLoadLib() {
   if (window.htmlToImage) return Promise.resolve();
   return snapLibP ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = SNAP_LIB; s.onload = ok; s.onerror = () => { snapLibP = null; no(new Error('load')); }; document.head.appendChild(s); });
@@ -4248,10 +4254,11 @@ async function snapTake() {
   const btn = document.getElementById('snap-btn'); if (btn.disabled) return; btn.disabled = true; btn.textContent = '⏳';
   snapSound();
   try {
-    await snapLoadLib();
+    await Promise.all([snapLoadLib(), snapLoadFonts()]);
     const W = innerWidth, H = innerHeight, y = scrollY, x = scrollX;
     const opt = { width:W, height:H, pixelRatio:Math.min(2, window.devicePixelRatio || 1), cacheBust:false, backgroundColor:getComputedStyle(document.body).backgroundColor || '#fff',
       style:{ transform:`translate(${-x}px, ${-y}px)`, transformOrigin:'top left' }, filter:n => n.id !== 'snap-root' };
+    if (window.SNAP_FONT_CSS) opt.fontEmbedCSS = window.SNAP_FONT_CSS; else opt.skipFonts = true;
     const safari = /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Android/.test(navigator.userAgent);
     if (safari) await htmlToImage.toCanvas(document.body, opt).catch(() => {});   // Safari draws pictures only on the second try
     const shot = await htmlToImage.toCanvas(document.body, opt);
@@ -4281,7 +4288,7 @@ function snapShow() {
   m.hidden = false;
 }
 function snapShowMsg(t) { const m = document.getElementById('snap-modal'); m.innerHTML = `<div class="snap-card"><div class="snap-head"><b>📸</b><button class="ghost" data-snap="close">✕</button></div><p id="snap-msg">${esc(t)}</p></div>`; m.hidden = false; }
-function snapClose() { const m = document.getElementById('snap-modal'); m.hidden = true; m.innerHTML = ''; if (snapShot) { URL.revokeObjectURL(snapShot.url); snapShot = null; } }
+function snapClose() { const m = document.getElementById('snap-modal'); m.hidden = true; m.innerHTML = ''; const bt = document.getElementById('snap-btn'); if (bt) { bt.disabled = false; bt.textContent = '📸'; bt.style.display = ''; } if (snapShot) { URL.revokeObjectURL(snapShot.url); snapShot = null; } }
 async function snapSave() {
   if (!snapShot) return; const msg = document.getElementById('snap-msg'), say = t => { if (msg) msg.innerHTML = t; };
   const file = new File([snapShot.blob], snapShot.name, { type:'image/png' });
