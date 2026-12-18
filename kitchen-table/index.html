@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Kitchen Table: grown-ups assign K-5 math; kids do math, write in writing sessions (stories, newspapers, cards, letters, poems and more), read books, learn science, social studies and languages (Spanish, French, Chinese, Japanese), then earn coins, stickers and Choice Time: art, coloring, comics, music, puzzles, memory, word search, mazes, a cake bakery, blocks, dancing and Balloon Pop, plus coach dress-up.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-</head><body><title>Kitchen Table</title><meta name="claude:search" content="Kitchen Table is a learning app for kids in kindergarten to 5th grade. Grown-ups assign math and pick topics; kids do math, write in writing sessions, read books, learn science, social studies and languages, and earn coins, stickers and Choice Time for games, art and music.">
+</head><body><title>Kitchen Table</title><meta name="claude:search" content="Kitchen Table is a learning app for kids in kindergarten to 5th grade. Grown-ups assign math and pick topics; kids do math, write in writing sessions or free writing, read books, learn science, social studies and languages, and earn coins, stickers and Choice Time for games, art and music.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -343,6 +343,8 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .pv-letter p{margin:0 0 6px}.pv-right{text-align:right}.pv-letter img{max-width:60%;display:block;margin:8px auto 0;border-radius:8px}
 .pv-poem{background:#fffdf6;color:#1d2b4f;padding:18px;border-radius:12px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.1);font-size:1.15rem;line-height:1.6}
 .pv-poem h3{margin:0 0 10px}.pv-ac{color:#7a3fb8;font-size:1.6rem;margin-right:2px}.pv-poem img{max-width:70%;margin-top:10px;border-radius:8px}
+.ob-choice{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;width:100%;padding:16px 18px;border-radius:18px;margin:8px 0}
+.ob-choice b{font:700 1.25rem var(--f-display)}.ob-choice span{color:var(--muted)}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -4062,6 +4064,7 @@ const PIECE_FIELDS = {
   poem:[['title', 'Poem title', 'Snow Day', 'input'], ['word', 'Acrostic word (one letter per line)', 'SNOW', 'input'], ['lines', 'Your poem (one line on each row)', 'Soft white flakes\nNose is cold...', 'textarea']],
 };
 const wUnit = id => WRITE_UNITS.find(u => u.id === id);
+const wFree = kidId => S.wmode?.[kidId] === 'free';   // grown-ups chose free writing: no sessions, write anything
 const wDone = (kidId, unitId) => S.books.filter(b => b.kidId === kidId && b.unit === unitId && b.done).length;
 function wCur(kidId) { const start = Math.min(S.wsess?.[kidId] ?? 0, WRITE_UNITS.length - 1); let i = start; while (i < WRITE_UNITS.length - 1 && wDone(kidId, WRITE_UNITS[i].id) >= WRITE_NEED) i++; return i; }
 const wOpen = (kidId, i) => i <= wCur(kidId) || wDone(kidId, WRITE_UNITS[i].id) > 0;
@@ -4077,7 +4080,17 @@ function pieceReady(b) {
 function pieceTitle(b) { const f = b.f || {}, k = pieceKind(b);
   return k === 'news' ? (f.headline || f.paper || 'My newspaper') : k === 'card' ? `${(CARD_TYPES.find(x => x[0] === f.type) || CARD_TYPES[0])[1]} card${f.to ? ' for ' + f.to : ''}`
     : k === 'letter' ? (f.greeting ? 'Letter: ' + f.greeting.replace(/,$/, '') : 'My letter') : k === 'poem' ? (f.title || 'My poem') : (b.title || 'Untitled'); }
+function freeWriteHome(kid) {
+  const mine = S.books.filter(b => b.kidId === kid.id).sort((a, b) => b.updated - a.updated);
+  return `<div class="row between"><h2>My writing</h2><button class="primary" data-act="new-book">✏️ Start a new book</button></div>
+    <p class="muted">Write anything you want: stories, comics, lists, letters, poems, facts.</p>
+    ${mine.length ? `<div class="shelf">${mine.map(b => { const k = pieceKind(b), u = wUnit(b.unit), pic = k === 'book' ? b.coverImg : (b.drawings || [])[0];
+      return `<button class="cover" style="--c:${k === 'book' ? b.color : (u?.color || b.color)}" data-act="edit-book" data-id="${b.id}">${pic ? `<img class="cover-art" src="${pic}" alt="">` : ''}
+        <h3>${esc(pieceTitle(b))}</h3><small>${k === 'book' ? `${b.pages.length} page${b.pages.length === 1 ? '' : 's'} · tap to edit` : 'Tap to edit'}</small></button>`; }).join('')}</div>`
+      : `<div class="empty">You haven't written anything yet. Start a book!</div>`}`;
+}
 function writeHome(kid) {
+  if (wFree(kid.id)) return freeWriteHome(kid);
   const cur = wCur(kid.id), U = WRITE_UNITS[cur], n = wDone(kid.id, U.id), all = WRITE_UNITS.every(u => wDone(kid.id, u.id) >= WRITE_NEED);
   const mine = S.books.filter(b => b.kidId === kid.id).sort((a, b) => b.updated - a.updated);
   const filt = ui.wFilter || 'all', shown = mine.filter(b => filt === 'all' || (b.unit || 'free') === filt);
@@ -4102,12 +4115,12 @@ function writeHome(kid) {
 }
 // Small banner on the book editor for session books: this page's idea, and the "I'm done" button
 function writeBookHelp(b) {
-  const u = wUnit(b.unit); if (!u) return '';
+  const u = wUnit(b.unit); if (!u || wFree(b.kidId)) return '';
   const pr = u.prompts?.[ui.page];
   return `<div class="w-prompt" style="--c:${u.color}"><span>${u.icon}</span><div><b>${pr ? `Page ${ui.page + 1} idea:` : 'Keep going!'}</b> ${esc(pr || 'Add more pages if you have more to say.')}</div></div>`;
 }
 function writeDoneRow(b) {
-  if (!b.unit) return '';
+  if (!b.unit || wFree(b.kidId)) return '';
   if (b.done) return `<div class="w-done ok">✓ You finished this piece! You can still change it.</div>`;
   const ready = pieceReady(b), need = pieceKind(b) === 'book' ? 'Give it a title and write or draw on at least 3 pages.' : pieceKind(b) === 'news' ? 'Write a headline and a story first.' : pieceKind(b) === 'card' ? 'Add the front and a message inside first.' : pieceKind(b) === 'letter' ? 'Write the greeting, the letter and a closing first.' : 'Write at least 3 lines first.';
   return `<div class="w-done"><button class="primary big" data-act="piece-done" ${ready ? '' : 'disabled'}>✓ I'm done!</button><span class="small muted">${ready ? 'Finished? Tap to count it toward your session.' : need}</span></div>`;
@@ -4154,11 +4167,15 @@ document.addEventListener('input', e => {
 });
 function writePicker() {
   if (!S.kids.length) return '';
-  return `<div class="card"><h3>Writing sessions</h3><p class="small muted">Kids write ${WRITE_NEED} pieces in each session, then the next kind of writing opens. You can move a kid to any session.</p>
-    ${S.kids.map(k => `<label class="field" style="max-width:420px">${esc(k.name)}<select data-wsess="${k.id}">${WRITE_UNITS.map((u, i) => `<option value="${i}" ${wCur(k.id) === i ? 'selected' : ''}>${i + 1}. ${esc(u.name)}</option>`).join('')}</select></label>`).join('')}</div>`;
+  return `<div class="card"><h3>Writing</h3><p class="small muted"><b>Writing sessions:</b> kids write ${WRITE_NEED} pieces of one kind (small moment stories, then newspapers, cards, letters and more), then the next kind opens. <b>Free writing:</b> no sessions, kids write anything they want.</p>
+    ${S.kids.map(k => `<div class="row" style="align-items:flex-end;gap:10px;margin:6px 0"><b style="min-width:90px">${esc(k.name)}</b>
+      <div class="cats" role="group" aria-label="Writing for ${esc(k.name)}"><button data-act="w-mode" data-id="${k.id}:sessions" aria-pressed="${!wFree(k.id)}">Writing sessions</button><button data-act="w-mode" data-id="${k.id}:free" aria-pressed="${wFree(k.id)}">Free writing</button></div>
+      ${wFree(k.id) ? '' : `<label class="field" style="max-width:300px;margin:0">Session<select data-wsess="${k.id}">${WRITE_UNITS.map((u, i) => `<option value="${i}" ${wCur(k.id) === i ? 'selected' : ''}>${i + 1}. ${esc(u.name)}</option>`).join('')}</select></label>`}</div>`).join('')}</div>`;
 }
 document.addEventListener('change', e => { const k = e.target.dataset?.wsess; if (!k) return; S.wsess ||= {}; S.wsess[k] = +e.target.value; save(); render(); });
 const WRITE_ACTS = {
+  'w-mode': v => { const [k, m] = v.split(':'); S.wmode ||= {}; S.wmode[k] = m; save(); },
+  'ob-write': m => { S.wmode ||= {}; S.kids.forEach(k => { S.wmode[k.id] = m; }); finishSetup(); },
   'w-unit': id => { ui.wFilter = id; },
   'w-filter': id => { ui.wFilter = id; },
   'new-piece': id => { const u = wUnit(id); if (!u) return;
@@ -4707,7 +4724,7 @@ function coachPickView(canBack) {
 }
 
 function onboardingView() {
-  const steps = `<div class="steps" aria-label="Step ${ui.ob} of 4">${[1,2,3,4].map(s=>`<i class="${s<=ui.ob?'on':''}"></i>`).join('')}</div>`;
+  const steps = `<div class="steps" aria-label="Step ${ui.ob} of 5">${[1,2,3,4,5].map(s=>`<i class="${s<=ui.ob?'on':''}"></i>`).join('')}</div>`;
   const top = `<div class="row between"><button class="ghost" data-act="ob-back">← Back</button>${steps}</div>`;
   if (ui.ob === 0 && ui.obCoach) return coachPickView(true);
   if (ui.ob === 0) return `<div class="ob"><section class="panel ob-card">
@@ -4740,6 +4757,12 @@ function onboardingView() {
         <button class="ghost danger" data-act="ob-del-kid" data-id="${k.id}">Remove</button></div>`).join('')}</div>`
       : `<div class="empty">No kids added yet.</div>`}
     <button class="primary big" data-act="ob-next" ${S.kids.length?'':'disabled'}>Continue</button>
+  </section></div>`;
+  if (ui.ob === 5) return `<div class="ob"><section class="panel ob-card">${top}
+    <h1 class="hero-title">How should your kids write?</h1>
+    <p class="muted">Pick one for now. You can change it for each kid any time on the Grown-ups page.</p>
+    <button class="ob-choice" data-act="ob-write" data-id="sessions"><b>📝 Writing sessions</b><span>Kids learn a different kind of writing in each session: small moment stories, then newspapers, cards, letters, how-to books, poems and more. After 10 pieces, the next session opens.</span></button>
+    <button class="ob-choice" data-act="ob-write" data-id="free"><b>✏️ Free writing</b><span>No sessions. Kids write anything they want, any time.</span></button>
   </section></div>`;
   if (ui.ob === 4) return `<div class="ob"><section class="panel ob-card">${top}
     <h1 class="hero-title">Can your kids watch videos?</h1>
@@ -4826,7 +4849,7 @@ const acts = {
   'coach-next': () => { const i = COACHES.findIndex(c => c.id === coachFor(ui.kid).id); S.kidCoach ||= {}; S.kidCoach[ui.kid] = COACHES[(i + 1) % COACHES.length].id; save(); },
   'coach-pick': id => { S.coach = id; save(); if (!S.setup) { ui.coachOpen = false; return; } ui.obSample = ui.obCoach === 'sample'; ui.obCoach = null; ui.ob = 1; ui.pin = newPin('make', 'setup'); },
   'ob-sample': () => { ui.obCoach = 'sample'; },
-  'ob-back': () => { if (ui.ob === 4) ui.ob = 3; else if (ui.ob === 3) ui.ob = 2; else if (ui.ob === 2) { ui.ob = 1; ui.pin = newPin('make', 'setup'); } else { ui.ob = 0; ui.pin = null; ui.obCoach = ui.obSample ? 'sample' : 'real'; } },
+  'ob-back': () => { if (ui.ob === 5) ui.ob = 4; else if (ui.ob === 4) ui.ob = 3; else if (ui.ob === 3) ui.ob = 2; else if (ui.ob === 2) { ui.ob = 1; ui.pin = newPin('make', 'setup'); } else { ui.ob = 0; ui.pin = null; ui.obCoach = ui.obSample ? 'sample' : 'real'; } },
   'ob-del-kid': id => { S.kids = S.kids.filter(k => k.id !== id); save(); },
   'ob-next': () => { if (!S.kids.length) return; ui.ob = 3; ui.as.kids = [S.kids[0].id]; ui.as.grade = S.kids[0].grade; ui.as.preview = []; },
   'ob-skip': () => { ui.ob = 4; },
@@ -4889,7 +4912,7 @@ const acts = {
   'vid-toggle': () => { ui.video.playing = !ui.video.playing; if (!ui.video.playing) stopVoice(); },
   'vid-restart': () => { Object.assign(ui.video, { t:0, playing:true, timeUp:false }); },
   'vid-voice': () => { S.voiceOff = !S.voiceOff; if (S.voiceOff) stopVoice(); save(); },
-  'ob-videos': on => { S.videos = { on:on === '1', mins:+(document.getElementById('ob-mins')?.value || 20) }; finishSetup(); },
+  'ob-videos': on => { S.videos = { on:on === '1', mins:+(document.getElementById('ob-mins')?.value || 20) }; ui.ob = 5; save(); },
   'games-home': () => { ui.gameSel = null; ui.play = null; ui.tab = 'choice'; },
   play: L => { ui.play = { game:ui.gameSel, level:+L }; },
   'game-again': () => {},
