@@ -43,7 +43,7 @@ canvas#screen{display:block;width:100%;height:auto;image-rendering:pixelated}
 .goal.done{background:var(--tc);border-color:var(--tc)}.goal.done i{color:#fff}
 .goal.next{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .goal.big{border-width:3px;border-color:#b07ad9}
-#goalsSpawn button{font-family:var(--display);font-size:1rem;border:2px solid var(--ink);background:var(--accent);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;margin:0 0 8px}
+#goalsSpawn{display:flex;gap:8px;flex-wrap:wrap}#goalsSpawn button{font-family:var(--display);font-size:1rem;border:2px solid var(--ink);background:var(--accent);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;margin:0 0 8px}
 #teamPick{overflow:auto;justify-content:flex-start}#teamPick h2{margin:4px 0}#teamPick p{margin:2px 0 6px}#teamBtns{gap:6px}#teamBtns .starter{width:min(104px,30%);min-width:0;padding:4px 4px 6px;font-size:12px}#teamBtns .starter small{font-size:10px}
 .starter{background:var(--panel);color:var(--ink);border:3px solid var(--edge);border-radius:10px;padding:6px 8px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--display);width:120px}
 .starter:hover,.starter:focus-visible{border-color:var(--accent);transform:translateY(-2px)}
@@ -2555,6 +2555,11 @@ function teamGoal() {
   S.goals = S.goals || 0; if (S.goals >= GOAL_MAX) return;
   S.goals++; giveGoal(S.goals); (S.teamQ = S.teamQ || []).push(S.goals);
 }
+function leaderChat() {   // when you go talk to your leader: a tip about your goals, or one of their sayings
+  const done = S.goals || 0, next = Math.ceil((done + 1) / 10)*10;
+  if (Math.random() < 0.4 && done < GOAL_MAX) return `You're on goal ${done}. Win or catch ${next - done} more and I'll come visit you with a prize!`;
+  const L = LEADER_LINES[S.team]; return L[Math.floor(Math.random()*L.length)];
+}
 function leaderLine(n) {
   if (LEADER_SPECIAL[n]) return LEADER_SPECIAL[n];
   const L = LEADER_LINES[S.team]; return L[(n / 10) % L.length];
@@ -2592,10 +2597,10 @@ function drawLeader(c, team, t) {
   c.restore();
 }
 let leaderAnim = null;
-function showLeader(n, gift) {
+function showLeader(n, gift, chat) {
   const tm = TEAMS[S.team], cvL = $('#leaderCv'), lc = cvL.getContext('2d');
-  $('#leaderName').textContent = `${tm.leader} · Goal ${n}`;
-  $('#leaderSay').textContent = `"${leaderLine(n)}"`;
+  $('#leaderName').textContent = chat ? tm.leader : `${tm.leader} · Goal ${n}`;
+  $('#leaderSay').textContent = `"${chat ? leaderChat() : leaderLine(n)}"`;
   $('#leaderGift').textContent = gift;
   $('#leaderTalk').hidden = false;
   const tick = t => { drawLeader(lc, S.team, t); leaderAnim = $('#leaderTalk').hidden ? null : requestAnimationFrame(tick); };
@@ -2629,6 +2634,7 @@ function renderGoals() {
   $('#goalsNote').textContent = done >= GOAL_MAX ? `Every goal is done! ${tm.leader} is so proud of you.`
     : `Leader: ${tm.leader}. Win a battle or catch a creature to fill the next square. Next prize: ${goalReward(done + 1).label}`;
   const sp = $('#goalsSpawn'); sp.innerHTML = '';
+  { const t = document.createElement('button'); t.type = 'button'; t.textContent = `💬 Talk to ${tm.leader}`; t.addEventListener('click', () => showLeader(0, '', true)); sp.appendChild(t); }
   if (S.teamSpawn && !S.caught.includes(S.teamSpawn)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = `Battle ${SP[S.teamSpawn].n} again`;
     b.addEventListener('click', () => { $('#goalsDeck').hidden = true; $('#teamChip').setAttribute('aria-expanded', 'false'); teamSpawnNow(); }); sp.appendChild(b); }
   const pg = $('#goalPages'); pg.innerHTML = '';
@@ -3466,7 +3472,7 @@ function buildStarters() {
     b.appendChild(c);
     b.insertAdjacentHTML('beforeend', `<span>${SP[k].n}</span><small>${TYPES[SP[k].t].n} type</small>`);
     b.addEventListener('click', () => {
-      S.party = [makeMon(k, 5)]; markCaught(k); S.tripCrystal = true; S.tripBoss = true; S.keysBack = true; S.lv100 = true; S.giftMega = true; S.giftTypeTeam = true; S.giftGymStones = true; S.giftMoltaara = true; S.giftCode2222 = true; S.giftLegendStones = true; S.blizzBack = true; S.layer = 'over'; S.px = START[0]; S.py = START[1]; S.mapVer = MAP_VER; S.dir = 'down'; snapCam();
+      S.party = [makeMon(k, 5)]; markCaught(k); S.tripCrystal = true; S.tripBoss = true; S.keysBack = true; S.lv100 = true; S.giftLv1000 = true; S.giftMega = true; S.giftTypeTeam = true; S.giftGymStones = true; S.giftMoltaara = true; S.giftCode2222 = true; S.giftLegendStones = true; S.blizzBack = true; S.layer = 'over'; S.px = START[0]; S.py = START[1]; S.mapVer = MAP_VER; S.dir = 'down'; snapCam();
       setMode('map'); $('#hint').textContent = `${SP[k].n} is ready! Walk into the dark tall grass to find wild creatures.`; save(); if (!S.team) showTeamPick();
     });
     wrap.appendChild(b); cards.push([c, k]);
@@ -3843,6 +3849,9 @@ I18N.hant.exact["This is a Master Gym! The leader's legendary is Eternamaxed. Yo
 TPL_SRC.unshift("^(.+) Master Crown$"); I18N.hant.tpl.unshift("$1大師王冠"); I18N.hans.tpl.unshift("$1大师王冠");
 TPL_SRC.unshift("^(\\w+) Master (\\w+)$"); I18N.hant.tpl.unshift("$1大師 $2"); I18N.hans.tpl.unshift("$1大师 $2");
 TPL_SRC.unshift("^Dynamax (\\d+)/(\\d+) \u00b7 G-Max (\\d+)/(\\d+) \u00b7 Eternamax (\\d+)/(\\d+)(.*) \u00b7 Masters (\\d+)/12$"); I18N.hant.tpl.unshift("極巨化 $1/$2 · 超極巨化 $3/$4 · 無極巨化 $5/$6$7 · 大師 $8/12"); I18N.hans.tpl.unshift("极巨化 $1/$2 · 超极巨化 $3/$4 · 无极巨化 $5/$6$7 · 大师 $8/12");
+TPL_SRC.unshift("^\ud83d\udcac Talk to (.+)$"); I18N.hant.tpl.unshift("💬 和$1說話"); I18N.hans.tpl.unshift("💬 和$1说话");
+TPL_SRC.unshift("^You're on goal (\\d+)\\. Win or catch (\\d+) more and I'll come visit you with a prize!$"); I18N.hant.tpl.unshift("你現在在第 $1 個目標。再贏或抓 $2 次，我就會帶著獎品來看你！"); I18N.hans.tpl.unshift("你现在在第 $1 个目标。再赢或抓 $2 次，我就会带著奖品来看你！");
+TPL_SRC.unshift("^Gift: all your creatures are now Lv (\\d+)!$"); I18N.hant.tpl.unshift("禮物：你所有的怪獸現在都是 Lv $1 了！"); I18N.hans.tpl.unshift("礼物：你所有的怪兽现在都是 Lv $1 了！");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
@@ -3960,6 +3969,15 @@ function start(data) {
   }
   S.keysBack = true;
   // one-time: raise the whole team and box to Lv 100 (evolving as they would) and restart the Boss battle
+  if (false && !S.giftLv1000 && S.party.length) {   // one-time gift: every creature up to Lv 1000
+    [...S.party, ...S.box].forEach(m => {
+      if (m.lv < 1000) { m.lv = 1000; m.xp = 0; }
+      let evo; while ((evo = SP[m.sp].evo) && m.lv >= evo[1]) { m.sp = evo[0]; markCaught(m.sp); }
+      m.moves = movesFor(m.sp, m.lv); m.hp = stats(m).hp;
+    });
+    S.giftLv1000 = true; save();
+    setTimeout(() => { $('#hint').textContent = 'Gift: all your creatures are now Lv 1000!'; }, 400);
+  }
   if (false && !S.lv100 && S.party.length) {
     [...S.party, ...S.box].forEach(m => {
       if (m.lv < 100) { m.lv = 100; m.xp = 0; }
