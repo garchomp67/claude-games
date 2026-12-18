@@ -351,10 +351,10 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 #snap-btn:active{transform:scale(.93)}
 #snap-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:70}#snap-flash.go{animation:snapflash .45s ease-out}
 @keyframes snapflash{0%{opacity:.95}100%{opacity:0}}
-#snap-modal{position:fixed;inset:0;z-index:80;background:rgba(15,20,40,.55);display:grid;place-items:center;padding:16px}#snap-modal[hidden]{display:none}
+#snap-modal{position:fixed;inset:0;z-index:80;background:rgba(15,20,40,.55);display:flex;justify-content:center;align-items:flex-start;padding:16px;overflow:auto}#snap-modal[hidden]{display:none}
 .snap-card{background:var(--paper,#fff);color:var(--ink,#1d2b4f);border-radius:22px;padding:16px;max-width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
 .snap-head{display:flex;justify-content:space-between;align-items:center;font-size:1.2rem}
-.snap-card img{width:100%;border-radius:12px;border:2px solid var(--line,#ddd);transform:rotate(-1.5deg);box-shadow:0 6px 14px rgba(0,0,0,.18);background:#fff}
+.snap-card img{width:100%;max-height:min(55vh,460px);object-fit:contain;border-radius:12px;border:2px solid var(--line,#ddd);transform:rotate(-1.5deg);box-shadow:0 6px 14px rgba(0,0,0,.18);background:#fff}
 @media (prefers-reduced-motion:reduce){#snap-flash.go{animation:none}}
 
 .rv-note{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff4d6;border:3px solid #f0b429;border-radius:18px;padding:12px 14px;margin:10px 0}
@@ -4259,8 +4259,10 @@ async function snapTake() {
     const opt = { width:W, height:H, pixelRatio:Math.min(2, window.devicePixelRatio || 1), cacheBust:false, backgroundColor:getComputedStyle(document.body).backgroundColor || '#fff',
       style:{ transform:`translate(${-x}px, ${-y}px)`, transformOrigin:'top left' }, filter:n => n.id !== 'snap-root' };
     if (window.SNAP_FONT_CSS) opt.fontEmbedCSS = window.SNAP_FONT_CSS; else opt.skipFonts = true;
-    const safari = /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Android/.test(navigator.userAgent);
-    if (safari) await htmlToImage.toCanvas(document.body, opt).catch(() => {});   // Safari draws pictures only on the second try
+    const ua = navigator.userAgent, webkit = /AppleWebKit/.test(ua) && !/Chrome|Chromium|CriOS|Android|Edg/.test(ua);
+    if (webkit) {   // iPad / Safari / the Claude app: fonts and pictures only show up after a few warm-up drawings
+      for (let i = 0; i < 3; i++) { await htmlToImage.toCanvas(document.body, opt).catch(() => {}); await new Promise(r => setTimeout(r, 120)); }
+    }
     const shot = await htmlToImage.toCanvas(document.body, opt);
     // add a little label strip at the bottom: who, where, when
     const kid = kidById(ui.kid), strip = Math.round(44 * opt.pixelRatio), out = document.createElement('canvas');
@@ -4282,10 +4284,10 @@ async function snapTake() {
 function snapShow() {
   const m = document.getElementById('snap-modal'), ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   m.innerHTML = `<div class="snap-card" role="dialog" aria-label="Your picture"><div class="snap-head"><b>📸 Picture taken!</b><button class="ghost" data-snap="close" aria-label="Close">✕</button></div>
-    <img src="${snapShot.url}" alt="Picture of the screen">
-    <p class="small muted" id="snap-msg">${ios ? 'Tap <b>Save picture</b>, then choose <b>Save Image</b> to put it in your Photos.' : 'Tap <b>Save picture</b> to keep it as a file you can show your grown-ups.'}</p>
-    <div class="row" style="justify-content:center"><button class="primary big" data-snap="save">💾 Save picture</button><button data-snap="close">Close</button></div></div>`;
-  m.hidden = false;
+    <div class="row" style="justify-content:center"><button class="primary big" data-snap="save">💾 Save picture</button><button data-snap="close">Close</button></div>
+    <p class="small muted" id="snap-msg" style="text-align:center;margin:0">${ios ? 'Tap <b>Save picture</b>, then choose <b>Save Image</b> to put it in your Photos.' : 'Tap <b>Save picture</b> to keep it as a file you can show your grown-ups.'}</p>
+    <img src="${snapShot.url}" alt="Picture of the screen"></div>`;
+  m.hidden = false; m.scrollTop = 0;
 }
 function snapShowMsg(t) { const m = document.getElementById('snap-modal'); m.innerHTML = `<div class="snap-card"><div class="snap-head"><b>📸</b><button class="ghost" data-snap="close">✕</button></div><p id="snap-msg">${esc(t)}</p></div>`; m.hidden = false; }
 function snapClose() { const m = document.getElementById('snap-modal'); m.hidden = true; m.innerHTML = ''; const bt = document.getElementById('snap-btn'); if (bt) { bt.disabled = false; bt.textContent = '📸'; bt.style.display = ''; } if (snapShot) { URL.revokeObjectURL(snapShot.url); snapShot = null; } }
