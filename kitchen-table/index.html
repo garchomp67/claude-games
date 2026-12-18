@@ -1,7 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Kitchen Table: grown-ups assign K-5 math; kids do math, write in writing sessions (stories, newspapers, cards, letters, poems and more), read books, learn science, social studies and languages (Spanish, French, Chinese, Japanese), then earn coins, stickers and Choice Time: art, coloring, comics, music, puzzles, memory, word search, mazes, a cake bakery, blocks, dancing and Balloon Pop, plus coach dress-up.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-</head><body><title>Kitchen Table</title><meta name="claude:search" content="Kitchen Table is a learning app for kids in kindergarten to 5th grade. Grown-ups assign math and pick topics; kids do math, write in writing sessions or free writing, read books, learn science, social studies and languages, and earn coins, stickers and Choice Time for games, art and music.">
+</head><body><title>Kitchen Table</title>
+<meta name="claude:search" content="Kitchen Table is a learning app for kids in kindergarten to 5th grade. Grown-ups assign math and pick topics; kids do math, write in writing sessions or free writing, read books, learn science, social studies and languages, and earn coins, stickers and Choice Time for games, art and music.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -345,6 +346,24 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .pv-poem h3{margin:0 0 10px}.pv-ac{color:#7a3fb8;font-size:1.6rem;margin-right:2px}.pv-poem img{max-width:70%;margin-top:10px;border-radius:8px}
 .ob-choice{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;width:100%;padding:16px 18px;border-radius:18px;margin:8px 0}
 .ob-choice b{font:700 1.25rem var(--f-display)}.ob-choice span{color:var(--muted)}
+
+#snap-btn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;width:62px;height:62px;border-radius:50%;padding:0;font-size:1.9rem;line-height:1;background:#fff;border:3px solid #1d2b4f;box-shadow:0 6px 16px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer}
+#snap-btn:active{transform:scale(.93)}
+#snap-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:70}#snap-flash.go{animation:snapflash .45s ease-out}
+@keyframes snapflash{0%{opacity:.95}100%{opacity:0}}
+#snap-modal{position:fixed;inset:0;z-index:80;background:rgba(15,20,40,.55);display:grid;place-items:center;padding:16px}#snap-modal[hidden]{display:none}
+.snap-card{background:var(--paper,#fff);color:var(--ink,#1d2b4f);border-radius:22px;padding:16px;max-width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
+.snap-head{display:flex;justify-content:space-between;align-items:center;font-size:1.2rem}
+.snap-card img{width:100%;border-radius:12px;border:2px solid var(--line,#ddd);transform:rotate(-1.5deg);box-shadow:0 6px 14px rgba(0,0,0,.18);background:#fff}
+@media (prefers-reduced-motion:reduce){#snap-flash.go{animation:none}}
+
+.rv-note{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff4d6;border:3px solid #f0b429;border-radius:18px;padding:12px 14px;margin:10px 0}
+.rv-note>div{flex:1 1 240px}.rv-big{font-size:2rem}.rv-why{margin-top:4px;font-size:1.05rem;font-style:italic}
+.rv-item{border:2px solid var(--line,#e3e6ef);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--paper,#fff)}
+.rv-top{display:flex;gap:10px;align-items:center}.rv-ic{font-size:1.6rem}.rv-top h3{margin:0;font-size:1rem}
+.rv-ask{display:flex;flex-direction:column;gap:8px;background:#f5f7ff;border-radius:12px;padding:10px}.rv-ask input{font:inherit;padding:10px;border-radius:10px;border:2px solid var(--line,#ccd)}
+.rv-ask [data-act=rv-reason]{border:2px solid #c9d2f0;border-radius:999px;background:#fff;padding:6px 12px}
+.rv-peek{background:#fafafa;border-radius:12px;padding:10px;max-height:340px;overflow:auto}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -4205,6 +4224,78 @@ stampList = function (kidId) { const out = _stampListW(kidId);
   WRITE_UNITS.forEach(u => { if (wDone(kidId, u.id) >= WRITE_NEED) out.push({ icon:u.icon, top:'WRITING', label:u.name, color:u.color }); }); return out; };
 
 /*WRITE-END*/
+/*PHOTO-START*/
+/* ---------- 📸 Take a picture of the screen, then save it (Photos on iPad, a file on a computer) ---------- */
+const SNAP_LIB = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+let snapLibP = null, snapShot = null, snapDl = null;
+function snapLoadLib() {
+  if (window.htmlToImage) return Promise.resolve();
+  return snapLibP ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = SNAP_LIB; s.onload = ok; s.onerror = () => { snapLibP = null; no(new Error('load')); }; document.head.appendChild(s); });
+}
+function snapRoot() {
+  let r = document.getElementById('snap-root'); if (r) return r;
+  r = document.createElement('div'); r.id = 'snap-root';
+  r.innerHTML = `<button id="snap-btn" aria-label="Take a picture of the screen" title="Take a picture">📸</button><div id="snap-flash"></div><div id="snap-modal" hidden></div>`;
+  document.body.appendChild(r);
+  r.querySelector('#snap-btn').addEventListener('click', snapTake);
+  r.querySelector('#snap-modal').addEventListener('click', e => { const a = e.target.closest('[data-snap]')?.dataset.snap; if (a === 'save') snapSave(); if (a === 'close' || e.target.id === 'snap-modal') snapClose(); });
+  try { if (window.claude?.use) window.claude.use('downloads').then(d => { snapDl = d; }).catch(() => {}); } catch (e) {}
+  return r;
+}
+function snapSound() { try { const c = musCtx(); if (!c) return; const t = c.currentTime; [0, .07].forEach((d, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = i ? 1800 : 1200;
+  g.gain.setValueAtTime(.06, t + d); g.gain.exponentialRampToValueAtTime(.001, t + d + .05); o.connect(g).connect(c.destination); o.start(t + d); o.stop(t + d + .06); }); } catch (e) {} }
+async function snapTake() {
+  const btn = document.getElementById('snap-btn'); if (btn.disabled) return; btn.disabled = true; btn.textContent = '⏳';
+  snapSound();
+  try {
+    await snapLoadLib();
+    const W = innerWidth, H = innerHeight, y = scrollY, x = scrollX;
+    const opt = { width:W, height:H, pixelRatio:Math.min(2, window.devicePixelRatio || 1), cacheBust:false, backgroundColor:getComputedStyle(document.body).backgroundColor || '#fff',
+      style:{ transform:`translate(${-x}px, ${-y}px)`, transformOrigin:'top left' }, filter:n => n.id !== 'snap-root' };
+    const safari = /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Android/.test(navigator.userAgent);
+    if (safari) await htmlToImage.toCanvas(document.body, opt).catch(() => {});   // Safari draws pictures only on the second try
+    const shot = await htmlToImage.toCanvas(document.body, opt);
+    // add a little label strip at the bottom: who, where, when
+    const kid = kidById(ui.kid), strip = Math.round(44 * opt.pixelRatio), out = document.createElement('canvas');
+    out.width = shot.width; out.height = shot.height + strip; const c = out.getContext('2d');
+    c.drawImage(shot, 0, 0); c.fillStyle = '#1d2b4f'; c.fillRect(0, shot.height, out.width, strip);
+    c.fillStyle = '#fff'; c.font = `700 ${Math.round(18 * opt.pixelRatio)}px system-ui, sans-serif`; c.textBaseline = 'middle';
+    const when = new Date().toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' });
+    c.fillText(`📸 ${kid && S.mode === 'kids' ? kid.name + ' · ' : ''}Kitchen Table · ${when}`, 14 * opt.pixelRatio, shot.height + strip / 2);
+    const blob = await new Promise(r => out.toBlob(r, 'image/png'));
+    const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+    snapShot = { blob, url:URL.createObjectURL(blob), name:`kitchen-table-${(kid && S.mode === 'kids' ? kid.name : 'picture').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${stamp}.png` };
+    const fl = document.getElementById('snap-flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+    snapShow();
+    if (kid && S.mode === 'kids') { logEvt(kid.id, 'art', 'Took a picture of the screen'); save(); }
+  } catch (e) {
+    snapShot = null; snapShowMsg('Oops, the picture did not work. Check the internet and try again.');
+  } finally { btn.disabled = false; btn.textContent = '📸'; }
+}
+function snapShow() {
+  const m = document.getElementById('snap-modal'), ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  m.innerHTML = `<div class="snap-card" role="dialog" aria-label="Your picture"><div class="snap-head"><b>📸 Picture taken!</b><button class="ghost" data-snap="close" aria-label="Close">✕</button></div>
+    <img src="${snapShot.url}" alt="Picture of the screen">
+    <p class="small muted" id="snap-msg">${ios ? 'Tap <b>Save picture</b>, then choose <b>Save Image</b> to put it in your Photos.' : 'Tap <b>Save picture</b> to keep it as a file you can show your grown-ups.'}</p>
+    <div class="row" style="justify-content:center"><button class="primary big" data-snap="save">💾 Save picture</button><button data-snap="close">Close</button></div></div>`;
+  m.hidden = false;
+}
+function snapShowMsg(t) { const m = document.getElementById('snap-modal'); m.innerHTML = `<div class="snap-card"><div class="snap-head"><b>📸</b><button class="ghost" data-snap="close">✕</button></div><p id="snap-msg">${esc(t)}</p></div>`; m.hidden = false; }
+function snapClose() { const m = document.getElementById('snap-modal'); m.hidden = true; m.innerHTML = ''; if (snapShot) { URL.revokeObjectURL(snapShot.url); snapShot = null; } }
+async function snapSave() {
+  if (!snapShot) return; const msg = document.getElementById('snap-msg'), say = t => { if (msg) msg.innerHTML = t; };
+  const file = new File([snapShot.blob], snapShot.name, { type:'image/png' });
+  if (snapDl) {   // inside the Claude app: the platform's save (on iPad it opens the share sheet with Save Image)
+    try { await snapDl.save({ filename:snapShot.name, data:snapShot.blob }); say('✓ Saved!'); return; }
+    catch (e) { if (e?.code === 'declined') { say('Not saved. Tap Save picture to try again.'); return; } }
+  }
+  try { if (navigator.canShare?.({ files:[file] })) { await navigator.share({ files:[file], title:'My Kitchen Table picture' }); say('✓ Done! If you chose Save Image, it is in your Photos.'); return; } }
+  catch (e) { if (e?.name === 'AbortError') { say('Not saved. Tap Save picture to try again.'); return; } }
+  try { const a = document.createElement('a'); a.href = snapShot.url; a.download = snapShot.name; document.body.appendChild(a); a.click(); a.remove(); say('✓ Saved! Look in your Downloads folder.'); }
+  catch (e) { say('Saving is not allowed here. Press and hold the picture to save it instead.'); }
+}
+
+/*PHOTO-END*/
 function header() {
   return `<header>
     <div class="brand"><div class="brand-mark" aria-hidden="true">K</div>
@@ -4297,6 +4388,7 @@ function grownView() {
   const notice = ui.notice; ui.notice = null;
   return `${notice ? `<div class="fb ok" role="status">${esc(notice)}</div>` : ''}${hasSample ? `<div class="banner"><span class="small"><b>Sample family loaded.</b> Maya, Leo and their work are examples so you can see how it works.</span>
       <button data-act="clear-samples">Clear examples</button></div>` : ''}
+  ${rvInbox()}
   <section class="panel">
     <h2>Your kids</h2>
     ${S.kids.length ? `<div class="kids">${kidsHtml}</div>` : `<div class="empty">Add a kid below to get started.</div>`}
@@ -4390,6 +4482,7 @@ function kidsView() {
       <div><b>New sticker${newBadges.length > 1 ? 's' : ''}!</b> ${newBadges.map(b => esc(b.name)).join(', ')} · +${5 * newBadges.length} coins</div>
       ${ui.tab !== 'stickers' ? `<button data-act="tab" data-id="stickers">Open my sticker book</button>` : ''}</div>` : coinToastHtml()}
     <nav class="tabs">${tab('math','Math', todo?` <span class="count">${todo}</span>`:'')}${tab('write','Write')}${tab('read','Read')}${tab('science','Science')}${tab('social','Social')}${tab('lang','Languages')}<button class="tab-choice" data-act="tab" data-id="choice" aria-pressed="${inChoice}">${ICON.choice}<span>Choice Time${locked ? ' ' + ICON.lock : ''}</span></button></nav>
+    ${rvBanner(kid)}
     ${body}
   </section>`;
 }
@@ -4801,7 +4894,7 @@ function render() {
   if (document.getElementById('vid-cv')) startVideo();
   if (document.getElementById('draw-cv')) setupDraw();
   if (document.getElementById('art-cv')) setupArt();
-  funAfterRender(); moreAfterRender(); uiTranslate();
+  funAfterRender(); moreAfterRender(); uiTranslate(); snapRoot();
   if (!S.setup && S.mode === 'kids' && (ui.tab === 'science' || ui.tab === 'social')) sciAfterRender();
   if (ui.readAloud && ui.reading && document.querySelector('.reader')) readPageAloud(); else if (ui.reading === null && readToken) { }
 }
@@ -4920,6 +5013,99 @@ const acts = {
   'game-levels': () => { ui.play = null; running = null; }
 };
 Object.assign(acts, SCI_ACTS, ART_ACTS, FUN_ACTS, MORE_ACTS, LANG_ACTS, WRITE_ACTS);
+/*REVIEW-START*/
+/* ---------- 📨 Finished work goes to the grown-ups. They can say "Looks good" or ask for a redo with a reason. ---------- */
+const RV_REASONS = ['I want you to get them all right.', 'Please go slower and read each question.', 'Check your spelling and capitals.', 'Add more details and pictures.'];
+const rvList = () => (S.reviews ||= []);
+function rvAdd(kid, kind, title, ref, score) {
+  const L = rvList(), again = L.find(r => r.kid === kid && r.st === 'redo' && rvSame(r.ref, ref));
+  if (again) { again.st = 'redone'; again.doneAt = Date.now(); }
+  L.unshift({ id:uid(), kid, kind, title, ref, score:score || null, at:Date.now(), st:'new', redo:!!again });
+  if (L.length > 200) L.length = 200;
+}
+const rvSame = (a, b) => a && b && (a.book ? a.book === b.book : a.tid === b.tid && a.n === b.n);
+const RV_ICON = { write:'✏️', science:'🔬', social:'🌎' };
+const rvWhen = t => { const d = (Date.now() - t) / 60000; return d < 1 ? 'just now' : d < 60 ? `${Math.round(d)} min ago` : d < 1440 ? `${Math.round(d / 60)} hr ago` : new Date(t).toLocaleDateString(undefined, { month:'short', day:'numeric' }); };
+const rvScore = r => r.score ? `<span class="pill ${r.score[0] === r.score[1] ? 'done' : r.score[0] / r.score[1] >= .8 ? 'going' : 'late'}">${r.score[0]} / ${r.score[1]} right</span>` : '';
+
+// writing: the "I'm done" button (sessions) and a new "Send to my grown-ups" button (free writing)
+const _pieceDone = acts['piece-done'];
+acts['piece-done'] = () => { const b = S.books.find(x => x.id === ui.book), was = b?.done; _pieceDone();
+  if (b && b.done && !was) { rvAdd(ui.kid, 'write', `${wUnit(b.unit)?.one || 'Writing'}: “${pieceTitle(b) || b.title || 'Untitled'}”`, { book:b.id }); save(); } };
+acts['rv-send'] = () => { const b = S.books.find(x => x.id === ui.book); if (!b || !(b.title || '').trim()) return;
+  b.sent = true; rvAdd(ui.kid, 'write', `Free writing: “${b.title.trim()}”`, { book:b.id }); logEvt(ui.kid, 'write', `Sent "${b.title.trim()}" to the grown-ups`); save(); };
+const _wDoneRow = writeDoneRow;
+writeDoneRow = function (b) {
+  const r = _wDoneRow(b); if (r || b.sample || b.kind && b.kind !== 'book' && b.unit) return r;
+  const redo = rvList().find(x => x.st === 'redo' && x.ref.book === b.id);
+  if (b.sent && !redo) return `<div class="w-done ok">📨 Sent to your grown-ups! You can still change it.</div>`;
+  const ok = (b.title || '').trim();
+  return `<div class="w-done"><button class="primary big" data-act="rv-send" ${ok ? '' : 'disabled'}>📨 I'm done! Send it to my grown-ups</button><span class="small muted">${ok ? 'Your grown-ups will get to read it.' : 'Give your story a title first.'}</span></div>`;
+};
+
+// science and social studies: every lesson, quiz and final test
+const _sciFinish = sciFinish;
+sciFinish = function () {
+  const sc = ui.sci; _sciFinish();
+  if (!sc || sc.kind === 'place' || sc.phase !== 'done') return;
+  const T = sciTopic(sc.tid), subj = topicSubj(sc.tid), total = sc.kind === 'lesson' ? T.lessons[sc.li].check.length : sc.qs.length;
+  const what = sc.kind === 'lesson' ? `Lesson “${T.lessons[sc.li].title}”` : sc.kind === 'quiz' ? `Quiz` : `Final test`;
+  rvAdd(ui.kid, subj, `${SUBJ[subj].name}: ${what} · ${T.title}`, { tid:sc.tid, n:sc.n, subj }, [sc.right, total]); save();
+};
+
+// what the kid sees: a note on every page until they redo it
+function rvBanner(kid) {
+  const L = rvList().filter(r => r.kid === kid.id && r.st === 'redo'); if (!L.length) return '';
+  return L.map(r => `<div class="rv-note" role="status"><span class="rv-big">🔁</span><div><b>Your grown-ups want you to do this again:</b> ${esc(r.title)}
+    ${r.why ? `<div class="rv-why">They said: “${esc(r.why)}”</div>` : ''}</div><button class="primary" data-act="rv-go" data-id="${r.id}">Do it again</button></div>`).join('');
+}
+acts['rv-go'] = id => { const r = rvList().find(x => x.id === id); if (!r) return;
+  ui.play = ui.video = ui.art = ui.work = ui.reading = null;
+  if (r.ref.book) { if (!S.books.some(b => b.id === r.ref.book)) { r.st = 'redone'; save(); return; } ui.tab = 'write'; ui.book = r.ref.book; ui.page = 0; return; }
+  ui.tab = r.ref.subj; sciState(r.kid)['topic_' + r.ref.subj] = r.ref.tid; ui.sci = null; save();
+  if (sciTopic(r.ref.tid)) { try { sciHush(); } catch (e) {} sciOpen(r.ref.n); }
+};
+
+// what the grown-ups see
+function rvInbox() {
+  const L = rvList().filter(r => kidById(r.kid)), fresh = L.filter(r => r.st === 'new'), waiting = L.filter(r => r.st === 'redo');
+  const kidName = r => esc(kidById(r.kid)?.name || '');
+  const row = r => {
+    const b = r.ref.book && S.books.find(x => x.id === r.ref.book);
+    const peek = b && ui.rvPeek === r.id ? `<div class="rv-peek">${pieceKind(b) !== 'book' && b.unit ? piecePreview(b) : `<b>${esc(b.title || 'Untitled')}</b>${(b.pages || []).map((p, i) => `<p class="small"><span class="muted">Page ${i + 1}:</span> ${esc(typeof p === 'string' ? p : p?.text || '')}</p>`).join('')}`}</div>` : '';
+    const ask = ui.rvAsk === r.id ? `<div class="rv-ask"><b>Why should ${kidName(r)} do it again?</b>
+        <div class="row">${RV_REASONS.map(t => `<button class="ghost small" data-act="rv-reason" data-id="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+        <input id="rv-why" maxlength="140" placeholder="Type a reason ${kidName(r)} will see" value="${esc(ui.rvWhy || '')}">
+        <div class="row"><button class="primary" data-act="rv-redo" data-id="${r.id}">🔁 Send it back</button><button class="ghost" data-act="rv-cancel">Cancel</button></div></div>` : '';
+    return `<div class="rv-item"><div class="rv-top"><span class="rv-ic">${RV_ICON[r.kind] || '⭐'}</span><div class="item-main"><h3>${kidName(r)} · ${esc(r.title)}</h3>
+        <span class="small muted">${rvWhen(r.at)}${r.redo ? ' · <b>did it again</b>' : ''}</span></div>${rvScore(r)}</div>
+      ${r.st === 'new' ? `<div class="row">${b ? `<button class="ghost" data-act="rv-peek" data-id="${r.id}">${ui.rvPeek === r.id ? 'Hide' : '👀 Read it'}</button>` : ''}
+        <button data-act="rv-ok" data-id="${r.id}">👍 Looks good</button>${ui.rvAsk === r.id ? '' : `<button class="primary" data-act="rv-ask" data-id="${r.id}">🔁 Ask to redo</button>`}</div>` :
+        `<div class="row"><span class="small">Waiting for ${kidName(r)} to redo it${r.why ? ` · you said “${esc(r.why)}”` : ''}</span><button class="ghost" data-act="rv-undo" data-id="${r.id}">Never mind</button></div>`}
+      ${peek}${ask}</div>`;
+  };
+  return `<section class="panel rv-inbox"><h2>📨 Finished work ${fresh.length ? `<span class="count">${fresh.length}</span>` : ''}</h2>
+    <p class="small muted">Every finished writing piece, science lesson and social studies lesson shows up here. Tap <b>Ask to redo</b> and your kid will see your reason next time they open Kitchen Table.</p>
+    ${fresh.length ? `<div class="list">${fresh.slice(0, 30).map(row).join('')}</div>` : `<div class="empty">Nothing new to look at.</div>`}
+    ${waiting.length ? `<span class="eyebrow">Waiting for a redo</span><div class="list">${waiting.map(row).join('')}</div>` : ''}
+    ${fresh.length > 1 ? `<div class="row"><button class="ghost" data-act="rv-all-ok">👍 Mark all as looked at</button></div>` : ''}</section>`;
+}
+const rvKeepWhy = () => { const i = document.getElementById('rv-why'); if (i) ui.rvWhy = i.value; };
+Object.assign(acts, {
+  'rv-ok': id => { const r = rvList().find(x => x.id === id); if (r) { r.st = 'ok'; save(); } },
+  'rv-all-ok': () => { rvList().forEach(r => { if (r.st === 'new') r.st = 'ok'; }); save(); },
+  'rv-peek': id => { ui.rvPeek = ui.rvPeek === id ? null : id; },
+  'rv-ask': id => { ui.rvAsk = id; ui.rvWhy = ''; },
+  'rv-cancel': () => { ui.rvAsk = null; ui.rvWhy = ''; },
+  'rv-reason': t => { ui.rvWhy = t; },
+  'rv-redo': id => { rvKeepWhy(); const r = rvList().find(x => x.id === id); if (!r) return;
+    r.st = 'redo'; r.why = (ui.rvWhy || '').trim(); ui.rvAsk = null; ui.rvWhy = '';
+    const b = r.ref.book && S.books.find(x => x.id === r.ref.book); if (b) { b.done = false; b.sent = false; }
+    logEvt(r.kid, r.kind, `Grown-ups asked for a redo: ${r.title}${r.why ? ` (“${r.why}”)` : ''}`); save(); },
+  'rv-undo': id => { const r = rvList().find(x => x.id === id); if (r) { r.st = 'ok'; const b = r.ref.book && S.books.find(x => x.id === r.ref.book); if (b && b.unit) b.done = true; if (b && !b.unit) b.sent = true; save(); } },
+});
+
+/*REVIEW-END*/
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   e.preventDefault(); ui.flash = null; acts[b.dataset.act]?.(b.dataset.id); render();
@@ -4983,7 +5169,7 @@ app.addEventListener('input', e => {
   if (e.target.id === 'sci-known') { const tid = sciCurrentTopic(ui.kid, curSubj()); sciProg(ui.kid, tid).known = e.target.value; save(); return; }
   if (e.target.id === 'game-search') { ui.gameQ = e.target.value; const pos = e.target.selectionStart; render(); const el = document.getElementById('game-search'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (err) {} } return; }
   const b = S.books.find(x => x.id === ui.book); if (!b) return;
-  if (e.target.id === 'ed-title') { b.title = e.target.value; touch(b); }
+  if (e.target.id === 'ed-title') { b.title = e.target.value; touch(b); const sb = document.querySelector('[data-act="rv-send"]'); if (sb) { sb.disabled = !b.title.trim(); sb.nextElementSibling.textContent = b.title.trim() ? 'Your grown-ups will get to read it.' : 'Give your story a title first.'; } }
   if (e.target.id === 'ed-page') { b.pages[ui.page] = e.target.value; touch(b); }
 });
 
