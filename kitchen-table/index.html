@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Kitchen Table: grown-ups assign K-5 math; kids do math, write and read books, learn science, social studies and languages (Spanish, French, Chinese, Japanese), then earn coins, stickers and Choice Time: art, coloring, comics, music, puzzles, memory, word search, mazes, a cake bakery, blocks, dancing and Balloon Pop, plus coach dress-up.">
+<meta name="description" content="Kitchen Table: grown-ups assign K-5 math; kids do math, write in writing sessions (stories, newspapers, cards, letters, poems and more), read books, learn science, social studies and languages (Spanish, French, Chinese, Japanese), then earn coins, stickers and Choice Time: art, coloring, comics, music, puzzles, memory, word search, mazes, a cake bakery, blocks, dancing and Balloon Pop, plus coach dress-up.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-</head><body><title>Kitchen Table</title>
+</head><body><title>Kitchen Table</title><meta name="claude:search" content="Kitchen Table is a learning app for kids in kindergarten to 5th grade. Grown-ups assign math and pick topics; kids do math, write in writing sessions, read books, learn science, social studies and languages, and earn coins, stickers and Choice Time for games, art and music.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -311,6 +311,38 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .lvl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
 .lvl{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:14px;min-height:64px;justify-content:center}.lvl.done{background:#fff7d6;border-color:#e8b923}.lvl.cur{outline:3px solid var(--t-lang)}
 .grand-bar{width:100%;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.grand-bar i{display:block;height:100%;background:var(--t-lang)}
+
+.wsess-map{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.wsess{display:flex;flex-direction:column;align-items:center;gap:2px;width:74px;padding:8px 4px;border-radius:16px;border:2px solid var(--line);background:var(--paper)}
+.wsess .ws-ic{font-size:1.6rem;line-height:1}.wsess b{font:700 .85rem var(--f-display)}.wsess .ws-n{font-size:.75rem;color:var(--muted)}
+.wsess.cur{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}.wsess.done{background:color-mix(in srgb,var(--c) 14%,white);border-color:var(--c)}
+.wsess-card{display:flex;gap:16px;padding:18px;border-radius:22px;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 7%,var(--paper))}
+.wsess-card h3{margin:2px 0 4px;font-size:1.5rem}.wsess-card p{margin:4px 0}
+.ws-big{font-size:3.4rem;line-height:1}.ws-big.sm{font-size:2rem}
+.ws-bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 2px;max-width:420px}.ws-bar i{display:block;height:100%;background:var(--c)}
+.ws-tips{margin:6px 0 12px;padding-left:20px}.ws-tips li{margin:2px 0}
+.piece-tag{position:relative;z-index:1;font-size:.72rem;font-weight:700;background:rgba(255,255,255,.85);color:#1d2b4f;border-radius:99px;padding:2px 8px;align-self:flex-start}
+.w-prompt{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 12%,white);border:2px solid color-mix(in srgb,var(--c) 40%,white);margin:6px 0;font-size:1.05rem;color:#1d2b4f}
+.w-prompt>span{font-size:1.8rem}
+.w-done{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}.w-done.ok{padding:10px 14px;border-radius:14px;background:#dff6e6;color:#1d6b3a;font-weight:700}
+.piece-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.piece-grid{grid-template-columns:1fr}}
+.piece-form{display:flex;flex-direction:column;gap:8px}.piece-form textarea{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;padding:10px;border-radius:12px;border:2px solid var(--line);background:#fff;color:#1d2b4f;resize:vertical}
+.piece-side{position:sticky;top:10px}
+.pv-news{background:#fbf8f0;color:#1d1d1d;border:1px solid #d8d0bd;padding:16px;font-family:Georgia,'Times New Roman',serif;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.pv-mast{font:700 2rem/1.1 Georgia,serif;text-align:center;border-bottom:3px double #1d1d1d;padding-bottom:6px}
+.pv-date{display:flex;justify-content:space-between;font-size:.8rem;border-bottom:1px solid #1d1d1d;padding:3px 0;margin-bottom:8px}
+.pv-news h2{font:700 1.6rem/1.15 Georgia,serif;margin:6px 0 10px}.pv-cols{columns:2 160px;column-gap:16px;font-size:.95rem;line-height:1.45}
+.pv-cols figure{margin:0 0 8px;break-inside:avoid}.pv-cols img{width:100%;border:1px solid #bbb;background:#fff}.pv-cols figcaption{font-size:.78rem;font-style:italic}
+.pv-box{margin-top:10px;border:2px solid #1d1d1d;padding:8px;font-size:.9rem}
+.pv-card{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:10px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.pv-front,.pv-inside{aspect-ratio:3/4;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:#fff;color:#1d2b4f}
+.pv-front{background:linear-gradient(160deg,#fff0f6,#ffe3c2);border-right:2px dashed #e6c9d6}.pv-front img{width:100%;border-radius:8px;background:#fff}.pv-front b{font:700 1.3rem var(--f-display)}
+.pv-emoji{font-size:4rem}.pv-inside p{margin:4px 0}.pv-sign{font-style:italic;margin-top:auto!important}
+.pv-letter{background:repeating-linear-gradient(#fff 0 27px,#dfe8f5 27px 28px);color:#1d2b4f;padding:18px 20px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.12);line-height:28px;font-size:1.02rem}
+.pv-letter p{margin:0 0 6px}.pv-right{text-align:right}.pv-letter img{max-width:60%;display:block;margin:8px auto 0;border-radius:8px}
+.pv-poem{background:#fffdf6;color:#1d2b4f;padding:18px;border-radius:12px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.1);font-size:1.15rem;line-height:1.6}
+.pv-poem h3{margin:0 0 10px}.pv-ac{color:#7a3fb8;font-size:1.6rem;margin-right:2px}.pv-poem img{max-width:70%;margin-top:10px;border-radius:8px}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -3980,6 +4012,182 @@ function uiLangButton() {
 document.addEventListener('change', e => { if (e.target.id === 'ui-lang') { S.uiLang = e.target.value; save(); render(); } });
 
 /*LANG-END*/
+/*WRITE-START*/
+/* ---------- Writing sessions: 10 pieces of one kind of writing, then the next kind opens ---------- */
+const WRITE_NEED = 10;
+const WRITE_UNITS = [
+  { id:'moment', one:'small moment story', name:'Small Moment Stories', icon:'⏱️', color:'#3d6df2', kind:'book', title:'The Time I...',
+    blurb:'Zoom in on ONE small moment, like looking through a magnifying glass: losing a tooth, finding a bug, scoring a goal, a big hug.',
+    tips:['Pick one small moment, not a whole day.', 'Tell what you saw, heard and felt.', 'Use words like first, next, then and at the end.'],
+    prompts:['Where were you, and who was with you?', 'What happened first?', 'What happened next? What did you see, hear and feel?', 'What happened at the most exciting part?', 'How did it end? How did you feel?'] },
+  { id:'news', one:'newspaper', name:'Newspapers', icon:'📰', color:'#5b6a8c', kind:'news',
+    blurb:'Be a reporter! Write real news about your family, school, pet or neighborhood. A news story answers who, what, when, where and why.',
+    tips:['Write a short, catchy headline.', 'Answer who, what, when, where and why.', 'Draw a picture and write a caption under it.'] },
+  { id:'card', one:'card', name:'Cards', icon:'💌', color:'#d9407f', kind:'card',
+    blurb:'Make cards for people you care about: birthdays, thank-yous, get-well cards and holidays.',
+    tips:['Draw a picture on the front.', 'Write a kind message inside that fits the person.', 'Sign your name at the end.'] },
+  { id:'letter', one:'letter', name:'Letters', icon:'✉️', color:'#c27a0a', kind:'letter',
+    blurb:'Write a friendly letter to a friend, a grandparent, a teacher or even a favorite author.',
+    tips:['Start with the date and a greeting, like "Dear Grandma,".', 'Ask a question so they can write back.', 'End with a closing like "Love," and your name.'] },
+  { id:'howto', one:'how-to book', name:'How-To Books', icon:'🛠️', color:'#1f9a63', kind:'book', title:'How to ...',
+    blurb:'Teach your reader how to do something you are good at: make a sandwich, draw a cat, tie your shoes.',
+    tips:['List what they need first.', 'Write the steps in order: first, next, then, last.', 'Draw each step so it is easy to follow.'],
+    prompts:['What will you teach? Draw the finished thing!', 'What do you need? Make a list.', 'Step 1: First, ...', 'Step 2: Next, ...', 'Step 3: Then, ...', 'Step 4: Last, ...', 'Tips: Be careful! Have fun!'] },
+  { id:'allabout', one:'all-about book', name:'All About Books', icon:'📚', color:'#0f7c86', kind:'book', title:'All About ...',
+    blurb:'Be the expert! Write a book that teaches facts about something you know a lot about, like sharks, soccer or space.',
+    tips:['Pick a topic you know a lot about.', 'Give each page its own small topic, like a chapter.', 'Add a "Did you know?" fact to surprise your reader.'],
+    prompts:['What is your book all about?', 'Chapter 1: What does it look like?', 'Chapter 2: Where does it live, or where do you find it?', 'Chapter 3: Cool facts', 'Did you know? A surprising fact', 'Words to know: explain 2 or 3 special words'] },
+  { id:'poem', one:'poem', name:'Poems', icon:'🎶', color:'#7a3fb8', kind:'poem',
+    blurb:'Play with words! Write acrostic poems, rhyming poems and poems about things you love.',
+    tips:['Poems can be short. Every word counts.', 'Use your senses: what do you see, hear, smell, taste, feel?', 'Try a rhyme, or try a pattern that repeats.'] },
+  { id:'opinion', one:'opinion piece', name:'Opinion Writing', icon:'💭', color:'#e8690f', kind:'book', title:'Why ... Is the Best',
+    blurb:'Tell what you think and WHY. Convince your reader: the best pet, the best season, the best game.',
+    tips:['Say your opinion clearly: "I think..."', 'Give at least two reasons with "because".', 'End by saying your opinion again.'],
+    prompts:['I think... (say your opinion)', 'One reason is...', 'Another reason is...', 'For example...', 'That is why I think...'] },
+  { id:'fairy', one:'fairy tale', name:'Fairy Tales and Make-Believe', icon:'🏰', color:'#a33b2b', kind:'book', title:'The ... Who ...',
+    blurb:'Make up a story with heroes, magic and a big problem to solve. It can start with "Once upon a time..."',
+    tips:['Introduce your character and where they live.', 'Give them a problem.', 'Show how they solve it, and how it ends.'],
+    prompts:['Once upon a time... Who is the hero, and where do they live?', 'What problem do they have?', 'What do they try first?', 'What happens next?', 'How do they solve the problem?', 'How does it end?'] },
+];
+const CARD_TYPES = [['birthday', 'Birthday', '🎂'], ['thanks', 'Thank you', '🙏'], ['getwell', 'Get well soon', '🩹'], ['holiday', 'Holiday', '🎄'], ['friend', 'Friendship', '🤝'], ['other', 'Just because', '🌟']];
+const POEM_TYPES = [['acrostic', 'Acrostic'], ['rhyme', 'Rhyming'], ['free', 'Free verse']];
+const PIECE_FIELDS = {
+  news:[['paper', 'Newspaper name', 'The Maple Street Times', 'input'], ['date', 'Date', '', 'input'], ['headline', 'Headline', 'Dog Finds Lost Shoe!', 'input'],
+    ['story', 'The news story', 'Tell what happened. Who? What? When? Where? Why?', 'textarea'], ['caption', 'Picture caption', 'Rex proudly holds the shoe.', 'input'],
+    ['extra', 'Small news box: weather, sports or a joke', 'Weather: sunny and warm!', 'textarea']],
+  card:[['to', 'Who is the card for?', 'Grandma', 'input'], ['front', 'Words on the front', 'Happy Birthday!', 'input'],
+    ['inside', 'Message inside', 'I hope your day is full of cake and fun...', 'textarea'], ['from', 'Sign it', 'Love, me', 'input']],
+  letter:[['date', 'Date', '', 'input'], ['greeting', 'Greeting', 'Dear Grandpa,', 'input'], ['body', 'Your letter', 'How are you? Guess what happened at school...', 'textarea'],
+    ['closing', 'Closing', 'Love,', 'input'], ['sign', 'Your name', '', 'input']],
+  poem:[['title', 'Poem title', 'Snow Day', 'input'], ['word', 'Acrostic word (one letter per line)', 'SNOW', 'input'], ['lines', 'Your poem (one line on each row)', 'Soft white flakes\nNose is cold...', 'textarea']],
+};
+const wUnit = id => WRITE_UNITS.find(u => u.id === id);
+const wDone = (kidId, unitId) => S.books.filter(b => b.kidId === kidId && b.unit === unitId && b.done).length;
+function wCur(kidId) { const start = Math.min(S.wsess?.[kidId] ?? 0, WRITE_UNITS.length - 1); let i = start; while (i < WRITE_UNITS.length - 1 && wDone(kidId, WRITE_UNITS[i].id) >= WRITE_NEED) i++; return i; }
+const wOpen = (kidId, i) => i <= wCur(kidId) || wDone(kidId, WRITE_UNITS[i].id) > 0;
+const pieceKind = b => b.kind || 'book';
+function pieceReady(b) {
+  const f = b.f || {}, t = s => (s || '').trim(), k = pieceKind(b);
+  if (k === 'news') return t(f.headline) && t(f.story).length >= 20;
+  if (k === 'card') return (t(f.front) || (b.drawings || [])[0]) && t(f.inside).length >= 5;
+  if (k === 'letter') return t(f.greeting) && t(f.body).length >= 20 && t(f.closing);
+  if (k === 'poem') return t(f.lines).split('\n').filter(x => x.trim()).length >= 3;
+  return b.title.trim() && b.pages.filter((p, i) => p.trim() || (b.drawings || [])[i]).length >= 3;
+}
+function pieceTitle(b) { const f = b.f || {}, k = pieceKind(b);
+  return k === 'news' ? (f.headline || f.paper || 'My newspaper') : k === 'card' ? `${(CARD_TYPES.find(x => x[0] === f.type) || CARD_TYPES[0])[1]} card${f.to ? ' for ' + f.to : ''}`
+    : k === 'letter' ? (f.greeting ? 'Letter: ' + f.greeting.replace(/,$/, '') : 'My letter') : k === 'poem' ? (f.title || 'My poem') : (b.title || 'Untitled'); }
+function writeHome(kid) {
+  const cur = wCur(kid.id), U = WRITE_UNITS[cur], n = wDone(kid.id, U.id), all = WRITE_UNITS.every(u => wDone(kid.id, u.id) >= WRITE_NEED);
+  const mine = S.books.filter(b => b.kidId === kid.id).sort((a, b) => b.updated - a.updated);
+  const filt = ui.wFilter || 'all', shown = mine.filter(b => filt === 'all' || (b.unit || 'free') === filt);
+  const cel = ui.wCelebrate && wUnit(ui.wCelebrate); ui.wCelebrate = null;
+  return `${cel ? `<div class="new-badge" role="status"><span class="ws-big sm">🎉</span><div><b>You finished the ${esc(cel.name)} session!</b> ${cur > WRITE_UNITS.indexOf(cel) ? `Next up: ${WRITE_UNITS[cur].icon} ${esc(WRITE_UNITS[cur].name)}.` : ''}</div></div>` : ''}
+    <div class="row between"><h2>Writing</h2><span class="pill going">${mine.filter(b => b.done).length} pieces finished</span></div>
+    <div class="wsess-map">${WRITE_UNITS.map((u, i) => { const d = wDone(kid.id, u.id), ok = d >= WRITE_NEED, open = wOpen(kid.id, i);
+      return `<button class="wsess ${ok ? 'done' : i === cur ? 'cur' : ''}" style="--c:${u.color}" data-act="w-unit" data-id="${u.id}" ${open ? '' : 'disabled'} title="${esc(u.name)}">
+        <span class="ws-ic">${open ? u.icon : '🔒'}</span><b>${i + 1}</b><span class="ws-n">${ok ? '✓' : open ? `${Math.min(d, WRITE_NEED)}/${WRITE_NEED}` : ''}</span></button>`; }).join('')}</div>
+    <div class="wsess-card" style="--c:${U.color}"><div class="ws-big">${U.icon}</div><div>
+      <span class="eyebrow">Session ${cur + 1} of ${WRITE_UNITS.length}${all ? ' · all sessions done!' : ''}</span><h3>${esc(U.name)}</h3><p>${esc(U.blurb)}</p>
+      <div class="ws-bar"><i style="width:${Math.min(100, n / WRITE_NEED * 100)}%"></i></div>
+      <p class="small muted">${n >= WRITE_NEED ? 'Session finished! Great writing.' : `${n} of ${WRITE_NEED} finished. ${WRITE_NEED - n} more to open the next session${cur < WRITE_UNITS.length - 1 ? `: ${WRITE_UNITS[cur + 1].icon} ${esc(WRITE_UNITS[cur + 1].name)}` : ''}.`}</p>
+      <ul class="ws-tips">${U.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <button class="primary big" data-act="new-piece" data-id="${U.id}">${U.icon} Start a new ${esc(U.one)}</button></div></div>
+    <div class="row between" style="margin-top:14px"><h3>My writing</h3><button data-act="new-book">✏️ Free writing: blank book</button></div>
+    <div class="cats" role="group" aria-label="Show">${[['all', 'All'], ...WRITE_UNITS.filter((u, i) => wOpen(kid.id, i)).map(u => [u.id, u.icon + ' ' + u.name]), ['free', 'Free writing']].map(([id, l]) => `<button data-act="w-filter" data-id="${id}" aria-pressed="${filt === id}">${esc(l)}</button>`).join('')}</div>
+    ${shown.length ? `<div class="shelf">${shown.map(b => { const u = wUnit(b.unit), k = pieceKind(b), pic = k === 'book' ? b.coverImg : (b.drawings || [])[0];
+      return `<button class="cover ${k !== 'book' ? 'piece-' + k : ''}" style="--c:${k === 'book' ? b.color : (u?.color || b.color)}" data-act="edit-book" data-id="${b.id}">${pic ? `<img class="cover-art" src="${pic}" alt="">` : ''}
+        ${u ? `<span class="piece-tag">${u.icon} ${esc(u.name)}</span>` : ''}<h3>${esc(pieceTitle(b))}</h3><small>${b.done ? '✓ Finished' : 'Keep writing'}</small></button>`; }).join('')}</div>`
+      : `<div class="empty">Nothing here yet. Start writing!</div>`}`;
+}
+// Small banner on the book editor for session books: this page's idea, and the "I'm done" button
+function writeBookHelp(b) {
+  const u = wUnit(b.unit); if (!u) return '';
+  const pr = u.prompts?.[ui.page];
+  return `<div class="w-prompt" style="--c:${u.color}"><span>${u.icon}</span><div><b>${pr ? `Page ${ui.page + 1} idea:` : 'Keep going!'}</b> ${esc(pr || 'Add more pages if you have more to say.')}</div></div>`;
+}
+function writeDoneRow(b) {
+  if (!b.unit) return '';
+  if (b.done) return `<div class="w-done ok">✓ You finished this piece! You can still change it.</div>`;
+  const ready = pieceReady(b), need = pieceKind(b) === 'book' ? 'Give it a title and write or draw on at least 3 pages.' : pieceKind(b) === 'news' ? 'Write a headline and a story first.' : pieceKind(b) === 'card' ? 'Add the front and a message inside first.' : pieceKind(b) === 'letter' ? 'Write the greeting, the letter and a closing first.' : 'Write at least 3 lines first.';
+  return `<div class="w-done"><button class="primary big" data-act="piece-done" ${ready ? '' : 'disabled'}>✓ I'm done!</button><span class="small muted">${ready ? 'Finished? Tap to count it toward your session.' : need}</span></div>`;
+}
+function piecePreview(b) {
+  const f = b.f || {}, k = pieceKind(b), pic = (b.drawings || [])[0], nl = s => esc(s || '').replace(/\n/g, '<br>');
+  if (k === 'news') return `<div class="pv-news"><div class="pv-mast">${esc(f.paper || 'My Newspaper')}</div><div class="pv-date">${esc(f.date || '')}<span>Price: 1 smile</span></div>
+    <h2>${esc(f.headline || 'Your headline here')}</h2><div class="pv-cols">${pic ? `<figure><img src="${pic}" alt=""><figcaption>${esc(f.caption || '')}</figcaption></figure>` : ''}<p>${nl(f.story) || '<i>Your story goes here.</i>'}</p></div>
+    ${f.extra ? `<div class="pv-box">${nl(f.extra)}</div>` : ''}</div>`;
+  if (k === 'card') { const ct = CARD_TYPES.find(x => x[0] === f.type) || CARD_TYPES[0];
+    return `<div class="pv-card"><div class="pv-front">${pic ? `<img src="${pic}" alt="">` : `<span class="pv-emoji">${ct[2]}</span>`}<b>${esc(f.front || ct[1] + '!')}</b></div>
+      <div class="pv-inside"><span class="small muted">Inside</span>${f.to ? `<p><b>To ${esc(f.to)},</b></p>` : ''}<p>${nl(f.inside) || '<i>Your message</i>'}</p><p class="pv-sign">${esc(f.from || '')}</p></div></div>`; }
+  if (k === 'letter') return `<div class="pv-letter"><p class="pv-right">${esc(f.date || '')}</p><p>${esc(f.greeting || 'Dear ...,')}</p><p>${nl(f.body) || '<i>Your letter</i>'}</p>
+    <p class="pv-right">${esc(f.closing || '')}<br>${esc(f.sign || '')}</p>${pic ? `<img src="${pic}" alt="">` : ''}</div>`;
+  if (k === 'poem') { const lines = (f.lines || '').split('\n'), ac = (f.ptype || 'acrostic') === 'acrostic', word = (f.word || '').replace(/[^A-Za-z]/g, '').toUpperCase();
+    const rows = ac && word ? [...word].map((L, i) => { const ln = (lines[i] || '').trim(); return `<div><b class="pv-ac">${L}</b>${esc(ln.toUpperCase().startsWith(L) ? ln.slice(1) : ln)}</div>`; }).join('')
+      : lines.map(l => `<div>${esc(l) || '&nbsp;'}</div>`).join('');
+    return `<div class="pv-poem"><h3>${esc(f.title || 'My poem')}</h3>${rows || '<i>Your poem</i>'}${pic ? `<img src="${pic}" alt="">` : ''}</div>`; }
+  return '';
+}
+function pieceView(b) {
+  const u = wUnit(b.unit) || WRITE_UNITS[1], k = pieceKind(b), f = b.f ||= {}, pen = ui.pen ||= { col:PEN_COLORS[0], size:6, erase:false };
+  const fields = PIECE_FIELDS[k].filter(([key]) => !(k === 'poem' && key === 'word' && (f.ptype || 'acrostic') !== 'acrostic'));
+  return `<div class="row between"><button class="ghost" data-act="close-book">← My writing</button><span class="small muted" id="saved">${window.saveFailed ? 'Could not save. This device is out of space.' : 'Saved'}</span></div>
+    <div class="row"><span class="ws-big sm">${u.icon}</span><h2 style="margin:0">${esc(u.name)}</h2></div>
+    <ul class="ws-tips">${u.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    ${k === 'card' ? `<div class="cats" role="group" aria-label="Kind of card">${CARD_TYPES.map(([id, l, e]) => `<button data-act="piece-type" data-id="${id}" aria-pressed="${(f.type || 'birthday') === id}">${e} ${l}</button>`).join('')}</div>` : ''}
+    ${k === 'poem' ? `<div class="cats" role="group" aria-label="Kind of poem">${POEM_TYPES.map(([id, l]) => `<button data-act="piece-ptype" data-id="${id}" aria-pressed="${(f.ptype || 'acrostic') === id}">${l}</button>`).join('')}</div>` : ''}
+    <div class="piece-grid"><div class="piece-form">
+      ${fields.map(([key, label, ph, type]) => `<label class="field">${label}${type === 'textarea'
+        ? `<textarea data-wf="${key}" rows="${key === 'story' || key === 'body' || key === 'lines' || key === 'inside' ? 7 : 3}" placeholder="${esc(ph)}">${esc(f[key] || '')}</textarea>`
+        : `<input data-wf="${key}" value="${esc(f[key] ?? (key === 'date' ? new Date().toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' }) : ''))}" placeholder="${esc(ph)}" maxlength="120">`}</label>`).join('')}
+      <div class="talk-help small">${talkTips()}</div>
+      <button class="${ui.pieceDraw ? '' : 'primary'}" data-act="piece-draw">${ICON.write} ${ui.pieceDraw ? 'Done drawing' : (b.drawings || [])[0] ? 'Change my picture' : k === 'card' ? 'Draw the front picture' : 'Draw a picture'}</button>
+      ${ui.pieceDraw ? `<div class="draw-wrap">${drawTools(pen)}<canvas id="draw-cv" class="paper" aria-label="Picture. Draw with your pen, finger or mouse."></canvas></div>` : ''}
+    </div><div class="piece-side"><span class="eyebrow">How it looks</span><div id="piece-preview">${piecePreview(b)}</div></div></div>
+    ${writeDoneRow(b)}
+    <div class="row"><button class="ghost danger" data-act="del-book">${ui.confirm === 'book' ? 'Delete this piece?' : 'Delete'}</button></div>`;
+}
+document.addEventListener('input', e => {
+  const key = e.target.dataset?.wf; if (!key) return; const b = S.books.find(x => x.id === ui.book); if (!b) return;
+  b.f ||= {}; b.f[key] = e.target.value; b.title = pieceTitle(b); touch(b);
+  const pv = document.getElementById('piece-preview'); if (pv) pv.innerHTML = piecePreview(b);
+});
+function writePicker() {
+  if (!S.kids.length) return '';
+  return `<div class="card"><h3>Writing sessions</h3><p class="small muted">Kids write ${WRITE_NEED} pieces in each session, then the next kind of writing opens. You can move a kid to any session.</p>
+    ${S.kids.map(k => `<label class="field" style="max-width:420px">${esc(k.name)}<select data-wsess="${k.id}">${WRITE_UNITS.map((u, i) => `<option value="${i}" ${wCur(k.id) === i ? 'selected' : ''}>${i + 1}. ${esc(u.name)}</option>`).join('')}</select></label>`).join('')}</div>`;
+}
+document.addEventListener('change', e => { const k = e.target.dataset?.wsess; if (!k) return; S.wsess ||= {}; S.wsess[k] = +e.target.value; save(); render(); });
+const WRITE_ACTS = {
+  'w-unit': id => { ui.wFilter = id; },
+  'w-filter': id => { ui.wFilter = id; },
+  'new-piece': id => { const u = wUnit(id); if (!u) return;
+    const b = { id:uid(), kidId:ui.kid, unit:u.id, kind:u.kind, title:'', color:u.color, pages:u.kind === 'book' ? u.prompts.map(() => '') : [''], f:{}, updated:Date.now() };
+    S.books.push(b); ui.book = b.id; ui.page = 0; ui.bookOpened = Date.now(); ui.pieceDraw = false; ui.coverDraw = false; logEvt(ui.kid, 'write', `Started a new piece: ${u.name}`); save(); },
+  'piece-draw': () => { ui.pieceDraw = !ui.pieceDraw; ui.page = 0; },
+  'piece-type': id => { const b = S.books.find(x => x.id === ui.book); b.f ||= {}; b.f.type = id; b.title = pieceTitle(b); touch(b); },
+  'piece-ptype': id => { const b = S.books.find(x => x.id === ui.book); b.f ||= {}; b.f.ptype = id; touch(b); },
+  'piece-done': () => { const b = S.books.find(x => x.id === ui.book); if (!b || !pieceReady(b)) return; const u = wUnit(b.unit), before = wDone(ui.kid, b.unit);
+    b.done = true; b.title = b.kind && b.kind !== 'book' ? pieceTitle(b) : b.title; touch(b);
+    logEvt(ui.kid, 'write', `Finished a piece: ${u.name}, "${pieceTitle(b)}"`);
+    if (before + 1 === WRITE_NEED) { logEvt(ui.kid, 'write', `Finished the writing session: ${u.name}!`); ui.wCelebrate = u.id; } save(); },
+};
+// Stickers, coins and stamps for writing sessions
+BADGES.push(
+  { id:'piece1',  name:'Published!',     cat:'write', color:'#3d6df2', how:'Finish a piece in a writing session', test:k => k.piecesDone >= 1 },
+  { id:'sess1',   name:'Session Star',   cat:'write', color:'#1f9a63', how:'Finish a writing session (10 pieces)', test:k => k.sessionsDone >= 1 },
+  { id:'sess4',   name:'Writing Pro',    cat:'write', color:'#e8690f', how:'Finish 4 writing sessions',           test:k => k.sessionsDone >= 4 },
+  { id:'sessall', name:'Master Writer',  cat:'write', color:'#7a3fb8', how:'Finish every writing session',        test:k => k.sessionsDone >= WRITE_UNITS.length });
+Object.assign(STICKER_ART, { piece1:'🗞️', sess1:'🏅', sess4:'🖋️', sessall:'👑' });
+COIN_RATES.push(['piecesDone', 5, 'finished writing piece'], ['sessionsDone', 25, 'writing session']);
+const _kidStatsW = kidStats;
+kidStats = function (id) { const k = _kidStatsW(id);
+  return Object.assign(k, { piecesDone:S.books.filter(b => b.kidId === id && b.unit && b.done).length, sessionsDone:WRITE_UNITS.filter(u => wDone(id, u.id) >= WRITE_NEED).length }); };
+const _stampListW = stampList;
+stampList = function (kidId) { const out = _stampListW(kidId);
+  WRITE_UNITS.forEach(u => { if (wDone(kidId, u.id) >= WRITE_NEED) out.push({ icon:u.icon, top:'WRITING', label:u.name, color:u.color }); }); return out; };
+
+/*WRITE-END*/
 function header() {
   return `<header>
     <div class="brand"><div class="brand-mark" aria-hidden="true">K</div>
@@ -4089,6 +4297,7 @@ function grownView() {
       <span><b>Lessons first.</b> Choice Time also waits for one Science lesson and one Social Studies lesson each day. This only counts subjects where you picked a topic below.</span></label>
     ${sciPicker('science')}
     ${sciPicker('social')}
+    ${writePicker()}
     <div class="list"><b>How hard is the math in Balloon Pop?</b><span class="small muted">Pick any level for each kid. It does not have to match their grade.</span>
       <div class="row">${S.kids.map(k => `<label class="field">${esc(k.name)}<select data-gamelevel="${k.id}">
         <option value="" ${!S.gameLevel?.[k.id] ? 'selected' : ''}>Same as their grade (${gradeName(k.grade)})</option>
@@ -4138,7 +4347,7 @@ function kidsView() {
   const todo = S.assignments.filter(a => a.kidId === kid.id && !status(a).done).length;
   let body = '';
   if (ui.tab === 'math') body = ui.work ? workView() : mathList(kid);
-  if (ui.tab === 'write') body = ui.book ? editorView() : writeList(kid);
+  if (ui.tab === 'write') { const wb = ui.book && S.books.find(x => x.id === ui.book); if (ui.book && !wb) ui.book = null; body = wb ? (pieceKind(wb) === 'book' ? editorView() : pieceView(wb)) : writeHome(kid); }
   if (ui.tab === 'read') body = ui.reading ? readerView() : shelfView();
   const locked = gamesLocked(kid.id), inChoice = CHOICE_TABS.includes(ui.tab);
   if (ui.tab === 'science' || ui.tab === 'social') body = ui.sci ? sciView() : sciHome(kid);
@@ -4268,15 +4477,15 @@ function editorView() {
   ui.page = Math.min(ui.page, b.pages.length - 1);
   const mode = ui.edMode || 'draw', pen = ui.pen || { col:PEN_COLORS[0], size:6, erase:false };
   ui.pen = pen;
-  return `<div class="row between"><button class="ghost" data-act="close-book">← My books</button><span class="small muted" id="saved">${window.saveFailed ? 'Could not save. This device is out of space.' : 'Saved'}</span></div>
-    <label class="field">Book title<input id="ed-title" class="title-in" value="${esc(b.title)}" placeholder="My amazing book" maxlength="80"></label>
+  return `<div class="row between"><button class="ghost" data-act="close-book">← My writing</button><span class="small muted" id="saved">${window.saveFailed ? 'Could not save. This device is out of space.' : 'Saved'}</span></div>
+    <label class="field">Book title<input id="ed-title" class="title-in" value="${esc(b.title)}" placeholder="${esc(wUnit(b.unit)?.title || 'My amazing book')}" maxlength="80"></label>
     <div class="row"><span class="eyebrow">Cover color</span><div class="swatches">${COLORS.map(c=>`<button class="swatch" style="--c:${c}" data-act="color" data-id="${c}" aria-label="Cover color" aria-pressed="${c===b.color}"></button>`).join('')}</div></div>
     <div class="cover-row">
       <div class="cover mini" style="--c:${b.color}">${b.coverImg ? `<img class="cover-art" src="${b.coverImg}" alt="">` : ''}<h3>${esc(b.title || 'Untitled')}</h3></div>
       <div class="list"><span class="eyebrow">Cover picture</span>
         <button class="${ui.coverDraw ? '' : 'primary'}" data-act="cover-draw">${ICON.write} ${ui.coverDraw ? 'Done drawing the cover' : b.coverImg ? 'Change my cover drawing' : 'Draw my cover'}</button></div></div>
     ${ui.coverDraw ? `<div class="draw-wrap">${drawTools(pen)}<canvas id="draw-cv" class="paper cover-paper" aria-label="Cover drawing. Draw with your pen, finger or mouse."></canvas></div>` : `
-    <div class="row between"><span class="eyebrow">Page ${ui.page+1}</span>
+    ${writeBookHelp(b)}<div class="row between"><span class="eyebrow">Page ${ui.page+1}</span>
       <div class="cats" role="group" aria-label="How to write"><button data-act="ed-mode" data-id="draw" aria-pressed="${mode==='draw'}">${ICON.write} Write by hand</button><button data-act="ed-mode" data-id="type" aria-pressed="${mode==='type'}">Type or talk</button></div></div>
     ${mode === 'draw' ? `<div class="draw-wrap">
         ${drawTools(pen)}
@@ -4288,6 +4497,7 @@ function editorView() {
         <textarea id="ed-page" class="page" aria-label="Page ${ui.page+1} words" placeholder="Once upon a time…">${esc(b.pages[ui.page])}</textarea>
         ${(b.drawings||[])[ui.page] ? '<p class="small muted">This page also has a drawing. Tap Write by hand to see it.</p>' : ''}`}
     `}
+    ${writeDoneRow(b)}
     <div class="row between">
       <div class="row"><button data-act="page" data-id="-1" ${ui.page===0?'disabled':''}>← Back</button>
         <span class="pageno">${ui.page+1} of ${b.pages.length}</span>
@@ -4347,7 +4557,7 @@ function shelfView() {
       <p class="muted small">Read a book to the last page to get reading stickers and a stamp.</p>
       <div class="shelf">${list.map(cover).join('')}</div>`;
   }
-  const books = S.books.filter(b => (shelf === 'mine' ? b.kidId === ui.kid : true) && hasContent(b)).sort((a, b) => b.updated - a.updated);
+  const books = S.books.filter(b => (shelf === 'mine' ? b.kidId === ui.kid : true) && hasContent(b) && pieceKind(b) === 'book').sort((a, b) => b.updated - a.updated);
   return `<div class="row between"><h2>The bookshelf</h2></div>${tabs}
     <p class="muted small">${shelf === 'mine' ? 'Books you wrote. To change one, go to the Write tab.' : 'Books written by everyone in the family.'}</p>
     ${books.length ? `<div class="shelf">${books.map(cover).join('')}</div>` : `<div class="empty">No books here yet. Write one in the Write tab!</div>`}`;
@@ -4639,7 +4849,7 @@ const acts = {
   next: () => { ui.fb = null; },
   'new-book': () => { const b = { id:uid(), kidId:ui.kid, title:'', color:pick(COLORS), pages:[''], updated:Date.now() }; S.books.push(b); save(); ui.book = b.id; ui.page = 0; ui.bookOpened = Date.now(); },
   'edit-book': id => { ui.book = id; ui.page = 0; ui.confirm = null; ui.bookOpened = Date.now(); },
-  'close-book': () => { stopTalk(); ui.talkMsg = ''; leaveBook(); ui.confirm = null; ui.coverDraw = false; },
+  'close-book': () => { stopTalk(); ui.talkMsg = ''; leaveBook(); ui.confirm = null; ui.coverDraw = false; ui.pieceDraw = false; },
   report: id => { ui.report = id; ui.confirm = null; },
   'close-report': () => { ui.report = null; },
   color: id => { const b = S.books.find(x=>x.id===ui.book); b.color = id; touch(b); },
@@ -4686,7 +4896,7 @@ const acts = {
   'game-next': () => { ui.play.level++; },
   'game-levels': () => { ui.play = null; running = null; }
 };
-Object.assign(acts, SCI_ACTS, ART_ACTS, FUN_ACTS, MORE_ACTS, LANG_ACTS);
+Object.assign(acts, SCI_ACTS, ART_ACTS, FUN_ACTS, MORE_ACTS, LANG_ACTS, WRITE_ACTS);
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   e.preventDefault(); ui.flash = null; acts[b.dataset.act]?.(b.dataset.id); render();
