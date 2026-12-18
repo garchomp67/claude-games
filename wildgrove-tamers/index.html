@@ -197,7 +197,7 @@ canvas#screen:focus{outline:none}
         <span></span><button type="button" data-d="down" aria-label="Down">▼</button><span></span>
       </div>
       <div class="status">
-        <div class="counts"><span class="coin" id="coinCount">Coins 0</span><span id="orbCount">Orbs 0</span><span id="berryCount">Berries 0</span><span id="badgeCount">Badges 0/9</span><span id="dmaxCount" style="background:#ffd0dd">Dynamax 0/30 · G-Max 0/10 · Eternamax 0/5</span><span class="coin" id="keyCount" hidden>Keys 0</span><span class="coin" id="megaCount" hidden>Mega Stones 0</span><button type="button" class="logbtn" id="teamChip" hidden aria-expanded="false" aria-controls="goalsDeck"></button><button type="button" class="logbtn" id="dexCount" aria-expanded="false" aria-controls="dex">Grove Log 0/605</button><button type="button" class="logbtn" id="eventsBtn" aria-expanded="false" aria-controls="eventsDeck">Events</button><button type="button" class="logbtn" id="mapBtn" aria-pressed="false">Big map</button><button type="button" class="logbtn" id="friendsBtn" aria-expanded="false" aria-controls="friendsDeck">Friends</button><button type="button" class="logbtn" id="boxBtn" aria-expanded="false" aria-controls="boxDeck">Team &amp; Box</button><button type="button" class="logbtn" id="typeBtn" aria-expanded="false" aria-controls="typeChart">Type chart</button></div>
+        <div class="counts"><span class="coin" id="coinCount">Coins 0</span><span id="orbCount">Orbs 0</span><span id="berryCount">Berries 0</span><span id="badgeCount">Badges 0/9</span><span id="dmaxCount" style="background:#ffd0dd">Dynamax 0/30 · G-Max 0/10 · Eternamax 0/5 · Masters 0/12</span><span class="coin" id="keyCount" hidden>Keys 0</span><span class="coin" id="megaCount" hidden>Mega Stones 0</span><button type="button" class="logbtn" id="teamChip" hidden aria-expanded="false" aria-controls="goalsDeck"></button><button type="button" class="logbtn" id="dexCount" aria-expanded="false" aria-controls="dex">Grove Log 0/605</button><button type="button" class="logbtn" id="eventsBtn" aria-expanded="false" aria-controls="eventsDeck">Events</button><button type="button" class="logbtn" id="mapBtn" aria-pressed="false">Big map</button><button type="button" class="logbtn" id="friendsBtn" aria-expanded="false" aria-controls="friendsDeck">Friends</button><button type="button" class="logbtn" id="boxBtn" aria-expanded="false" aria-controls="boxDeck">Team &amp; Box</button><button type="button" class="logbtn" id="typeBtn" aria-expanded="false" aria-controls="typeChart">Type chart</button></div>
         <div class="team" id="team"></div>
         <p class="hint" id="hint">Walk into the dark tall grass to find wild creatures. The blue spring heals your team.</p>
       </div>
@@ -269,7 +269,7 @@ canvas#screen:focus{outline:none}
     <div class="tchart"><table id="typeTable"><thead><tr><th>Type</th><th>Strong against</th><th>Weak against</th></tr></thead><tbody></tbody></table></div>
   </section>
 
-  <p class="help">Move with the arrow keys, <kbd>WASD</kbd>, or the pad. Tap the little map in the corner (or press <kbd>M</kbd>) to see the whole world. Follow the dirt paths through gaps in the trees to reach new areas; the minimap shows where you are. Weaken a wild creature before throwing an orb to raise your catch odds. Step into a gym's door to challenge its leader, or climb down the hole beside it to explore the caves. Step into a purple teleport hole to travel anywhere fast. Walk into a trainer with a red ! to battle for coins, then spend them at the blue-striped shops. Walk into a crystal to smash it for coins. Watch for tiny twinkles on the ground: hidden items (even Mega Stones!) are waiting to be found. Swim in lakes and ponds to find water creatures. Walk into a lava pool in Ember Hollow and its bubbles will teleport you to Lava Island. Climb Frostspire Mountain on Crystal Peak to reach a legendary at the top. Win all 9 badges to open the BOSS building in Sunny Meadow. Walk into a glowing Wonder Orb to see what pops out (they come back every day). Check the Events calendar for outbreaks, giant gyms and visiting mythicals. Look for the 30 red Dynamax Gyms, 10 gold Gigantamax Gyms, 5 purple Eternamax Gyms and the Electro Gym on Crystal Peak too: in any gym battle you can make one creature GIANT for 3 turns!</p>
+  <p class="help">Move with the arrow keys, <kbd>WASD</kbd>, or the pad. Tap the little map in the corner (or press <kbd>M</kbd>) to see the whole world. Follow the dirt paths through gaps in the trees to reach new areas; the minimap shows where you are. Weaken a wild creature before throwing an orb to raise your catch odds. Step into a gym's door to challenge its leader, or climb down the hole beside it to explore the caves. Step into a purple teleport hole to travel anywhere fast. Walk into a trainer with a red ! to battle for coins, then spend them at the blue-striped shops. Walk into a crystal to smash it for coins. Watch for tiny twinkles on the ground: hidden items (even Mega Stones!) are waiting to be found. Swim in lakes and ponds to find water creatures. Walk into a lava pool in Ember Hollow and its bubbles will teleport you to Lava Island. Climb Frostspire Mountain on Crystal Peak to reach a legendary at the top. Win all 9 badges to open the BOSS building in Sunny Meadow. Walk into a glowing Wonder Orb to see what pops out (they come back every day). Check the Events calendar for outbreaks, giant gyms and visiting mythicals. Look for the 30 red Dynamax Gyms, 10 gold Gigantamax Gyms, 5 purple Eternamax Gyms, 12 Master Gyms (one for each type) and the Electro Gym on Crystal Peak too: in any gym battle you can make one creature GIANT for 3 turns!</p>
 </div>
 
 <script>/* QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license */
@@ -811,6 +811,23 @@ const DGYMS = ["Max Maxine", "Giga Gus", "Titan Tess", "Colossus Cole", "Mega Mi
 ["Eterna Eve", "Eterna Ezra", "Eterna Elsa", "Eterna Enzo", "Eterna Ember"].forEach((leader, i) => DGYMS.push({id: 'emax' + (i + 1), dmax: true, kind: 'e', num: i + 1, leader, type: DGYM_TYPES[(i*5 + 7) % DGYM_TYPES.length], badge: `Eternamax Badge ${i + 1}`, lv: 650 + i*60, size: 5, team: [], intro: 'Welcome to an Eternamax Gym. EVERY one of my creatures is Eternamaxed!'}));
 DGYMS.push({id: 'electro', dmax: true, kind: 'x', num: 1, leader: 'Electro Master Volt', type: 'SPARK', badge: 'Electro Crown', lv: 1000, size: 1, team: [['electrogon', 1000]], zone0: 8,
   intro: 'This is the Electro Gym, the strongest gym in Wildgrove. My Electrogon is a Level 1000 legendary, stronger than any Eternamax gym. Only a very strong team can win!'});
+/* Master Gyms: like the Electro Gym, one for every other type */
+[{id: 'master_ember', type: 'EMBER', leader: "Fire Master Blaze", sp: 'solarion', label: 'FIRE', top: false},
+ {id: 'master_tide', type: 'TIDE', leader: "Water Master Marina", sp: 'abyssalor', label: 'WATER', top: false},
+ {id: 'master_bloom', type: 'BLOOM', leader: "Leaf Master Ivy", sp: 'verdantus', label: 'LEAF', top: false},
+ {id: 'master_stone', type: 'STONE', leader: "Stone Master Rocco", sp: 'bastionyx', label: 'STONE', top: false},
+ {id: 'master_gale', type: 'GALE', leader: "Wind Master Gale", sp: 'tempestra', label: 'WIND', top: false},
+ {id: 'master_frost', type: 'FROST', leader: "Ice Master Yuki", sp: 'frostmaw', label: 'ICE', top: false},
+ {id: 'master_shade', type: 'SHADE', leader: "Shadow Master Nyx", sp: 'nocturnix', label: 'SHADOW', top: false},
+ {id: 'master_plain', type: 'PLAIN', leader: "Plain Master Pat", sp: 'cosmora', label: 'PLAIN', top: false},
+ {id: 'master_lava', type: 'LAVA', leader: "Lava Master Magma", sp: 'infernagon', label: 'LAVA', top: false},
+ {id: 'master_silver', type: 'SILVER', leader: "Silver Master Sterling", sp: 'mercurex', label: 'SILVER', top: true},
+ {id: 'master_gold', type: 'GOLD', leader: "Gold Master Midas", sp: 'goldrion', label: 'GOLD', top: true},
+ {id: 'master_dragon', type: 'DRAGON', leader: "Dragon Master Draco", sp: 'drakonyx', label: 'DRAGON', top: true}].forEach((m, i) => {
+  const lv = m.top ? 700 : 500;
+  DGYMS.push({id: m.id, dmax: true, kind: 'x', master: true, num: i + 1, leader: m.leader, type: m.type, label: m.label, top: m.top, badge: `${m.label.charAt(0) + m.label.slice(1).toLowerCase()} Master Crown`, lv, size: 1, team: [[m.sp, lv]], zone0: i % 9,
+    coins: m.top ? 40000 : 20000, intro: m.top ? 'This is one of the 3 strongest Master Gyms. My legendary is Eternamaxed. Only a very strong team can win!' : 'Welcome to my Master Gym. My legendary is Eternamaxed with 4 times its HP!'});
+});
 (() => {
   const R = mulberry32(4242), seen = new Uint8Array(MW*MH), q = [START[0], START[1]];
   seen[START[1]*MW + START[0]] = 1;
@@ -2149,8 +2166,8 @@ function drawGym(gym, t) {
   const pulse = 1 + Math.sin(t/300)*0.08;
   ctx.fillStyle = '#f3efe6'; ctx.beginPath(); ctx.arc(X + w/2, Y + 19, 10*pulse, 0, Math.PI*2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = won ? '#f2a541' : col; ctx.font = '700 12px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(won ? '★' : gym.kind === 'x' ? '⚡' : gym.dmax ? String(gym.num) : (gym.champion ? '♛' : 'G'), X + w/2, Y + 20); ctx.textAlign = 'left';
-  if (gym.dmax) { ctx.fillStyle = `rgb(${kc})`; ctx.font = '700 9px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.fillText({g: 'G-MAX', e: 'ETERNAMAX', x: 'ELECTRO'}[gym.kind] || 'DYNAMAX', X + w/2, Y + 38); ctx.textAlign = 'left'; }
+  ctx.fillText(won ? '★' : gym.master ? '♛' : gym.kind === 'x' ? '⚡' : gym.dmax ? String(gym.num) : (gym.champion ? '♛' : 'G'), X + w/2, Y + 20); ctx.textAlign = 'left';
+  if (gym.dmax) { ctx.fillStyle = `rgb(${kc})`; ctx.font = '700 9px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.fillText((gym.label || {g: 'G-MAX', e: 'ETERNAMAX', x: 'ELECTRO'}[gym.kind]) || 'DYNAMAX', X + w/2, Y + 38); ctx.textAlign = 'left'; }
 }
 function drawShop(sh, t) {
   const X = sh.x*TS, Y = sh.y*TS, w = 3*TS;
@@ -2412,7 +2429,7 @@ function drawBattle(t) {
   const shake = who => (B.shake && B.shake.who === who && performance.now() < B.shake.until) ? Math.sin(performance.now()/25)*6 : 0;
   const flashOn = who => B.shake && B.shake.who === who && performance.now() < B.shake.until && Math.floor(performance.now()/70) % 2 === 0;
   const me = S.party[B.act];
-  const GK = {d: [1.4, '232,40,90'], g: [1.5, '242,170,40'], e: [1.6, '150,40,200'], x: [1.6, '255,230,40']}, gk = m => GK[m.maxKind || 'd'];
+  const GK = {d: [1.4, '232,40,90'], g: [1.5, '242,170,40'], e: [1.6, '150,40,200'], x: [1.6, '255,230,40'], t: [1.6, '255,90,30']}, gk = m => GK[m.maxKind || 'd'];
   const giant = (m, x, y, r) => { if (!m || !m.dmax) return; const c = gk(m)[1], g = ctx.createRadialGradient(x, y, r*0.3, x, y, r*2.4); g.addColorStop(0, `rgba(${c},.6)`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r*2.4, 0, Math.PI*2); ctx.fill(); };
   if (!B.hideFoe) giant(B.foe, 350, 120, 42*1.4);
   if (!B.hideFoe && !flashOn('foe')) drawMon(ctx, B.foe.sp, 350 + shake('foe'), B.foe.dmax ? 118 : 130, B.foe.dmax ? 42*gk(B.foe)[0]*(SP[B.foe.sp].legend ? 0.72 : 1) : 42, -1, t);
@@ -2639,7 +2656,7 @@ function renderStatus() {
   $('#berryCount').textContent = 'Berries ' + (S.berries + S.superb);
   $('#badgeCount').textContent = 'Badges ' + S.badges.length + '/' + GYMS.length;
   { const b = S.dbadges || [], n = k => DGYMS.filter(g => (g.kind || 'd') === k).length, h = k => DGYMS.filter(g => (g.kind || 'd') === k && b.includes(g.id)).length;
-    $('#dmaxCount').textContent = `Dynamax ${h('d')}/${n('d')} · G-Max ${h('g')}/${n('g')} · Eternamax ${h('e')}/${n('e')}${b.includes('electro') ? ' · ⚡' : ''}`; }
+    $('#dmaxCount').textContent = `Dynamax ${h('d')}/${n('d')} · G-Max ${h('g')}/${n('g')} · Eternamax ${h('e')}/${n('e')}${b.includes('electro') ? ' · ⚡' : ''} · Masters ${DGYMS.filter(g => g.master && b.includes(g.id)).length}/12`; }
   $('#keyCount').hidden = !S.bossWon; $('#keyCount').textContent = 'Keys ' + S.keys;
   $('#megaCount').hidden = !stoneCount(); $('#megaCount').textContent = 'Mega Stones ' + stoneCount();
   $('#dexCount').textContent = 'Grove Log ' + S.caught.length + '/' + TOTAL_SPECIES;
@@ -3126,7 +3143,8 @@ async function startGymBattle(gym) {
   await say(`${gym.leader}: "${again ? 'Back for a rematch? I won\'t go easy!' : gym.intro}"`, 2200);
   await say(`${gym.leader} has ${team.length} strong creatures. You can't run or catch here!`, 1800);
   await say({g: 'This is a Gigantamax battle! You can Gigantamax one creature once. The leader will Gigantamax their last creature!', e: 'This is an Eternamax battle! Every leader creature is Eternamaxed. You can Eternamax one of yours once!',
-    x: 'This is the Electro Gym! Electrogon is Eternamaxed with 4 times its HP. You can Eternamax one of yours once!'}[gym.kind] || ((!gym.dmax && !gym.boss && eventToday().k === 'giantgyms') ? 'Giant Gym Weekend! EVERY leader creature is Dynamaxed! You can make one of yours GIANT once!' : 'This is a Dynamax battle! You can make one creature GIANT once. The leader will Dynamax their last creature!'), 2200);
+    m: 'This is a Master Gym! The leader\'s legendary is Eternamaxed. You can Eternamax one of yours once!',
+    x: 'This is the Electro Gym! Electrogon is Eternamaxed with 4 times its HP. You can Eternamax one of yours once!'}[gym.master ? 'm' : gym.kind] || ((!gym.dmax && !gym.boss && eventToday().k === 'giantgyms') ? 'Giant Gym Weekend! EVERY leader creature is Dynamaxed! You can make one of yours GIANT once!' : 'This is a Dynamax battle! You can make one creature GIANT once. The leader will Dynamax their last creature!'), 2200);
   B.hideFoe = false; await say(`${gym.leader} sent out ${nm(team[0])} (Lv${team[0].lv})!`, 1100);
   await foeDmax();
   B.hideMe = false; await say(`Go, ${nm(S.party[B.act])}!`, 700);
@@ -3166,9 +3184,9 @@ async function attack(att, def, mv, attIsMe) {
 }
 
 /* Dynamax: a creature grows GIANT for 3 turns. Its HP doubles and its moves become Max moves. Only in gym battles. */
-function maxMult(m) { return {g: 2.5, e: 3, x: 4}[m.maxKind] || 2; }
+function maxMult(m) { return {g: 2.5, e: 3, x: 4, t: 5}[m.maxKind] || 2; }
 const MAX_WORD = {d: 'Dynamax', g: 'Gigantamax', e: 'Eternamax', x: 'Eternamax'};
-const maxMove = (mv, kind) => kind === 'g' ? {n: 'G-Max ' + TYPES[mv.t].n, t: mv.t, p: Math.max(120, Math.round(mv.p*1.6)), a: 1}
+const maxMove = (mv, kind) => kind === 't' ? {n: 'Eternal ' + TYPES[mv.t].n, t: mv.t, p: Math.max(160, Math.round(mv.p*2)), a: 1} : kind === 'g' ? {n: 'G-Max ' + TYPES[mv.t].n, t: mv.t, p: Math.max(120, Math.round(mv.p*1.6)), a: 1}
   : (kind === 'e' || kind === 'x') ? {n: 'Eternal ' + TYPES[mv.t].n, t: mv.t, p: Math.max(140, Math.round(mv.p*1.8)), a: 1}
   : {n: 'Max ' + TYPES[mv.t].n, t: mv.t, p: Math.max(100, Math.round(mv.p*1.4)), a: 1};
 function undmax(m) { if (!m || !m.dmax) return; const k = maxMult(m); delete m.dmax; delete m.maxKind; if (m.hp > 0) m.hp = Math.max(1, Math.ceil(m.hp/k)); }
@@ -3189,7 +3207,7 @@ async function foeDmax() {
   const kind = tr.gym.kind || 'd', all = kind === 'e' || kind === 'x' || (!tr.gym.dmax && !tr.gym.boss && eventToday().k === 'giantgyms');
   if (!all && tr.idx !== tr.team.length - 1) return;
   await say(`${tr.name} ${{d: 'Dynamaxed', g: 'Gigantamaxed', e: 'Eternamaxed', x: 'Eternamaxed'}[kind]} ${nm(B.foe)}! It grew GIANT!`, 1600);
-  makeGiant(B.foe, kind, kind === 'd' ? 3 : 99);
+  makeGiant(B.foe, tr.gym.top ? 't' : kind, kind === 'd' ? 3 : 99);
 }
 async function dmaxTick() {
   for (const [m, mine] of [[S.party[B.act], true], [B.foe, false]]) {
@@ -3286,18 +3304,18 @@ async function winDGym(gym) {
   const first = !S.dbadges.includes(gym.id);
   await say(`You beat ${gym.leader}!`, 1200);
   await say(`${gym.leader}: "${gym.num === 30 ? 'You beat the biggest giants in Wildgrove. You are the Dynamax Champion!' : 'What a giant battle! You earned this!'}"`, 2000);
-  const coins = ({g: 3000 + gym.num*500, e: 10000 + gym.num*2000, x: 50000}[gym.kind] || (400 + gym.num*100)) * (first ? 1 : 0.5);
+  const coins = ({g: 3000 + gym.num*500, e: 10000 + gym.num*2000, x: gym.coins || 50000}[gym.kind] || (400 + gym.num*100)) * (first ? 1 : 0.5);
   S.coins += coins; S.great += 3;
   if (first) {
     S.dbadges.push(gym.id); await say(`You earned the ${gym.badge}!`, 1500);
-    if (gym.kind === 'x') {
+    if (gym.id === 'electro') {
       S.party.forEach(m => { m.lv += 100; m.moves = movesFor(m.sp, m.lv); m.hp = stats(m).hp; });
       await say('Your whole team got 100 levels stronger!', 1800);
       const eg = makeMon('electrogon', 1000); markCaught('electrogon');
       if (S.party.length < 6) S.party.push(eg); else S.box.push(eg);
       await say(`Electrogon wants to join you! It joined your ${S.party.includes(eg) ? 'team' : 'Grove Box'}!`, 2000);
     }
-    if ((gym.kind === 'g' || gym.kind === 'e') || (!gym.kind && gym.num % 5 === 0)) { const off = {g: 6, e: 16}[gym.kind] || 0; const sk = CRYSTAL_STONES[(off + (gym.kind ? gym.num - 1 : gym.num / 5 - 1)) % CRYSTAL_STONES.length]; giveStone(sk); await say(`You got the ${stoneName(sk)}! It lets ${SP[sk].n} Mega Evolve.`, 1800); }
+    if ((gym.kind === 'g' || gym.kind === 'e' || gym.master) || (!gym.kind && gym.num % 5 === 0)) { const off = gym.master ? 22 : {g: 6, e: 16}[gym.kind] || 0; const sk = CRYSTAL_STONES[(off + (gym.kind ? gym.num - 1 : gym.num / 5 - 1)) % CRYSTAL_STONES.length]; giveStone(sk); await say(`You got the ${stoneName(sk)}! It lets ${SP[sk].n} Mega Evolve.`, 1800); }
   }
   await say(`You got ${coins} coins and 3 Great Orbs.`, 1300);
   renderStatus();
@@ -3819,6 +3837,12 @@ TPL_SRC.unshift("^You earned the (.+)!$"); I18N.hant.tpl.unshift("你得到了$1
 TPL_SRC.unshift("^Electrogon wants to join you! It joined your (.+)!$"); I18N.hant.tpl.unshift("電光龍想加入你！牠加入了你的$1！"); I18N.hans.tpl.unshift("电光龙想加入你！牠加入了你的$1！");
 TPL_SRC.unshift("^Dynamax (\\d+)/(\\d+) \u00b7 G-Max (\\d+)/(\\d+) \u00b7 Eternamax (\\d+)/(\\d+)(.*)$"); I18N.hant.tpl.unshift("極巨化 $1/$2 · 超極巨化 $3/$4 · 無極巨化 $5/$6$7"); I18N.hans.tpl.unshift("极巨化 $1/$2 · 超极巨化 $3/$4 · 无极巨化 $5/$6$7");
 TPL_SRC.unshift("^(.+): (.+)\\. (.+)$"); I18N.hant.tpl.unshift("$1：$2。$3"); I18N.hans.tpl.unshift("$1：$2。$3");
+I18N.hant.exact["This is one of the 3 strongest Master Gyms. My legendary is Eternamaxed. Only a very strong team can win!"] = "這是最強的 3 座大師道館之一。我的傳說怪獸已經無極巨化了。只有非常強的隊伍才能贏！"; I18N.hans.exact["This is one of the 3 strongest Master Gyms. My legendary is Eternamaxed. Only a very strong team can win!"] = "这是最强的 3 座大师道馆之一。我的传说怪兽已经无极巨化了。只有非常强的队伍才能赢！";
+I18N.hant.exact["Welcome to my Master Gym. My legendary is Eternamaxed with 4 times its HP!"] = "歡迎來到我的大師道館。我的傳說怪獸無極巨化了，HP 有 4 倍！"; I18N.hans.exact["Welcome to my Master Gym. My legendary is Eternamaxed with 4 times its HP!"] = "欢迎来到我的大师道馆。我的传说怪兽无极巨化了，HP 有 4 倍！";
+I18N.hant.exact["This is a Master Gym! The leader's legendary is Eternamaxed. You can Eternamax one of yours once!"] = "這是大師道館！館主的傳說怪獸無極巨化了。你可以讓一隻怪獸無極巨化一次！"; I18N.hans.exact["This is a Master Gym! The leader's legendary is Eternamaxed. You can Eternamax one of yours once!"] = "这是大师道馆！馆主的传说怪兽无极巨化了。你可以让一只怪兽无极巨化一次！";
+TPL_SRC.unshift("^(.+) Master Crown$"); I18N.hant.tpl.unshift("$1大師王冠"); I18N.hans.tpl.unshift("$1大师王冠");
+TPL_SRC.unshift("^(\\w+) Master (\\w+)$"); I18N.hant.tpl.unshift("$1大師 $2"); I18N.hans.tpl.unshift("$1大师 $2");
+TPL_SRC.unshift("^Dynamax (\\d+)/(\\d+) \u00b7 G-Max (\\d+)/(\\d+) \u00b7 Eternamax (\\d+)/(\\d+)(.*) \u00b7 Masters (\\d+)/12$"); I18N.hant.tpl.unshift("極巨化 $1/$2 · 超極巨化 $3/$4 · 無極巨化 $5/$6$7 · 大師 $8/12"); I18N.hans.tpl.unshift("极巨化 $1/$2 · 超极巨化 $3/$4 · 无极巨化 $5/$6$7 · 大师 $8/12");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
