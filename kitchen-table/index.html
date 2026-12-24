@@ -394,6 +394,15 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .mk-b{position:absolute;top:0;height:58%;background:#222;border:none;border-radius:0 0 8px 8px;padding:0;z-index:2;box-shadow:none;min-width:0}.mk-b.hi{background:#f59f00}
 .mk-w:active,.mk-b:active{filter:brightness(.85)}
 .chip-btn{border-radius:999px;padding:6px 12px}.chip-btn[aria-pressed="true"]{background:#5f3dc4;color:#fff;border-color:#5f3dc4}
+
+.cr-pic{width:100%;height:auto;display:block;border-radius:12px}
+.cr-step .cr-pic{margin-bottom:4px}.cr-big{width:100%;max-width:520px;align-self:center}.cr-big .cr-pic{border:3px solid var(--c);box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.mp-sheet{position:relative;align-self:center;max-width:100%;border-radius:12px;overflow:hidden;border:3px solid #7048e8;background:#fff;line-height:0}
+.mp-sheet img{max-width:100%;max-height:60vh;display:block;user-select:none;-webkit-user-select:none}
+.mp-sheet.mark{cursor:crosshair}
+.mp-ring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:5px solid #7048e8;border-radius:50%;background:rgba(112,72,232,.18);box-shadow:0 0 0 4px rgba(255,255,255,.8);transition:left .2s,top .2s;pointer-events:none}
+.mp-dot{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#7048e8;color:#fff;font:700 12px/24px system-ui;text-align:center;pointer-events:none;line-height:24px}
+.mu-thumb{width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid #7048e8}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -5253,64 +5262,156 @@ Object.assign(acts, {
 
 /*REVIEW-END*/
 /*AM-START*/
+/* ---------- 🖼️ A drawn picture for every craft step (no videos) ---------- */
+const CP = {
+  bg: (c = '#fff8ec') => `<rect width="320" height="200" rx="16" fill="${c}"/><rect y="150" width="320" height="50" fill="#e9d8bd"/><rect y="150" width="320" height="4" fill="#d6c09c"/>`,
+  ball: (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="rgba(0,0,0,.18)" stroke-width="2"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .25}" fill="#fff" opacity=".45"/>`,
+  ell: (x, y, rx, ry, c, st = 'rgba(0,0,0,.18)') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" stroke="${st}" stroke-width="2"/>`,
+  rect: (x, y, w, h, c, r = 6, rot = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="rgba(0,0,0,.18)" stroke-width="2" ${rot ? `transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"` : ''}/>`,
+  poly: (pts, c, st = 'rgba(0,0,0,.2)') => `<polygon points="${pts}" fill="${c}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>`,
+  line: (x1, y1, x2, y2, c = '#333', w = 3, dash = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`,
+  path: (d, c = 'none', st = '#333', w = 3, dash = '') => `<path d="${d}" fill="${c}" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`,
+  emo: (x, y, s, ch) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="central">${ch}</text>`,
+  txt: (x, y, s, str, c = '#1d2b4f') => `<text x="${x}" y="${y}" font-size="${s}" font-weight="700" fill="${c}" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif">${str}</text>`,
+  arrow: (x1, y1, x2, y2) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 30} ${x2} ${y2}" fill="none" stroke="#f08c00" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="6" fill="#f08c00"/>`,
+  eye: (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#333" stroke-width="1.5"/><circle cx="${x + r * .25}" cy="${y}" r="${r * .5}" fill="#222"/>`,
+  plate: (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .32}" fill="#fff" stroke="#c9ccd6" stroke-width="3"/><ellipse cx="${x}" cy="${y}" rx="${r * .7}" ry="${r * .2}" fill="none" stroke="#e3e5ec" stroke-width="2"/>`,
+  pots: (x, y) => ['#e03131', '#1c7ed6', '#f59f00', '#2f9e44'].map((c, i) => `<rect x="${x + i * 26}" y="${y}" width="20" height="18" rx="4" fill="#fff" stroke="#999" stroke-width="2"/><rect x="${x + i * 26 + 3}" y="${y + 3}" width="14" height="8" rx="2" fill="${c}"/>`).join(''),
+  bird: (x, y, s, body, beak, eye = true) => `<g transform="translate(${x} ${y}) scale(${s})">${CP.poly('-46,-4 -70,-22 -66,6', body)}${CP.ell(0, 0, 44, 32, body)}${CP.ball(36, -26, 20, body)}${CP.poly('54,-30 72,-24 54,-18', beak)}${eye ? CP.eye(40, -30, 5) : ''}${CP.path('M-14 -6 Q2 14 20 -4', 'none', 'rgba(0,0,0,.25)', 3)}</g>`,
+};
+const svgWrap = inner => `<svg viewBox="0 0 320 200" role="img" class="cr-pic">${inner}</svg>`;
+const CLAY = '#d8c3a5';
+const CRAFT_PICS = {
+  'clay-bird': [
+    () => CP.bg() + CP.ball(60, 115, 30, CLAY) + CP.ball(110, 125, 18, CLAY) + CP.arrow(135, 110, 185, 110) + CP.bird(250, 115, .8, CLAY, CLAY, false) + CP.emo(268, 92, 22, '·') + CP.emo(150, 172, 26, '👐') + CP.txt(85, 40, 15, 'big ball + small ball') + CP.line(282, 60, 300, 40, '#c49a6c', 3),
+    () => CP.bg('#eaf4ff') + CP.rect(40, 20, 120, 110, '#bfe3ff', 6) + CP.line(100, 20, 100, 130, '#fff', 5) + CP.line(40, 75, 160, 75, '#fff', 5) + CP.emo(75, 45, 28, '☀️') + CP.plate(100, 150, 60) + CP.bird(100, 128, .55, CLAY, CLAY) + CP.emo(235, 70, 46, '⏰') + CP.txt(235, 125, 18, 'wait 1 day') + CP.emo(235, 165, 28, '🚫✋'),
+    () => CP.bg() + CP.bird(130, 110, .95, '#4dabf7', '#fcc419') + CP.path('M110 105 Q130 125 150 105', 'none', '#1971c2', 4) + CP.emo(255, 70, 48, '🖌️') + CP.pots(205, 160) + CP.txt(130, 35, 16, 'paint it any colors!'),
+  ],
+  'plate-fish': [
+    () => CP.bg() + `<path d="M120 100 L200 55 A90 90 0 1 0 200 145 Z" fill="#fff" stroke="#c9ccd6" stroke-width="3"/>` + CP.poly('225,100 290,62 290,138', '#fff', '#c9ccd6') + CP.emo(255, 165, 34, '✂️') + CP.txt(255, 45, 15, 'cut a triangle'),
+    () => CP.bg() + `<path d="M100 100 L170 62 A78 78 0 1 0 170 138 Z" fill="#ff922b" stroke="#e8590c" stroke-width="3"/>` + CP.poly('40,100 10,70 10,130', '#ff922b', '#e8590c') + CP.path('M60 70 V130 M85 50 V150 M110 50 V150', 'none', '#fff3bf', 8) + CP.emo(260, 120, 46, '🖍️'),
+    () => CP.bg() + `<path d="M100 100 L170 62 A78 78 0 1 0 170 138 Z" fill="#ff922b" stroke="#e8590c" stroke-width="3"/>` + CP.poly('40,100 10,70 10,130', '#ff922b', '#e8590c') + [[60, 80], [80, 95], [60, 115], [100, 75], [100, 120], [120, 95], [80, 130], [80, 65]].map(([x, y], i) => CP.rect(x - 8, y - 8, 16, 16, ['#4dabf7', '#69db7c', '#da77f2', '#ffd43b'][i % 4], 3)).join('') + CP.eye(138, 80, 12) + CP.txt(250, 60, 15, 'paper scales') + CP.txt(250, 82, 15, '+ a big eye'),
+  ],
+  'salt-dough': [
+    () => CP.bg() + CP.path('M100 110 Q160 185 220 110 Z', '#74c0fc', '#1c7ed6', 3) + CP.ell(160, 110, 60, 12, '#f8f0e3') + CP.txt(60, 45, 14, '1 cup flour') + CP.txt(160, 35, 14, '½ cup salt') + CP.txt(260, 45, 14, '½ cup water') + CP.arrow(60, 55, 130, 100) + CP.arrow(160, 45, 160, 95) + CP.arrow(260, 55, 190, 100) + CP.emo(270, 165, 30, '🥣'),
+    () => CP.bg() + CP.rect(40, 70, 180, 90, '#f8f0e3', 12) + `<path d="M90 90 l9 18 20 3 -15 14 4 20 -18 -10 -18 10 4 -20 -15 -14 20 -3z" fill="#e9dcc8" stroke="#c9b18f" stroke-width="2"/>` + CP.path('M170 100 c-12 -14 -30 0 -18 16 l18 18 18 -18 c12 -16 -6 -30 -18 -16z', '#e9dcc8', '#c9b18f', 2) + `<circle cx="90" cy="98" r="4" fill="#c9b18f"/><circle cx="170" cy="108" r="4" fill="#c9b18f"/>` + CP.line(240, 60, 285, 140, '#ff8787', 8) + CP.txt(262, 45, 14, 'straw hole'),
+    () => CP.bg() + CP.rect(40, 110, 170, 40, '#adb5bd', 6) + `<path d="M75 112 l7 -14 7 14 15 2 -11 10 3 15 -14 -8 -14 8 3 -15 -11 -10z" fill="#f8f0e3"/>` + CP.ell(150, 120, 22, 9, '#f8f0e3') + CP.emo(260, 80, 48, '⏰') + CP.txt(260, 135, 15, 'dry 1 day') + CP.txt(260, 155, 13, 'or a grown-up bakes it'),
+    () => CP.bg('#eefaf0') + CP.line(160, 10, 160, 60, '#c92a2a', 3) + `<path d="M160 58 l14 30 33 5 -24 23 6 33 -29 -16 -29 16 6 -33 -24 -23 33 -5z" fill="#ffd43b" stroke="#f08c00" stroke-width="3"/>` + `<circle cx="150" cy="110" r="5" fill="#e03131"/><circle cx="172" cy="118" r="5" fill="#1c7ed6"/><circle cx="160" cy="135" r="5" fill="#2f9e44"/>` + CP.emo(60, 90, 40, '🎄') + CP.emo(260, 90, 40, '🎁'),
+  ],
+  'rock-bug': [
+    () => CP.bg('#eefaf0') + CP.ell(150, 130, 70, 40, '#adb5bd') + CP.emo(240, 70, 42, '🧼') + CP.emo(90, 60, 28, '💧') + CP.emo(200, 120, 24, '💧') + CP.txt(150, 190, 15, 'smooth, round, clean'),
+    () => CP.bg('#eefaf0') + `<clipPath id="half"><rect x="80" y="70" width="80" height="100"/></clipPath>` + CP.ell(150, 130, 70, 40, '#adb5bd') + `<ellipse cx="150" cy="130" rx="70" ry="40" fill="#e03131" clip-path="url(#half)"/>` + CP.emo(255, 75, 50, '🖌️') + CP.txt(255, 140, 15, 'paint the top red'),
+    () => CP.bg('#eefaf0') + CP.ell(160, 125, 75, 45, '#e03131', '#a61e1e') + CP.ell(90, 125, 26, 28, '#222') + CP.line(160, 82, 160, 168, '#222', 4) + [[130, 105], [190, 105], [125, 145], [195, 145], [160, 125]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#222"/>`).join('') + CP.eye(82, 115, 6) + CP.eye(82, 136, 6) + CP.emo(275, 150, 34, '🌱'),
+  ],
+  'bag-puppet': [
+    () => CP.bg() + CP.rect(40, 30, 90, 130, '#c9a46b', 4) + CP.rect(40, 30, 90, 40, '#b58b4c', 4) + CP.poly('170,60 190,30 210,60', '#8d6e63') + CP.poly('225,60 245,30 265,60', '#8d6e63') + CP.ball(185, 100, 12, '#fff') + CP.ball(225, 100, 12, '#fff') + CP.ell(270, 105, 14, 10, '#333') + CP.path('M180 140 q20 40 40 0 z', '#ff8fab', '#d6336c', 2) + CP.emo(285, 165, 30, '✏️'),
+    () => CP.bg() + CP.rect(110, 30, 100, 140, '#c9a46b', 4) + CP.rect(110, 30, 100, 46, '#b58b4c', 4) + CP.poly('110,40 92,8 132,30', '#8d6e63') + CP.poly('210,40 228,8 188,30', '#8d6e63') + CP.eye(140, 50, 9) + CP.eye(180, 50, 9) + CP.ell(160, 66, 10, 7, '#333') + CP.path('M145 76 q15 36 30 0 z', '#ff8fab', '#d6336c', 2) + CP.emo(265, 120, 36, '🧴'),
+    () => CP.bg('#f3f0ff') + CP.rect(90, 30, 100, 130, '#c9a46b', 4) + CP.rect(90, 30, 100, 46, '#b58b4c', 4) + CP.poly('90,40 72,8 112,30', '#8d6e63') + CP.poly('190,40 208,8 168,30', '#8d6e63') + CP.eye(120, 50, 9) + CP.eye(160, 50, 9) + CP.ell(140, 66, 10, 7, '#333') + CP.path('M125 76 q15 36 30 0 z', '#ff8fab', '#d6336c', 2) + CP.emo(140, 178, 34, '✋') + `<path d="M210 30 h90 a10 10 0 0 1 10 10 v30 a10 10 0 0 1 -10 10 h-70 l-20 14 6 -14 a10 10 0 0 1 -6 -10 v-30 a10 10 0 0 1 10 -10z" fill="#fff" stroke="#5f3dc4" stroke-width="2"/>` + CP.txt(258, 62, 18, 'Woof!', '#5f3dc4'),
+  ],
+  'frog': [
+    () => CP.bg() + CP.rect(60, 40, 110, 110, '#8ce99a', 2) + CP.line(60, 40, 170, 150, '#2b8a3e', 2, '6 5') + CP.line(170, 40, 60, 150, '#2b8a3e', 2, '6 5') + CP.line(60, 95, 170, 95, '#2b8a3e', 2, '6 5') + CP.arrow(185, 95, 225, 95) + CP.poly('240,120 300,120 270,60', '#8ce99a', '#2b8a3e') + CP.txt(160, 185, 14, 'pause after every fold!'),
+    () => CP.bg() + CP.poly('110,60 210,60 160,20', '#8ce99a', '#2b8a3e') + CP.rect(120, 60, 80, 50, '#8ce99a', 2) + CP.path('M120 110 l20 20 20 -20 20 20 20 -20', 'none', '#2b8a3e', 4) + CP.emo(255, 110, 34, '👆') + CP.txt(160, 170, 15, 'zig-zag = springy legs'),
+    () => CP.bg('#eefaf0') + CP.poly('60,150 120,150 110,110 70,110', '#69db7c', '#2b8a3e') + CP.ball(78, 106, 10, '#69db7c') + CP.ball(102, 106, 10, '#69db7c') + CP.eye(78, 106, 5) + CP.eye(102, 106, 5) + CP.path('M120 120 Q190 10 260 120', 'none', '#f08c00', 4, '8 7') + CP.emo(275, 140, 30, '🎯') + CP.txt(190, 185, 15, 'press, slide, JUMP!'),
+  ],
+  'rocket': [
+    () => CP.bg() + CP.rect(80, 40, 50, 110, '#dee2e6', 4) + CP.ell(105, 40, 25, 7, '#ced4da') + CP.arrow(140, 95, 175, 95) + CP.rect(190, 40, 50, 110, '#4dabf7', 4) + CP.emo(275, 160, 30, '🧴') + CP.txt(215, 30, 14, 'wrap paper'),
+    () => CP.bg() + CP.rect(135, 60, 50, 90, '#4dabf7', 4) + CP.poly('130,62 190,62 160,15', '#ff6b6b') + CP.poly('135,150 110,165 135,120', '#ffd43b') + CP.poly('185,150 210,165 185,120', '#ffd43b') + CP.emo(255, 150, 30, '✂️') + CP.txt(160, 190, 14, 'cone nose + 3 fins'),
+    () => CP.bg('#1d2b4f') + [[40, 30], [280, 50], [60, 120], [260, 130], [300, 20]].map(([x, y]) => CP.emo(x, y, 14, '✨')).join('') + CP.rect(135, 55, 50, 90, '#4dabf7', 4) + CP.poly('130,57 190,57 160,10', '#ff6b6b') + CP.poly('135,145 110,160 135,115', '#ffd43b') + CP.poly('185,145 210,160 185,115', '#ffd43b') + CP.ball(160, 85, 11, '#e7f5ff') + CP.path('M145 147 l-5 35 M160 147 v45 M175 147 l5 35', 'none', '#ff922b', 6),
+  ],
+  'mosaic': [
+    () => CP.bg() + CP.rect(40, 30, 140, 120, '#fff', 4) + CP.path('M110 70 c-18 -24 -52 -2 -32 26 l32 32 32 -32 c20 -28 -14 -50 -32 -26z', 'none', '#868e96', 3) + [...Array(12)].map((_, i) => CP.rect(205 + (i % 4) * 22, 50 + Math.floor(i / 4) * 24, 16, 16, ['#e03131', '#1c7ed6', '#f59f00', '#e03131'][i % 4], 2, (i * 17) % 30 - 15)).join(''),
+    () => CP.bg() + CP.rect(60, 30, 200, 130, '#fff', 4) + [...Array(18)].map((_, i) => { const x = 128 + (i % 6) * 12, y = 62 + Math.floor(i / 6) * 13; return CP.rect(x, y, 10, 10, '#e03131', 1); }).join('') + CP.path('M160 70 c-18 -24 -52 -2 -32 26 l32 32 32 -32 c20 -28 -14 -50 -32 -26z', 'none', '#868e96', 3) + CP.emo(285, 150, 30, '🧴'),
+    () => CP.bg() + CP.rect(60, 30, 200, 130, '#fff', 4) + [...Array(16 * 10)].map((_, i) => { const x = 64 + (i % 16) * 12, y = 34 + Math.floor(i / 16) * 12.5, hx = (x + 5 - 160) / 52, hy = -(y + 5 - 92) / 52, inH = (hx * hx + hy * hy - 1) ** 3 - hx * hx * hy ** 3 < 0; return `<rect x="${x}" y="${y}" width="10" height="10" rx="1" fill="${inH ? '#e03131' : '#4dabf7'}"/>`; }).join('') + CP.txt(160, 186, 15, 'like a tile picture!'),
+  ],
+  'bday-card': [
+    () => CP.bg() + CP.rect(60, 40, 100, 120, '#fff', 3) + CP.rect(160, 40, 100, 120, '#f8f9fa', 3) + CP.line(160, 40, 160, 160, '#adb5bd', 2, '5 4') + CP.emo(280, 165, 28, '✏️') + CP.txt(160, 30, 14, 'fold in half'),
+    () => CP.bg() + CP.rect(100, 25, 120, 150, '#fff0f6', 3) + CP.rect(125, 100, 70, 40, '#f783ac', 6) + CP.rect(125, 92, 70, 14, '#fff', 6) + `<rect x="157" y="72" width="6" height="22" fill="#4dabf7"/>` + CP.emo(160, 64, 18, '🔥') + CP.emo(115, 45, 22, '🎈') + CP.emo(205, 45, 22, '🎈') + CP.emo(275, 150, 30, '🖍️'),
+    () => CP.bg() + CP.rect(40, 30, 120, 140, '#fff0f6', 3) + CP.rect(160, 30, 120, 140, '#fff', 3) + CP.txt(220, 70, 15, 'Happy', '#d6336c') + CP.txt(220, 90, 15, 'Birthday!', '#d6336c') + CP.line(185, 115, 255, 115, '#adb5bd', 2) + CP.line(185, 130, 255, 130, '#adb5bd', 2) + CP.txt(220, 155, 13, 'love, me ♥') + CP.emo(100, 100, 40, '🎂'),
+  ],
+  'party-hat': [
+    () => CP.bg() + CP.path('M40 150 L40 40 A110 110 0 0 1 150 150 Z', '#ffe066', '#f08c00', 3) + CP.arrow(160, 100, 200, 100) + CP.poly('215,150 285,150 250,40', '#ffe066', '#f08c00') + CP.emo(120, 175, 24, '✂️'),
+    () => CP.bg() + CP.poly('110,160 210,160 160,30', '#9775fa', '#5f3dc4') + [[150, 80, '#ffd43b'], [170, 110, '#69db7c'], [140, 130, '#ff8787'], [185, 140, '#4dabf7'], [160, 60, '#ff8787']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`).join('') + CP.emo(265, 110, 34, '⭐'),
+    () => CP.bg('#f3f0ff') + CP.poly('110,150 210,150 160,30', '#9775fa', '#5f3dc4') + CP.ball(160, 26, 14, '#fff') + CP.path('M115 150 Q120 190 160 190 Q200 190 205 150', 'none', '#e03131', 3) + CP.emo(260, 70, 34, '🥳'),
+  ],
+  'banner': [
+    () => CP.bg() + [0, 1, 2, 3].map(i => CP.poly(`${40 + i * 62},50 ${90 + i * 62},50 ${65 + i * 62},120`, ['#ff8787', '#ffd43b', '#69db7c', '#74c0fc'][i])).join('') + CP.emo(270, 160, 30, '✂️') + CP.txt(140, 160, 15, 'one flag per letter'),
+    () => CP.bg() + 'HAPPY'.split('').map((ch, i) => CP.poly(`${20 + i * 58},40 ${70 + i * 58},40 ${45 + i * 58},120`, ['#ff8787', '#ffd43b', '#69db7c', '#74c0fc', '#da77f2'][i]) + CP.txt(45 + i * 58, 75, 26, ch)).join(''),
+    () => CP.bg('#fff9db') + CP.path('M10 30 Q160 80 310 30', 'none', '#495057', 3) + 'HAPPY'.split('').map((ch, i) => { const x = 40 + i * 60, y = 30 + 50 * Math.sin(Math.PI * (x - 10) / 300) * .9; return CP.poly(`${x - 22},${y} ${x + 22},${y} ${x},${y + 60}`, ['#ff8787', '#ffd43b', '#69db7c', '#74c0fc', '#da77f2'][i]) + CP.txt(x, y + 26, 20, ch); }).join('') + CP.emo(160, 170, 30, '🎉'),
+  ],
+  'gift-wrap': [
+    () => CP.bg() + CP.ell(110, 110, 60, 45, '#d9b38c', '#a9825a') + `<path d="M110 85 l7 14 15 2 -11 10 3 15 -14 -7 -14 7 3 -15 -11 -10 15 -2z" fill="#f8f0e3" stroke="#a9825a" stroke-width="2"/>` + CP.emo(235, 90, 40, '🥔') + CP.txt(235, 150, 14, 'a grown-up cuts it'),
+    () => CP.bg() + CP.rect(40, 30, 240, 130, '#fff', 3) + [...Array(12)].map((_, i) => `<path transform="translate(${70 + (i % 4) * 60} ${55 + Math.floor(i / 4) * 40})" d="M0 -12 l4 8 9 1 -6 6 1 9 -8 -4 -8 4 1 -9 -6 -6 9 -1z" fill="${['#e03131', '#2f9e44', '#1c7ed6'][i % 3]}"/>`).join(''),
+    () => CP.bg() + CP.rect(90, 60, 140, 100, '#fff', 3) + [...Array(6)].map((_, i) => `<path transform="translate(${110 + (i % 3) * 50} ${85 + Math.floor(i / 3) * 45})" d="M0 -10 l3 7 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1z" fill="${['#e03131', '#2f9e44', '#1c7ed6'][i % 3]}"/>`).join('') + CP.rect(152, 60, 16, 100, '#ffd43b', 0) + CP.path('M160 60 q-30 -30 -30 0 z M160 60 q30 -30 30 0 z', '#ffd43b', '#f08c00', 2) + CP.rect(240, 100, 50, 30, '#fff', 4) + CP.txt(265, 120, 12, 'To: you'),
+  ],
+  'thanks-card': [
+    () => CP.bg() + CP.rect(100, 25, 120, 150, '#e3fafc', 3) + CP.emo(160, 85, 54, '🌻') + CP.txt(160, 150, 14, 'what you are thankful for') + CP.emo(275, 150, 30, '🖍️'),
+    () => CP.bg() + CP.rect(40, 30, 120, 140, '#e3fafc', 3) + CP.rect(160, 30, 120, 140, '#fff', 3) + CP.txt(220, 70, 17, 'Thank you!', '#1098ad') + CP.line(185, 100, 255, 100, '#adb5bd', 2) + CP.line(185, 118, 255, 118, '#adb5bd', 2) + CP.line(185, 136, 255, 136, '#adb5bd', 2) + CP.emo(100, 100, 44, '💌'),
+  ],
+  'ornament': [
+    () => CP.bg() + CP.rect(40, 70, 70, 70, '#ffe3e3', 3, -8) + CP.emo(170, 105, 40, '🧶') + CP.emo(240, 105, 40, '🧴') + CP.emo(290, 60, 28, '✨') + CP.txt(160, 180, 15, 'get your supplies'),
+    () => CP.bg() + `<path d="M160 40 l20 40 44 6 -32 30 8 44 -40 -21 -40 21 8 -44 -32 -30 44 -6z" fill="#ffe066" stroke="#f08c00" stroke-width="3"/>` + CP.emo(275, 150, 30, '✂️') + CP.emo(50, 150, 30, '🧴'),
+    () => CP.bg('#eefaf0') + CP.path('M0 20 Q160 40 320 15', 'none', '#2b8a3e', 10) + CP.line(160, 32, 160, 70, '#c92a2a', 3) + `<path d="M160 68 l14 28 31 4 -22 22 5 31 -28 -15 -28 15 5 -31 -22 -22 31 -4z" fill="#ffe066" stroke="#f08c00" stroke-width="3"/>` + CP.emo(60, 120, 40, '🎄') + CP.emo(265, 120, 40, '🎁'),
+  ],
+};
+function craftPic(id, i) { const f = CRAFT_PICS[id]?.[i]; try { return f ? svgWrap(f()) : ''; } catch (e) { return ''; } }
+
 /* ---------- 🎨 Art (a craft each week, one part a day) and 🎵 Music (practice your instruments with the robot) ---------- */
-const yt = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
 const CRAFTS = [
-  { id:'clay-bird', name:'Clay Bird', icon:'🐦', color:'#e8590c', video:'easy clay bird for kids air dry clay', need:['Air-dry clay (a ball as big as an orange)', 'A toothpick', 'Paint and a brush', 'A paper plate to work on'], steps:[
+  { id:'clay-bird', name:'Clay Bird', icon:'🐦', color:'#e8590c', need:['Air-dry clay (a ball as big as an orange)', 'A toothpick', 'Paint and a brush', 'A paper plate to work on'], steps:[
     { t:'Roll and shape', d:'Roll a big ball for the body and a small ball for the head. Press them together. Pinch out a tail at the back and a little beak at the front. Use the toothpick to poke eyes and draw feathers.' },
     { t:'Let it dry', d:'Put your bird on the paper plate somewhere safe, like a window sill. Do not touch it today! Clay needs a whole day to get hard. While you wait, draw a picture of how you will paint it.' },
     { t:'Paint it', d:'Paint your bird with your plan. Do the big colors first, let them dry a little, then add eyes, wings and a beak. Give your bird a name!' } ] },
-  { id:'plate-fish', name:'Paper Plate Fish', icon:'🐠', color:'#1c7ed6', video:'paper plate fish craft for kids', need:['A paper plate', 'Scissors', 'Glue', 'Paint or markers', 'Colored paper or tissue paper'], steps:[
+  { id:'plate-fish', name:'Paper Plate Fish', icon:'🐠', color:'#1c7ed6', need:['A paper plate', 'Scissors', 'Glue', 'Paint or markers', 'Colored paper or tissue paper'], steps:[
     { t:'Cut the mouth', d:'Cut a triangle out of the plate. That is the fish mouth! Glue the triangle on the other side as the tail.' },
     { t:'Color it', d:'Paint or color your fish all over. Try stripes, spots or a rainbow.' },
     { t:'Scales and eye', d:'Tear little pieces of colored paper and glue them on as scales. Draw or glue a big eye.' } ] },
-  { id:'salt-dough', name:'Salt Dough Ornament', icon:'⭐', color:'#c2255c', video:'salt dough ornaments for kids', need:['1 cup flour', '½ cup salt', '½ cup water', 'Cookie cutters', 'A straw', 'Paint', 'String'], steps:[
+  { id:'salt-dough', name:'Salt Dough Ornament', icon:'⭐', color:'#c2255c', need:['1 cup flour', '½ cup salt', '½ cup water', 'Cookie cutters', 'A straw', 'Paint', 'String'], steps:[
     { t:'Make the dough', d:'With a grown-up, mix the flour, salt and water in a bowl. Squish it with your hands until it feels like play dough.' },
     { t:'Cut the shapes', d:'Roll the dough flat and cut shapes with cookie cutters. Poke a hole at the top with the straw for the string.' },
     { t:'Dry or bake', d:'Let the shapes dry for a day, or ask a grown-up to bake them on low heat until hard. Do not touch the hot oven yourself!' },
     { t:'Paint and hang', d:'Paint your ornaments. When they are dry, put string through the hole and hang them up or give them as a present.' } ] },
-  { id:'rock-bug', name:'Painted Rock Ladybug', icon:'🐞', color:'#e03131', video:'painted rock ladybug for kids', need:['A smooth rock', 'Red and black paint', 'A brush', 'White paint or a marker'], steps:[
+  { id:'rock-bug', name:'Painted Rock Ladybug', icon:'🐞', color:'#e03131', need:['A smooth rock', 'Red and black paint', 'A brush', 'White paint or a marker'], steps:[
     { t:'Find and wash a rock', d:'Find a smooth, round rock outside. Wash it with soap and water and let it dry.' },
     { t:'Paint it red', d:'Paint the top of your rock red. Let it dry. Add a second coat if you can still see the rock.' },
     { t:'Spots and face', d:'Paint a black head and a line down the middle. Add black spots, then two white eyes. Hide your ladybug in the garden!' } ] },
-  { id:'bag-puppet', name:'Paper Bag Puppet', icon:'🐶', color:'#5c940d', video:'paper bag puppet craft for kids', need:['A paper lunch bag', 'Colored paper', 'Scissors', 'Glue', 'Markers'], steps:[
+  { id:'bag-puppet', name:'Paper Bag Puppet', icon:'🐶', color:'#5c940d', need:['A paper lunch bag', 'Colored paper', 'Scissors', 'Glue', 'Markers'], steps:[
     { t:'Plan your animal', d:'Pick an animal. The bottom flap of the bag is the face. Draw ears, eyes, nose and a tongue on colored paper.' },
     { t:'Cut and glue', d:'Cut out the parts and glue them on the flap. Put the tongue under the flap so it shows when the mouth opens.' },
     { t:'Put on a show', d:'Put your hand in the bag and make your puppet talk! Do a little show for your family.' } ] },
-  { id:'frog', name:'Origami Jumping Frog', icon:'🐸', color:'#2b8a3e', video:'easy origami jumping frog for kids', need:['Square paper (or an index card)', 'Markers'], steps:[
+  { id:'frog', name:'Origami Jumping Frog', icon:'🐸', color:'#2b8a3e', need:['Square paper (or an index card)', 'Markers'], steps:[
     { t:'Fold the head', d:'Follow the video to fold the triangle at the top. Pause the video after every fold and copy it.' },
     { t:'Fold the legs', d:'Fold the bottom up, then fold it back down in half to make the springy legs. Take your time.' },
     { t:'Decorate and jump', d:'Draw eyes and spots. Press on the back of your frog and slide your finger off. How far does it jump?' } ] },
-  { id:'rocket', name:'Paper Roll Rocket', icon:'🚀', color:'#364fc7', video:'toilet paper roll rocket craft for kids', need:['A paper towel or toilet paper roll', 'Colored paper', 'Glue and tape', 'Scissors', 'Markers'], steps:[
+  { id:'rocket', name:'Paper Roll Rocket', icon:'🚀', color:'#364fc7', need:['A paper towel or toilet paper roll', 'Colored paper', 'Glue and tape', 'Scissors', 'Markers'], steps:[
     { t:'Cover the roll', d:'Wrap colored paper around the roll and glue it on.' },
     { t:'Nose and fins', d:'Make a cone from a paper circle for the nose. Cut three triangle fins and tape them at the bottom.' },
     { t:'Blast off', d:'Draw windows and your name. Glue red and yellow paper strips at the bottom for fire!' } ] },
-  { id:'mosaic', name:'Paper Mosaic Picture', icon:'🌈', color:'#f08c00', video:'paper mosaic art for kids', need:['Old magazines or colored paper', 'Glue stick', 'A pencil', 'Thick paper'], steps:[
+  { id:'mosaic', name:'Paper Mosaic Picture', icon:'🌈', color:'#f08c00', need:['Old magazines or colored paper', 'Glue stick', 'A pencil', 'Thick paper'], steps:[
     { t:'Draw and tear', d:'Draw a big simple shape, like a sun, a heart or a fish. Tear lots of tiny paper squares, sorted by color.' },
     { t:'Glue the pieces', d:'Glue the squares inside your shape, close together like puzzle pieces.' },
     { t:'Fill the background', d:'Fill the space around it with a different color. Step back. It looks like a tile picture!' } ] },
 ];
 const SPECIALS = [
-  { id:'bday-card', name:'Birthday Card', icon:'🎂', color:'#d6336c', video:'easy pop up birthday card for kids', need:['Thick paper', 'Markers or crayons', 'Glue', 'Stickers (if you have them)'], steps:[
+  { id:'bday-card', name:'Birthday Card', icon:'🎂', color:'#d6336c', need:['Thick paper', 'Markers or crayons', 'Glue', 'Stickers (if you have them)'], steps:[
     { t:'Fold and plan', d:'Fold your paper in half. Plan the front: a cake, balloons, or something they love.' },
     { t:'Make the front', d:'Draw and color the front. Add stickers or glitter.' },
     { t:'Write inside', d:'Write "Happy Birthday" and a kind message. Sign your name!' } ] },
-  { id:'party-hat', name:'Party Hat', icon:'🥳', color:'#7048e8', video:'how to make a party hat for kids', need:['Thick paper or a paper plate', 'Tape', 'String or elastic', 'Markers, stickers, cotton balls'], steps:[
+  { id:'party-hat', name:'Party Hat', icon:'🥳', color:'#7048e8', need:['Thick paper or a paper plate', 'Tape', 'String or elastic', 'Markers, stickers, cotton balls'], steps:[
     { t:'Make the cone', d:'Draw a big quarter circle, cut it out and roll it into a cone. Tape it closed.' },
     { t:'Decorate', d:'Color it, add stickers, and glue a pom-pom or cotton ball on top.' },
     { t:'Add the string', d:'Ask a grown-up to poke two holes and tie the string so it stays on.' } ] },
-  { id:'banner', name:'Party Banner', icon:'🎉', color:'#f76707', video:'diy party banner for kids', need:['Colored paper', 'Scissors', 'Markers', 'String', 'Tape'], steps:[
+  { id:'banner', name:'Party Banner', icon:'🎉', color:'#f76707', need:['Colored paper', 'Scissors', 'Markers', 'String', 'Tape'], steps:[
     { t:'Cut the flags', d:'Cut a triangle flag for each letter of the message, like HAPPY BIRTHDAY.' },
     { t:'Letters', d:'Write one big letter on each flag and decorate around it.' },
     { t:'Hang it', d:'Tape the flags on the string in order and hang it up with a grown-up.' } ] },
-  { id:'gift-wrap', name:'Homemade Gift Wrap', icon:'🎁', color:'#0ca678', video:'potato stamp wrapping paper kids', need:['Big plain paper', 'Paint', 'A potato or sponge cut into a shape', 'Tape'], steps:[
+  { id:'gift-wrap', name:'Homemade Gift Wrap', icon:'🎁', color:'#0ca678', need:['Big plain paper', 'Paint', 'A potato or sponge cut into a shape', 'Tape'], steps:[
     { t:'Make a stamp', d:'Ask a grown-up to cut a shape into a potato or sponge, like a star or heart.' },
     { t:'Stamp the paper', d:'Dip the stamp in paint and stamp all over the paper. Let it dry.' },
     { t:'Wrap the present', d:'Wrap the gift with your paper and make a little name tag.' } ] },
-  { id:'thanks-card', name:'Thank-You Card', icon:'💌', color:'#1098ad', video:'easy thank you card kids craft', need:['Paper', 'Markers', 'Glue'], steps:[
+  { id:'thanks-card', name:'Thank-You Card', icon:'💌', color:'#1098ad', need:['Paper', 'Markers', 'Glue'], steps:[
     { t:'Front', d:'Fold the paper and draw a picture of what you are thankful for.' },
     { t:'Message', d:'Write what you liked and why you are thankful. Sign your name and give it!' } ] },
-  { id:'ornament', name:'Holiday Decoration', icon:'🎄', color:'#2f9e44', video:'easy holiday decorations kids craft', need:['Paper, pipe cleaners or pinecones', 'Glue', 'Paint or glitter', 'String'], steps:[
+  { id:'ornament', name:'Holiday Decoration', icon:'🎄', color:'#2f9e44', need:['Paper, pipe cleaners or pinecones', 'Glue', 'Paint or glitter', 'String'], steps:[
     { t:'Pick and plan', d:'Watch the video and pick a decoration to make. Get your supplies.' },
     { t:'Make it', d:'Build your decoration. Pause the video after each step and copy it.' },
     { t:'Hang it up', d:'Add a string and hang it up, or give it as a gift.' } ] },
@@ -5326,17 +5427,17 @@ const daysTo = iso => Math.round((new Date(iso + 'T12:00') - new Date(dayISO(0) 
 function craftCard(kid, c, key, opts = {}) {
   const p = craftProg(kid.id, key), n = p.steps.length, all = n >= c.steps.length, today = dayISO(0);
   const waiting = !all && !opts.noWait && n > 0 && p.steps[n - 1] === today;
-  const path = c.steps.map((s, i) => `<div class="cr-step ${i < n ? 'done' : i === n && !waiting ? 'now' : ''}"><span>${i < n ? '✓' : opts.noWait ? i + 1 : 'Day ' + (i + 1)}</span><b>${esc(s.t)}</b></div>`).join('');
+  const path = c.steps.map((s, i) => `<div class="cr-step ${i < n ? 'done' : i === n && !waiting ? 'now' : ''}">${craftPic(c.id, i)}<span>${i < n ? '✓ ' : ''}${opts.noWait ? 'Step ' + (i + 1) : 'Day ' + (i + 1)}</span><b>${esc(s.t)}</b></div>`).join('');
   const st = c.steps[Math.min(n, c.steps.length - 1)];
   return `<div class="cr-card" style="--c:${c.color}">
     <div class="cr-head"><span class="cr-ic">${c.icon}</span><div><span class="eyebrow">${esc(opts.label || "This week's art")}</span><h2>${esc(c.name)}</h2>${opts.sub ? `<span class="small">${opts.sub}</span>` : ''}</div>
-      <a class="cr-vid" href="${yt(c.video)}" target="_blank" rel="noopener">▶ Watch the video</a></div>
+</div>
     <div class="cr-path">${path}</div>
     ${all ? `<div class="cr-today done"><b>🎉 You finished your ${esc(c.name)}!</b><p>Tap the 📸 camera to take a picture of the screen, or show your grown-ups the real thing.</p></div>`
       : waiting ? `<div class="cr-today wait"><b>⏳ Great work today!</b><p>The next part is tomorrow. Things like clay and paint need time to dry.</p><p class="small muted">Tomorrow: ${esc(c.steps[n].t)}</p></div>`
-      : `<div class="cr-today"><span class="eyebrow">${opts.noWait ? 'Step' : 'Today'} ${n + 1} of ${c.steps.length}</span><h3>${esc(st.t)}</h3><p>${esc(st.d)}</p>
+      : `<div class="cr-today"><span class="eyebrow">${opts.noWait ? 'Step' : 'Today'} ${n + 1} of ${c.steps.length}</span><h3>${esc(st.t)}</h3><div class="cr-big">${craftPic(c.id, n)}</div><p>${esc(st.d)}</p>
         ${n === 0 ? `<div class="cr-need"><b>You need:</b><ul>${c.need.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-        <p class="small muted">Watch the video. Pause it after every part and copy it. Then come back here.</p>
+        <p class="small muted">Look at the picture and copy it. Ask a grown-up if you get stuck.</p>
         <button class="primary big" data-act="cr-step" data-id="${esc(key)}">✓ I finished ${opts.noWait ? 'this step' : "today's part"}</button></div>`}
   </div>`;
 }
@@ -5405,27 +5506,31 @@ function keyboardHtml(hi) {
   return `<div class="mk-board">${whites.map(m => `<button class="mk-w ${m === hi ? 'hi' : ''}" data-act="mk" data-id="${m}" style="--k:${NOTE_COL[m % 12]}"><span>${noteName(m)}</span></button>`).join('')}
     ${blacks.map(m => { const left = whites.indexOf(m - 1) * W + W * .68; return `<button class="mk-b ${m === hi ? 'hi' : ''}" data-act="mk" data-id="${m}" style="left:${left}%;width:${W * .64}%"></button>`; }).join('')}</div>`;
 }
-function songById(kid, src, id) { if (src === 'mine') { const s = (S.mySongs?.[kid] || []).find(x => x.id === id); return s && { id:s.id, name:s.name, n:s.notes, mine:true }; } return BAND_SONGS.find(s => s.id === id); }
+function songById(kid, src, id) { if (src === 'mine') { const s = (S.mySongs?.[kid] || []).find(x => x.id === id); return s && { id:s.id, name:s.name, n:s.notes, mine:true, img:s.img, marks:s.marks }; } return BAND_SONGS.find(s => s.id === id); }
 
 let mpTimer = null;
 function mpStop() { clearTimeout(mpTimer); mpTimer = null; if (ui.mp) ui.mp.listening = false; }
+const songLen = song => song.marks?.length || parseNotes(song.n).filter(n => !n.rest).length;
+const songNote = (song, i) => parseNotes(song.n).filter(n => !n.rest)[i];
 function mpView(kid) {
-  const mp = ui.mp, song = songById(kid.id, mp.src, mp.song), notes = parseNotes(song?.n).filter(n => !n.rest), inst = instById(mp.inst) || INSTRUMENTS[0];
-  if (!song || !notes.length) { ui.mp = null; return musicHome(kid); }
-  const i = Math.min(mp.i, notes.length), cur = notes[i];
-  const done = i >= notes.length;
+  const mp = ui.mp, song = songById(kid.id, mp.src, mp.song), inst = instById(mp.inst) || INSTRUMENTS[0];
+  if (!song || !songLen(song)) { ui.mp = null; return musicHome(kid); }
+  const len = songLen(song), notes = parseNotes(song.n).filter(n => !n.rest), i = Math.min(mp.i, len), cur = notes[i], done = i >= len, sound = notes.length > 0;
+  const mk = song.marks?.[Math.min(i, len - 1)];
+  const sheet = song.img ? `<div class="mp-sheet"><img src="${song.img}" alt="My playing sheet"><span id="mp-ring" class="mp-ring" style="left:${mk ? mk[0] : 0}%;top:${mk ? mk[1] : 0}%;${done || !mk ? 'display:none' : ''}"></span></div>` : '';
   return `<div class="row between"><button class="ghost" data-act="mp-close">← Music</button><span class="small muted">${inst.icon} ${esc(inst.name)}</span></div>
     <div class="mp-stage">
       <div class="mp-robot"><div class="mp-bot ${mp.listening ? 'sing' : ''}">🤖</div><div class="bubble"><b>${esc(song.name)}</b><br>
-        <span id="mp-say">${done ? `🎉 You played the whole song${mp.miss ? ` with ${mp.miss} oops` : ' with no mistakes'}! ${mp.counted ? 'Practice counted for today.' : ''}` : mp.listening ? 'Listen to me play it first…' : i === 0 ? `${esc(inst.tip)} Tap <b>Listen</b> to hear it, or start with the first note.` : 'Next note! You can do it.'}</span></div></div>
-      ${done ? '' : `<div class="mp-next" id="mp-next" style="--k:${NOTE_COL[cur.midi % 12]}">${noteName(cur.midi)}</div>`}
-      <div class="mp-strip" id="mp-strip">${notes.map((n, k) => `<span class="${k < i ? 'ok' : k === i ? 'cur' : ''}" style="--k:${NOTE_COL[n.midi % 12]}">${noteName(n.midi)}</span>`).join('')}</div>
-      <div class="mp-bar"><div style="width:${Math.round(i / notes.length * 100)}%"></div></div>
-      ${keyboardHtml(done || mp.listening ? -1 : cur.midi)}
+        <span id="mp-say">${done ? `🎉 You played the whole song${mp.miss ? ` with ${mp.miss} oops` : ''}! ${mp.counted ? 'Practice counted for today.' : ''}` : mp.listening ? 'Listen to me play it first…' : song.img ? `Play the note in the <b style="color:#7048e8">purple circle</b>, then tap <b>Next note</b>. Note ${i + 1} of ${len}.` : i === 0 ? `${esc(inst.tip)} Tap <b>Listen</b> to hear it, or start with the first note.` : 'Next note! You can do it.'}</span></div></div>
+      ${sheet}
+      ${done || !cur ? '' : `<div class="mp-next" id="mp-next" style="--k:${NOTE_COL[cur.midi % 12]}">${noteName(cur.midi)}</div>`}
+      ${song.img ? '' : `<div class="mp-strip" id="mp-strip">${notes.map((n, k) => `<span class="${k < i ? 'ok' : k === i ? 'cur' : ''}" style="--k:${NOTE_COL[n.midi % 12]}">${noteName(n.midi)}</span>`).join('')}</div>`}
+      <div class="mp-bar"><div style="width:${Math.round(i / len * 100)}%"></div></div>
+      ${sound ? keyboardHtml(done || mp.listening || !cur ? -1 : cur.midi) : ''}
       <div class="row" style="justify-content:center">
-        <button data-act="mp-listen">${mp.listening ? '⏹ Stop' : '🔊 Listen'}</button>
-        ${done ? `<button class="primary big" data-act="mp-again">🔁 Play it again</button>` : `<button class="primary" data-act="mp-real">🤖 I played it on my ${esc(inst.name.toLowerCase())}, next note</button>`}
-        ${song.mine ? '' : `<a class="cr-vid" href="${yt(song.name + ' ' + inst.name + ' easy tutorial for kids')}" target="_blank" rel="noopener">▶ Video</a>`}
+        ${sound ? `<button data-act="mp-listen">${mp.listening ? '⏹ Stop' : '🔊 Listen'}</button>` : ''}
+        ${!done && i > 0 && song.img ? `<button data-act="mp-back">◀ Back</button>` : ''}
+        ${done ? `<button class="primary big" data-act="mp-again">🔁 Play it again</button>` : `<button class="primary big" data-act="mp-real">${song.img ? 'Next note ▶' : `🤖 I played it on my ${esc(inst.name.toLowerCase())}, next note`}</button>`}
       </div></div>`;
 }
 function mpFinish(kid) {
@@ -5442,16 +5547,18 @@ function mpFinish(kid) {
   }
   save();
 }
-function mpAdvance(kid) { const mp = ui.mp, notes = parseNotes(songById(kid, mp.src, mp.song).n).filter(n => !n.rest); mp.i++; if (mp.i >= notes.length) mpFinish(kid); }
+function mpAdvance(kid) { const mp = ui.mp; mp.i++; if (mp.i >= songLen(songById(kid, mp.src, mp.song))) mpFinish(kid); }
 function mpListen(kid) {
   const mp = ui.mp; if (mp.listening) { mpStop(); return; }
-  const all = parseNotes(songById(kid, mp.src, mp.song).n); mp.listening = true; let k = 0, shown = 0; const beat = .55;
+  const song = songById(kid, mp.src, mp.song), all = parseNotes(song.n); mp.listening = true; let k = 0, shown = 0; const beat = .55;
   const step = () => {
     if (!ui.mp || !ui.mp.listening) return; if (k >= all.length) { mpStop(); render(); return; }
     const n = all[k++];
     if (!n.rest) { playTone(n.midi, n.b * beat * .95); document.querySelectorAll('.mk-board .hi').forEach(x => x.classList.remove('hi'));
       const key = document.querySelector(`.mk-board [data-id="${n.midi}"]`); key?.classList.add('hi');
-      const chips = document.querySelectorAll('#mp-strip span'); chips.forEach((c, j) => c.classList.toggle('cur', j === shown)); chips[shown]?.scrollIntoView({ block:'nearest', inline:'center' }); shown++; }
+      const chips = document.querySelectorAll('#mp-strip span'); chips.forEach((c, j) => c.classList.toggle('cur', j === shown)); chips[shown]?.scrollIntoView({ block:'nearest', inline:'center' });
+      const ring = document.getElementById('mp-ring'), m = song.marks?.[shown]; if (ring && m) { ring.style.display = ''; ring.style.left = m[0] + '%'; ring.style.top = m[1] + '%'; }
+      shown++; }
     mpTimer = setTimeout(step, n.b * beat * 1000);
   };
   step();
@@ -5468,7 +5575,7 @@ function musicHome(kid) {
       ${p.sec >= BAND_SONGS.length ? `<div class="fb ok">🏆 You finished all ${BAND_SONGS.length} sections on ${esc(inst.name)}!</div>` : ''}</div>
     </div>`; }).join('');
   const mySongs = `<section class="mu-mine"><h2>📄 My own songs</h2><p class="small muted">Got a song you love that is not here? Put in your own playing sheet and the robot will help you play it.</p>
-      ${mine.length ? `<div class="list">${mine.map(s => `<div class="item"><div class="item-main"><h3>${esc(s.name)}</h3><span class="small muted">${parseNotes(s.notes).filter(n => !n.rest).length} notes</span></div>
+      ${mine.length ? `<div class="list">${mine.map(s => `<div class="item">${s.img ? `<img class="mu-thumb" src="${s.img}" alt="">` : ''}<div class="item-main"><h3>${esc(s.name)}</h3><span class="small muted">${s.marks?.length || parseNotes(s.notes).filter(n => !n.rest).length} notes</span></div>
         <div class="row">${(insts.length ? insts : ['piano']).map(id => `<button class="primary" data-act="mp-open" data-id="mine:${id}:${s.id}">${instById(id).icon} Play</button>`).join('')}<button class="ghost danger" data-act="my-del" data-id="${s.id}">${ui.confirm === s.id ? 'Delete?' : '✕'}</button></div></div>`).join('')}</div>` : ''}
       ${ui.addSong ? addSongView() : `<button class="primary big" data-act="add-song">➕ Put in my own playing sheet</button>`}</section>`;
   return `${insts.length ? `<p class="muted">Practice ${insts.length > 1 ? 'each instrument' : 'your instrument'} every day to open Choice Time. 🤖 Robo will help you!</p>${instHtml}`
@@ -5476,31 +5583,50 @@ function musicHome(kid) {
 }
 function addSongView() {
   const a = ui.addSong;
-  return `<div class="mu-add"><label class="field">Song name<input id="as-name" maxlength="40" placeholder="e.g. My favorite song" value="${esc(a.name || '')}"></label>
-    <div class="row"><button data-act="scan-sheet" ${a.busy ? 'disabled' : ''}>📷 Scan my playing sheet</button><input type="file" id="as-file" accept="image/*" capture="environment" hidden>
-      <span class="small muted">${a.busy ? '🤖 Robo is reading your sheet…' : 'Take a picture of your music paper. Robo reads the notes for you.'}</span></div>
+  return `<div class="mu-add"><label class="field">Song name<input id="as-name" maxlength="40" placeholder="e.g. Hello Hello" value="${esc(a.name || '')}"></label>
+    ${a.img ? `<b>👆 Tap each note on your sheet, in order. (${(a.marks || []).length} so far)</b>
+      <div class="mp-sheet mark" id="as-sheet"><img src="${a.img}" alt="My playing sheet" draggable="false">${(a.marks || []).map((m, k) => `<span class="mp-dot" style="left:${m[0]}%;top:${m[1]}%">${k + 1}</span>`).join('')}</div>
+      <div class="row"><button data-act="as-undo" ${(a.marks || []).length ? '' : 'disabled'}>↩ Undo</button><button class="ghost" data-act="as-clear">Clear dots</button><button class="ghost" data-act="scan-sheet">📷 New picture</button></div>
+      <div class="row">${a.canRead ? `<button data-act="read-sheet" ${a.busy ? 'disabled' : ''}>🤖 Robo, read the notes so you can play the sounds</button>` : ''}<span class="small muted">${a.busy ? 'Robo is reading your sheet…' : a.notes ? `🔊 Robo knows ${parseNotes(a.notes).filter(n => !n.rest).length} notes and will play them.` : a.canRead ? 'Optional. Without it there is no sound, but the purple circle still shows where you are.' : ''}</span></div>`
+    : `<div class="row"><button class="primary big" data-act="scan-sheet">📷 Take a picture of my sheet</button></div>`}
+    <input type="file" id="as-file" accept="image/*" capture="environment" hidden>
     ${a.msg ? `<div class="fb ${a.err ? 'bad' : 'ok'}">${esc(a.msg)}</div>` : ''}
-    <label class="field">The notes<textarea id="as-notes" rows="3" placeholder="Type the letters with spaces, like: E D C D E E E">${esc(a.notes || '')}</textarea></label>
-    <p class="small muted">Letters A to G. Add # for sharp. Add a number for a high or low note (C5 is high C). Add h for a long note or e for a quick one, like Eh or Ce.</p>
+    <details ${a.img ? '' : ''}><summary class="small">No picture? Type the letters instead</summary>
+      <textarea id="as-notes" rows="3" placeholder="Like: E D C D E E E">${esc(a.notes || '')}</textarea>
+      <p class="small muted">Letters A to G with spaces. Add # for sharp, a number for high or low (C5 is high C), h for a long note, e for a quick one.</p></details>
     <div class="row"><button class="primary" data-act="save-song">Save my song</button><button class="ghost" data-act="add-song-x">Cancel</button></div></div>`;
 }
 const keepSongForm = () => { if (!ui.addSong) return; const n = document.getElementById('as-name'), t = document.getElementById('as-notes'); if (n) ui.addSong.name = n.value; if (t) ui.addSong.notes = t.value; };
 let sampleP = null; const getSample = () => sampleP ||= (window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null));
-async function scanSheet(file) {
-  const a = ui.addSong; if (!a || !file) return; a.busy = true; a.msg = ''; a.err = false; render();
+function shrinkPhoto(file) {   // keep the picture small so it fits in the app's memory
+  return new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .62)); };
+    im.onerror = () => { URL.revokeObjectURL(u); no(new Error('img')); }; im.src = u; });
+}
+async function gotPhoto(file) {
+  const a = ui.addSong; if (!a || !file) return;
+  try { a.img = await shrinkPhoto(file); a.marks = []; a.msg = 'Got it! Now tap each note on your sheet, in order.'; a.err = false; } catch (e) { a.err = true; a.msg = 'That picture did not work. Try again.'; }
+  a.canRead = !!(await getSample()); render();
+}
+async function readSheet() {
+  const a = ui.addSong; if (!a?.img) return; a.busy = true; a.msg = ''; a.err = false; render();
   try {
     const sample = await getSample(); if (!sample) throw new Error('none');
+    const blob = await (await fetch(a.img)).blob();
     const out = await sample.json(`A child took this photo of a music sheet (or a hand-written song) to practice it. Read the melody notes in order.
-Return JSON {"title": string, "notes": string}. "notes" is the melody as space-separated tokens: a letter A-G, then # or b if needed, then the octave number (middle C is C4), then a length letter: w (whole), h (half), q (quarter), e (eighth), d (dotted quarter). Rests are R plus a length. Example: "E4q D4q C4h R4q". Only the main melody, at most 120 notes. If you cannot read any notes, return {"title":"","notes":""}.`, { images:[file], modelTier:'default' });
-    const notes = String(out?.notes || '').replace(/R4/g, 'R').replace(/([A-G][#b]?)4([whqed])/g, '$1$2').replace(/([A-G][#b]?)4(?=\s|$)/g, '$1');
-    if (!parseNotes(notes).filter(n => !n.rest).length) throw new Error('empty');
-    a.notes = notes; if (!a.name && out.title) a.name = String(out.title).slice(0, 40); a.msg = 'Robo read your sheet! Check the notes, fix any mistakes, then save.';
-  } catch (e) {
-    a.err = true; a.msg = e?.code === 'not_granted' || e?.message === 'none' ? 'Scanning only works in the Claude app. You can type the notes instead.' : e?.message === 'empty' ? 'Robo could not read notes in that picture. Try a closer, brighter picture, or type the notes.' : 'Robo could not read it right now. Try again, or type the notes.';
-  }
+Return JSON {"title": string, "notes": string}. "notes" is the melody as space-separated tokens: a letter A-G, then # or b if needed, then the octave number (middle C is C4), then a length letter: w (whole), h (half), q (quarter), e (eighth), d (dotted quarter). Do not include rests. Example: "E4q D4q C4h". Only the main melody, at most 120 notes. If you cannot read any notes, return {"title":"","notes":""}.`, { images:[blob], modelTier:'default' });
+    const notes = String(out?.notes || '').replace(/\bR\S*/g, '').replace(/([A-G][#b]?)4([whqed])/g, '$1$2').replace(/([A-G][#b]?)4(?=\s|$)/g, '$1').replace(/\s+/g, ' ').trim();
+    if (!parseNotes(notes).length) throw new Error('empty');
+    a.notes = notes; if (!a.name && out.title) a.name = String(out.title).slice(0, 40);
+    const n = parseNotes(notes).length, m = (a.marks || []).length;
+    a.msg = m && m !== n ? `Robo found ${n} notes but you tapped ${m}. That's okay, the sounds might not match every dot.` : `Robo read ${n} notes!`;
+  } catch (e) { a.err = true; a.msg = e?.message === 'empty' ? 'Robo could not read notes in that picture. You can still practice with the purple circle.' : 'Robo could not read it right now. You can still practice with the purple circle.'; }
   a.busy = false; render();
 }
-document.addEventListener('change', e => { if (e.target.id === 'as-file' && e.target.files?.[0]) { keepSongForm(); scanSheet(e.target.files[0]); } });
+document.addEventListener('click', e => { const sh = e.target.closest('#as-sheet'); if (!sh || !ui.addSong) return; keepSongForm();
+  const r = sh.getBoundingClientRect(); (ui.addSong.marks ||= []).push([+((e.clientX - r.left) / r.width * 100).toFixed(1), +((e.clientY - r.top) / r.height * 100).toFixed(1)]); ui.addSong.msg = ''; render(); });
+document.addEventListener('change', e => { if (e.target.id === 'as-file' && e.target.files?.[0]) { keepSongForm(); gotPhoto(e.target.files[0]); e.target.value = ''; } });
 
 const AM_ACTS = {
   'cr-step': key => { const kid = ui.kid, c = craftByKey(key); if (!c) return; const p = craftProg(kid, key), today = dayISO(0);
@@ -5512,15 +5638,23 @@ const AM_ACTS = {
   'mp-close': () => { mpStop(); ui.mp = null; },
   'mp-listen': () => mpListen(ui.kid),
   'mp-again': () => { mpStop(); Object.assign(ui.mp, { i:0, miss:0, counted:false, passed:false }); },
-  'mp-real': () => { const mp = ui.mp; mpStop(); const n = parseNotes(songById(ui.kid, mp.src, mp.song).n).filter(x => !x.rest)[mp.i]; if (n) playTone(n.midi, .45); mpAdvance(ui.kid); },
+  'mp-real': () => { const mp = ui.mp; mpStop(); const n = songNote(songById(ui.kid, mp.src, mp.song), mp.i); if (n) playTone(n.midi, .45); mpAdvance(ui.kid); },
+  'mp-back': () => { const mp = ui.mp; mpStop(); if (mp.i > 0) mp.i--; },
+  'read-sheet': () => { keepSongForm(); readSheet(); },
+  'as-undo': () => { keepSongForm(); ui.addSong?.marks?.pop(); },
+  'as-clear': () => { keepSongForm(); if (ui.addSong) ui.addSong.marks = []; },
   mk: m => { m = +m; playTone(m, .5); const mp = ui.mp; if (!mp || mp.listening) return; const n = parseNotes(songById(ui.kid, mp.src, mp.song).n).filter(x => !x.rest)[mp.i];
     if (!n) return; if (n.midi % 12 === m % 12) mpAdvance(ui.kid); else mp.miss++; },
   'add-song': () => { ui.addSong = { name:'', notes:'' }; },
   'add-song-x': () => { ui.addSong = null; },
   'scan-sheet': () => { keepSongForm(); document.getElementById('as-file')?.click(); },
   'save-song': () => { keepSongForm(); const a = ui.addSong; if (!a) return;
-    if (!parseNotes(a.notes).filter(n => !n.rest).length) { a.err = true; a.msg = 'Type at least one note, like C D E.'; return; }
-    ((S.mySongs ||= {})[ui.kid] ||= []).push({ id:uid(), name:(a.name || '').trim() || 'My song', notes:a.notes.trim() }); ui.addSong = null; logEvt(ui.kid, 'music', 'Added my own song'); save(); },
+    const hasPic = a.img && (a.marks || []).length, hasNotes = parseNotes(a.notes).filter(n => !n.rest).length;
+    if (!hasPic && !hasNotes) { a.err = true; a.msg = a.img ? 'Tap at least one note on your sheet first.' : 'Take a picture of your sheet first.'; return; }
+    const L = ((S.mySongs ||= {})[ui.kid] ||= []), song = { id:uid(), name:(a.name || '').trim() || 'My song', notes:(a.notes || '').trim(), img:hasPic ? a.img : '', marks:hasPic ? a.marks : null };
+    L.push(song); ui.addSong = null; logEvt(ui.kid, 'music', `Added my own song “${song.name}”`);
+    try { save(); localStorage.setItem('kitchen-table-v2', JSON.stringify(S)); } catch (e) { L.pop(); if (song.img) { song.img = ''; song.marks = null; } ui.addSong = Object.assign(a, { err:true, msg:'The picture is too big to keep. Try a closer picture of just the song.' }); }
+  },
   'my-del': id => { if (ui.confirm !== id) { ui.confirm = id; return; } ui.confirm = null; const L = S.mySongs?.[ui.kid] || []; const i = L.findIndex(s => s.id === id); if (i >= 0) L.splice(i, 1); save(); },
   // grown-ups
   'g-inst': id => { const [kid, inst] = id.split(':'); S.instruments ||= {}; const L = S.instruments[kid] ||= [];
