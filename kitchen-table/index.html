@@ -365,7 +365,7 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .rv-ask [data-act=rv-reason]{border:2px solid #c9d2f0;border-radius:999px;background:#fff;padding:6px 12px}
 .rv-peek{background:#fafafa;border-radius:12px;padding:10px;max-height:340px;overflow:auto}
 
-.tabs{grid-template-columns:repeat(9,1fr)}
+.tabs{grid-template-columns:repeat(10,1fr)}
 @media (max-width:860px){.tabs{grid-template-columns:repeat(5,1fr)}}
 .tab-craft{--t:#d9480f!important}.tab-band{--t:#5f3dc4!important}
 .cr-card{border:3px solid var(--c);border-radius:22px;padding:16px;margin:12px 0;display:flex;flex-direction:column;gap:12px;background:color-mix(in srgb,var(--c) 6%,#fff)}
@@ -403,6 +403,30 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .mp-ring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:5px solid #7048e8;border-radius:50%;background:rgba(112,72,232,.18);box-shadow:0 0 0 4px rgba(255,255,255,.8);transition:left .2s,top .2s;pointer-events:none}
 .mp-dot{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#7048e8;color:#fff;font:700 12px/24px system-ui;text-align:center;pointer-events:none;line-height:24px}
 .mu-thumb{width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid #7048e8}
+.tab-tech{--t:#0b7285!important}
+.streak-pill{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;border:2px solid #adb5bd;background:#f1f3f5;color:#495057;font-weight:700;filter:grayscale(1)}
+.streak-pill.on{filter:none;border-color:#f76707;background:#fff4e6;color:#d9480f}.streak-pill.risk{filter:none;border-color:#f59f00;background:#fff9db;color:#e67700;border-style:dashed}
+.sk-hero{display:flex;align-items:center;gap:16px;justify-content:center;padding:18px;border-radius:22px;background:#f1f3f5;filter:grayscale(.8)}.sk-hero.on{background:linear-gradient(135deg,#fff4e6,#ffe8cc);filter:none}
+.sk-flame{font-size:5rem;animation:skf 1.2s ease-in-out infinite alternate}@keyframes skf{to{transform:scale(1.08) rotate(-4deg)}}.sk-num{font:700 4rem/1 var(--f-display,system-ui);color:#d9480f}
+.sk-msg{text-align:center;font-size:1.15rem}.sk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.sk-stats div{border:2px solid var(--line,#e3e6ef);border-radius:14px;padding:10px;text-align:center;display:flex;flex-direction:column}.sk-stats b{font-size:1.5rem}
+.sk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.sk-day{aspect-ratio:1;border-radius:10px;background:#f1f3f5;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.3rem}
+.sk-day i{font-size:.7rem;font-style:normal;color:#868e96}.sk-day.on{background:#ffe8cc}.sk-day.sh{background:#e7f5ff}.sk-day.today{outline:3px solid #f76707}.sk-party{font-size:1.2rem}
+.tc-unit{border:3px solid var(--c);border-radius:20px;padding:12px 14px;margin:12px 0}.tc-unit h3{margin:0;color:var(--c)}
+.tc-steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tc-step{display:flex;gap:6px;align-items:center;border-radius:12px;padding:8px 12px}.tc-step.done{background:#ebfbee;border-color:#8ce99a}.tc-step.cur{background:var(--c);color:#fff;border-color:var(--c)}.tc-step:disabled{opacity:.45}
+.tc-learn{background:#fff9db;border:2px solid #ffe066;border-radius:16px;padding:12px 14px;margin:8px 0}.tc-learn p{margin:6px 0;font-size:1.1rem;line-height:1.5}
+.tc-code,.tc-src{font:600 1.05rem/1.5 ui-monospace,Menlo,Consolas,monospace;background:#1d2b4f;color:#d3f9d8;border-radius:12px;padding:10px 12px;white-space:pre-wrap;margin:6px 0}
+.tc-src{width:100%;box-sizing:border-box;border:3px solid #364fc7;resize:vertical;min-height:140px}.tc-snips button{font-family:ui-monospace,Menlo,monospace}
+.cg-wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}.cg-side{flex:1 1 260px;display:flex;flex-direction:column;gap:10px}
+.cg-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#ced4da;padding:3px;border-radius:14px;width:min(100%,360px);aspect-ratio:1}
+.cg-cell{background:#f8f9fa;border-radius:8px;display:grid;place-items:center;font-size:1.6rem}.cg-cell.wall{background:#495057}.cg-bot{font-size:1.9rem}
+.cg-prog{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;background:#f1f3f5;border-radius:12px;padding:6px}.cg-blk{font-size:1.4rem;padding:6px 10px;border-radius:10px;position:relative}.cg-blk b{font-size:.8rem;margin-left:2px}
+.cg-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cg-pad button{font-size:1.8rem;padding:10px}
+.tu-box{width:min(100%,360px);border:3px solid #c2255c;border-radius:14px;background:#fff;line-height:0}.tu-cv{width:100%;height:auto}
+.bt-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.bt{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:14px;padding:8px 10px;min-width:58px;background:#343a40;color:#fff;border:3px solid #212529}
+.bt span{font-size:2rem}.bt b{font-size:1.3rem}.bt small{opacity:.8}.bt.on{background:#fff3bf;color:#5c3d00;border-color:#fab005}.bt-row.small .bt{min-width:40px;padding:4px 6px}.bt-row.small .bt span{font-size:1.2rem}
+.bt-sum{text-align:center;font:700 2rem ui-monospace,monospace;margin:10px 0}.dc-rows{display:flex;flex-direction:column;gap:10px}.dc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dc-row select{font:inherit;font-size:1.1rem;padding:6px}
+.en-list{display:flex;flex-direction:column;gap:6px}.en-row{display:grid;grid-template-columns:40px 50px 1fr;gap:8px;align-items:center;font-size:1.2rem}.en-row code{font-size:1.2rem;letter-spacing:2px;color:#5f3dc4}
+.tl-choices{display:flex;flex-direction:column;gap:8px;max-width:520px}.tl-choices .right{background:#d3f9d8;border-color:#2f9e44}.tl-choices .wrong{background:#ffe3e3;border-color:#e03131}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -591,6 +615,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const frac = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
 const P = (q, a, at) => ({ q, a, at: at ?? String(a) });
 const ICON = {
+  tech:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M9 9l-2 1.5L9 12M15 9l2 1.5-2 1.5"/></svg>',
   craft:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>',
   band:'<svg class="i" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
   math:'<svg class="i" viewBox="0 0 24 24"><path d="M12 4v10M7 9h10M7 19h10"/></svg>',
@@ -4526,7 +4551,7 @@ function grownView() {
     const avg = done.length ? Math.round(done.reduce((s,a)=>s+status(a).pct,0)/done.length) + '%' : '–';
     const books = S.books.filter(b => b.kidId === k.id).length;
     return `<div class="kid"><div class="kid-top"><div class="avatar" style="--c:${kidColor(k.id)}">${esc(k.name[0]||'?')}</div>
-      <div class="item-main"><h3>${esc(k.name)}</h3><span class="small muted">${gradeName(k.grade)}</span></div></div>
+      <div class="item-main"><h3>${esc(k.name)}</h3><span class="small muted">${gradeName(k.grade)} · 🔥 ${streakNow(k.id).n}-day streak (best ${streakSt(k.id).best})</span></div></div>
       <div class="stats"><div class="stat"><b>${mine.length-done.length}</b><span>to do</span></div>
       <div class="stat"><b>${avg}</b><span>avg score</span></div><div class="stat"><b>${books}</b><span>books</span></div><div class="stat"><b>${earnedBadges(k.id).length}</b><span>stickers</span></div><div class="stat"><b>${coinState(k.id).bal}</b><span>coins</span></div></div>
       <button data-act="report" data-id="${k.id}">See ${esc(k.name)}'s progress</button></div>`;
@@ -4619,7 +4644,7 @@ function kidsView() {
   else if (ui.tab === 'games') { ui.gameSel ||= GAMES[0]?.id; body = ui.play ? playView() : levelsView(); }
   else if (ui.tab === 'videos') body = ui.video ? playerView() : choiceBack + videosHome(kid);
   else if (ui.tab === 'art') body = ui.art ? artView(kid) : choiceBack + artView(kid);
-  else { const f = funRoute(kid) ?? moreRoute(kid) ?? amRoute(kid); if (f !== null) body = f; }
+  else { const f = funRoute(kid) ?? moreRoute(kid) ?? amRoute(kid) ?? techRoute(kid); if (f !== null) body = f; }
   coinCheck(kid.id, kidStats(kid.id)); greatDayCheck(kid.id);
   const earned = earnedBadges(kid.id);
   S.seen ||= {}; const seen = S.seen[kid.id] || [];
@@ -4634,7 +4659,7 @@ function kidsView() {
     ${newBadges.length ? `<div class="new-badge" role="status">${stickerArt(newBadges[0], true)}
       <div><b>New sticker${newBadges.length > 1 ? 's' : ''}!</b> ${newBadges.map(b => esc(b.name)).join(', ')} · +${5 * newBadges.length} coins</div>
       ${ui.tab !== 'stickers' ? `<button data-act="tab" data-id="stickers">Open my sticker book</button>` : ''}</div>` : coinToastHtml()}
-    <nav class="tabs">${tab('math','Math', todo?` <span class="count">${todo}</span>`:'')}${tab('write','Write')}${tab('read','Read')}${tab('science','Science')}${tab('social','Social')}${tab('lang','Languages')}${tab('craft','Art')}${tab('band','Music')}<button class="tab-choice" data-act="tab" data-id="choice" aria-pressed="${inChoice}">${ICON.choice}<span>Choice Time${locked ? ' ' + ICON.lock : ''}</span></button></nav>
+    <nav class="tabs">${tab('math','Math', todo?` <span class="count">${todo}</span>`:'')}${tab('write','Write')}${tab('read','Read')}${tab('science','Science')}${tab('social','Social')}${tab('lang','Languages')}${tab('craft','Art')}${tab('band','Music')}${tab('tech','Tech')}<button class="tab-choice" data-act="tab" data-id="choice" aria-pressed="${inChoice}">${ICON.choice}<span>Choice Time${locked ? ' ' + ICON.lock : ''}</span></button></nav>
     ${rvBanner(kid)}
     ${body}
   </section>`;
@@ -5177,7 +5202,7 @@ function rvAdd(kid, kind, title, ref, score) {
   if (L.length > 200) L.length = 200;
 }
 const rvSame = (a, b) => a && b && JSON.stringify(a) === JSON.stringify(b);
-const RV_ICON = { write:'✏️', science:'🔬', social:'🌎', art:'🎨', music:'🎵' };
+const RV_ICON = { write:'✏️', science:'🔬', social:'🌎', art:'🎨', music:'🎵', tech:'💻' };
 const rvWhen = t => { const d = (Date.now() - t) / 60000; return d < 1 ? 'just now' : d < 60 ? `${Math.round(d)} min ago` : d < 1440 ? `${Math.round(d / 60)} hr ago` : new Date(t).toLocaleDateString(undefined, { month:'short', day:'numeric' }); };
 const rvScore = r => r.score ? `<span class="pill ${r.score[0] === r.score[1] ? 'done' : r.score[0] / r.score[1] >= .8 ? 'going' : 'late'}">${r.score[0]} / ${r.score[1]} right</span>` : '';
 
@@ -5700,6 +5725,335 @@ stampList = function (kidId) { const out = _stampListAM(kidId);
 
 Object.assign(acts, AM_ACTS);
 /*AM-END*/
+/*TECH-START*/
+/* ---------- 🔥 Streaks: do one learning thing every day ---------- */
+const STREAK_MS = { 3:10, 7:20, 14:30, 30:50, 50:75, 100:100, 200:150, 365:200 };
+const STREAK_SKIP = ['badge', 'games', 'videos', 'streak'];
+const isoDiff = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+const isoAdd = (a, n) => { const d = new Date(a + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const streakSt = kid => ((S.streaks ||= {})[kid] ||= { cur:0, best:0, last:'', shields:0, days:[], shielded:[] });
+function streakTick(kid) {
+  const st = streakSt(kid), D = dayISO(0); if (st.last === D) return;
+  const gap = st.last ? isoDiff(st.last, D) : 0;
+  if (gap === 1) st.cur++;
+  else if (gap > 1 && st.shields >= gap - 1) { for (let i = 1; i < gap; i++) st.shielded.push(isoAdd(st.last, i)); st.shields -= gap - 1; st.cur++; logEvt(kid, 'streak', `🛡️ A streak shield saved ${kid && kidById(kid)?.name}'s streak`); }
+  else st.cur = 1;
+  st.last = D; st.days.push(D); if (st.days.length > 400) st.days.splice(0, st.days.length - 400); if (st.shielded.length > 100) st.shielded.splice(0, st.shielded.length - 100);
+  st.best = Math.max(st.best, st.cur);
+  if (st.cur % 7 === 0 && st.shields < 2) { st.shields++; }
+  const ms = STREAK_MS[st.cur];
+  if (ms) { earnCoins(kid, ms, `your ${st.cur}-day streak! 🔥`); logEvt(kid, 'streak', `🔥 ${st.cur}-day streak!`); ui.streakParty = st.cur; }
+}
+function streakNow(kid) {
+  const st = streakSt(kid), D = dayISO(0); if (!st.last) return { n:0, today:false, st };
+  const gap = isoDiff(st.last, D);
+  if (gap <= 0) return { n:st.cur, today:true, st };
+  if (gap === 1 || st.shields >= gap - 1) return { n:st.cur, today:false, st, risk:true };
+  return { n:0, today:false, st, lost:st.cur };
+}
+const _logEvtS = logEvt;
+logEvt = function (kidId, type, text) { _logEvtS(kidId, type, text); if (kidId && !STREAK_SKIP.includes(type) && kidById(kidId)) streakTick(kidId); };
+const _funHeaderS = funHeader;
+funHeader = function (kid, earned) {
+  const h = _funHeaderS(kid, earned), s = streakNow(kid.id);
+  return h.replace('<div class="fun-top">', `<div class="fun-top"><button class="streak-pill ${s.today ? 'on' : s.n ? 'risk' : ''}" data-act="tab" data-id="streak" aria-pressed="${ui.tab === 'streak'}" title="My streak">🔥 <b>${s.n}</b></button>`);
+};
+function streakView(kid) {
+  const s = streakNow(kid.id), st = s.st, D = dayISO(0), next = Object.keys(STREAK_MS).map(Number).find(m => m > s.n) || 0;
+  const party = ui.streakParty; ui.streakParty = null;
+  const start = isoAdd(D, -27 - new Date(D + 'T12:00').getDay() + 6 - 6);
+  const cells = []; for (let i = 0; i < 28; i++) { const d = isoAdd(D, i - 27); cells.push(`<div class="sk-day ${st.days.includes(d) ? 'on' : st.shielded.includes(d) ? 'sh' : ''} ${d === D ? 'today' : ''}" title="${d}"><span>${st.days.includes(d) ? '🔥' : st.shielded.includes(d) ? '🛡️' : ''}</span><i>${+d.slice(8)}</i></div>`); }
+  return `${party ? `<div class="banner sk-party">🎉 <b>${party}-day streak!</b> You earned ${STREAK_MS[party]} coins!</div>` : ''}
+    <div class="sk-hero ${s.today ? 'on' : ''}"><div class="sk-flame">🔥</div><div><div class="sk-num">${s.n}</div><b>day streak</b></div></div>
+    <p class="sk-msg">${s.today ? `✅ You kept your streak today! Come back tomorrow to make it ${s.n + 1}.` : s.n ? `⏰ Do one learning thing today to keep your streak: a lesson, a book, writing, music practice, anything!` : s.lost ? `Your ${s.lost}-day streak ended. That's okay! Do one learning thing today to start a new one.` : `Do one learning thing today to start your streak!`}</p>
+    <div class="sk-stats"><div><b>${st.best}</b><span>Best streak</span></div><div><b>${'🛡️'.repeat(st.shields) || '–'}</b><span>Streak shields</span></div><div><b>${next ? next - s.n : '🏆'}</b><span>${next ? `days to ${next}-day reward` : 'Top streak!'}</span></div></div>
+    ${next ? `<div class="mp-bar"><div style="width:${Math.round(s.n / next * 100)}%"></div></div><p class="small muted">${next}-day streak = ${STREAK_MS[next]} coins</p>` : ''}
+    <h3>Last 4 weeks</h3><div class="sk-cal">${cells.join('')}</div>
+    <p class="small muted">🛡️ Every 7 days in a row you earn a shield (you can hold 2). If you miss a day, a shield saves your streak.</p>`;
+}
+
+// robot coding levels: R robot, * star, # wall
+const CODE_LEVELS = [
+  ['......', '......', 'R...*.', '......', '......', '......'],
+  ['R.....', '......', '......', '...*..', '......', '......'],
+  ['......', '.R.#*.', '...#..', '......', '......', '......'],
+  ['R..*..', '......', '...*..', '......', '......', '......'],
+  ['R#....', '.#.##.', '...#*.', '.#....', '......', '......'],
+  ['R.....', '####.#', '*.....', '.#####', '......', '......'],
+  ['*....R', '.####.', '.#..#.', '.#*.#.', '.##.#.', '......'],
+  ['R.*...', '.###.#', '...#..', '##.#*#', '...#..', '.*....'],
+  ['R.....', '.....*', '......', '......', '......', '......'],
+  ['R....*', '#####.', '*.....', '.#####', '.....*', '......'],
+  ['*....*', '.####.', '.#R.#.', '.#....', '.####.', '*....*'],
+  ['R#*#..', '.#.#.#', '.#.#.#', '.#.#.#', '.#.#.#', '...#..*'.slice(0, 6)],
+  ['R.....', '.####.', '.#**#.', '.#..#.', '.##.#.', '......'],
+  ['*#...*', '.#.#..', '.#.#.#', '...#..', '##.##.', 'R.....'],
+];
+const DIRS = { up:[0, -1, '⬆️'], down:[0, 1, '⬇️'], left:[-1, 0, '⬅️'], right:[1, 0, '➡️'] };
+const LOOP_FROM = 8;   // level index where repeat blocks and block limits start
+function lvlInfo(i) {
+  const L = CODE_LEVELS[i], stars = []; let start = [0, 0];
+  L.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'R') start = [x, y]; if (ch === '*') stars.push([x, y]); }));
+  return { L, stars, start };
+}
+function minBlocks(i) {   // fewest blocks (each arrow can repeat up to 5) — Dijkstra over (pos, stars, dir, run)
+  const { L, stars, start } = lvlInfo(i), full = (1 << stars.length) - 1, key = (x, y, m, d, r) => `${x},${y},${m},${d},${r}`;
+  const Q = [[0, start[0], start[1], 0, -1, 0]], seen = new Map();
+  while (Q.length) { Q.sort((a, b) => a[0] - b[0]); const [c, x, y, m, d, r] = Q.shift(); if (m === full) return c; const k = key(x, y, m, d, r); if (seen.has(k)) continue; seen.set(k, 1);
+    Object.values(DIRS).forEach(([dx, dy], nd) => { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx > 5 || ny > 5 || L[ny][nx] === '#') return;
+      const si = stars.findIndex(s => s[0] === nx && s[1] === ny), nm = si >= 0 ? m | (1 << si) : m, same = nd === d && r < 5;
+      Q.push([c + (same ? 0 : 1), nx, ny, nm, nd, same ? r + 1 : 1]); }); }
+  return 99;
+}
+/* ---------- 💻 Technology: learn to code ---------- */
+const techSt = kid => { const t = ((S.tech ||= {})[kid] ||= {}); t.done ??= 0; return t; };
+// turtle targets (reference programs)
+const T_TARGETS = [
+  ['A straight line', 'forward(100)'],
+  ['The letter L', 'forward(100)\nturn(90)\nforward(60)'],
+  ['A square', 'forward(100)\nturn(90)\nforward(100)\nturn(90)\nforward(100)\nturn(90)\nforward(100)'],
+  ['A square with a loop', 'repeat(4) {\n  forward(100)\n  turn(90)\n}'],
+  ['A triangle', 'repeat(3) {\n  forward(110)\n  turn(120)\n}'],
+  ['Stairs', 'repeat(3) {\n  forward(40)\n  turn(90)\n  forward(40)\n  turn(-90)\n}'],
+  ['A hexagon', 'repeat(6) {\n  forward(60)\n  turn(60)\n}'],
+  ['A star', 'repeat(5) {\n  forward(120)\n  turn(144)\n}'],
+];
+const COURSE = [
+  // unit 1
+  { u:1, kind:'robot', lvl:0, title:'Your first code', learn:'Code is a list of steps for a computer. The computer does EXACTLY what the steps say, in order. Tap the arrows to tell the robot where to go, then press Run!' },
+  { u:1, kind:'robot', lvl:1, title:'Two directions' },
+  { u:1, kind:'robot', lvl:2, title:'Go around the wall', learn:'Walls block the robot. Plan your path before you run it. Coders plan first, then write code.' },
+  { u:1, kind:'robot', lvl:3, title:'Two stars' },
+  { u:1, kind:'robot', lvl:4, title:'Find the bug', learn:'If the robot bonks into a wall, your code has a bug, a mistake. Finding and fixing it is called debugging. Every coder does it!' },
+  { u:1, kind:'robot', lvl:5, title:'Zig-zag' },
+  { u:1, kind:'robot', lvl:6, title:'Long path' },
+  { u:1, kind:'robot', lvl:7, title:'Three stars' },
+  // unit 2
+  { u:2, kind:'robot', lvl:8, title:'Your first loop', learn:'A loop repeats a step. Instead of ➡️➡️➡️➡️➡️ you can use ONE block that says ➡️ ×5. Tap a block to make it repeat more. Now you can only use a few blocks!' },
+  { u:2, kind:'robot', lvl:9, title:'Loops everywhere' },
+  { u:2, kind:'robot', lvl:10, title:'Four corners' },
+  { u:2, kind:'robot', lvl:11, title:'Snake path' },
+  { u:2, kind:'robot', lvl:12, title:'Inside the box' },
+  { u:2, kind:'robot', lvl:13, title:'Loop master' },
+  // unit 3
+  { u:3, kind:'text', lvl:0, title:'Type your first code', learn:'Real coders TYPE their code. Each line is one command. right(4) moves the robot right 4 squares. The number inside ( ) says how many.', example:'right(4)' },
+  { u:3, kind:'text', lvl:1, title:'More commands', learn:'You can use right, left, up and down. Put each command on its own line.', example:'down(3)\nright(3)' },
+  { u:3, kind:'text', lvl:3, title:'Plan the path', example:'right(3)\ndown(2)' },
+  { u:3, kind:'text', lvl:4, title:'Debug it', learn:'If you make a typing mistake, the computer tells you which line has the bug. Read the message and fix it!' },
+  { u:3, kind:'text', lvl:5, title:'Typed zig-zag' },
+  { u:3, kind:'text', lvl:10, title:'Typed loop', learn:'repeat(2) { … } runs everything inside the { } curly braces 2 times. That is a loop!', example:'repeat(2) {\n  right(2)\n  down(1)\n}' },
+  // unit 4
+  ...T_TARGETS.map(([title, code], i) => ({ u:4, kind:'turtle', t:i, title, learn:[
+    'Now your code draws! The pencil starts in the middle facing up. forward(100) draws a line 100 steps long.',
+    'turn(90) turns the pencil to the right, like a corner of a square. turn(-90) turns left.', '', 'Lots of the same lines? Use a loop! repeat(4) { … } does the inside 4 times.', 'A triangle turns 120 each corner. 3 corners × 120 = 360, a full turn.', '', 'A hexagon has 6 sides. 360 ÷ 6 = 60.', 'A star turns 144 at each point. Try it!'][i] || '', example:i === 0 ? 'forward(100)' : i === 1 ? 'forward(100)\nturn(90)' : '' })),
+  { u:4, kind:'turtle', t:-1, title:'Draw anything!', learn:'Draw whatever you want! Try color("red") to change the pencil color, and back(50) to go backwards. Use at least 3 commands.' },
+  // unit 5
+  { u:5, kind:'bits', n:1, bits:4, title:'On and off', learn:'Computers are made of tiny switches that are ON or OFF. ON is 1 and OFF is 0. Each switch is called a bit. Tap the light bulbs to turn them on!' },
+  { u:5, kind:'bits', n:3, bits:4, title:'Binary counting', learn:'Each bulb has a number: 8, 4, 2, 1. Add up the bulbs that are ON. 2 + 1 = 3, so 0011 means 3!' },
+  { u:5, kind:'bits', n:5, bits:4, title:'Make 5' },
+  { u:5, kind:'bits', n:10, bits:4, title:'Make 10' },
+  { u:5, kind:'bits', n:15, bits:4, title:'All on' },
+  { u:5, kind:'quiz', title:'Read binary', learn:'Now read it the other way: look at the 1s and 0s and add up the numbers.', qs:[['What number is 0010?', ['2', '1', '10'], 0, '0010 has only the 2 bulb on.'], ['What number is 0101?', ['5', '3', '101'], 0, '4 + 1 = 5.'], ['What number is 1001?', ['9', '2', '6'], 0, '8 + 1 = 9.'], ['What number is 1111?', ['15', '4', '1111'], 0, '8 + 4 + 2 + 1 = 15.']] },
+  { u:5, kind:'bits', n:20, bits:8, title:'8 bits = 1 byte', learn:'8 bits together are called a byte. Now the bulbs are 128, 64, 32, 16, 8, 4, 2, 1. Make 20!' },
+  { u:5, kind:'bits', n:100, bits:8, title:'Make 100' },
+  { u:5, kind:'bits', n:255, bits:8, title:'The biggest byte' },
+  // unit 6
+  { u:6, kind:'quiz', title:'Computers speak binary', learn:'Deep inside, a computer only understands 1s and 0s. That is called machine code. It is VERY hard for people to read, like 10110000 01100001.', qs:[['What does a computer understand deep inside?', ['1s and 0s', 'English words', 'Pictures'], 0, 'Everything becomes 1s and 0s.'], ['1s and 0s for a computer are called…', ['machine code', 'a story', 'a password'], 0, 'Machine code is the computer\'s own language.'], ['Is machine code easy for people to read?', ['No, it is very hard', 'Yes, very easy', 'Only for cats'], 0, 'That is why people made programming languages.']] },
+  { u:6, kind:'quiz', title:'Programming languages', learn:'People made programming languages so we can write code with words. Then a translator turns it into 1s and 0s. Some languages are Scratch (blocks), Python and JavaScript. The code you typed in Unit 3 looks a lot like Python!', qs:[['Why do we have programming languages?', ['So people can write code with words', 'To make computers heavy', 'To play music'], 0, 'They are easier for people than 1s and 0s.'], ['Which one is a programming language?', ['Python', 'Pizza', 'Piano'], 0, 'Python is a popular programming language.'], ['Scratch uses…', ['blocks you snap together', 'only numbers', 'paint'], 0, 'Scratch is a block language, like your robot arrows.'], ['Who turns code into 1s and 0s?', ['A translator program', 'A teacher', 'The mouse'], 0, 'A translator program (compiler or interpreter) does it.']] },
+  { u:6, kind:'quiz', title:'Same idea, different languages', learn:'Different languages can say the same thing. All of these show "Hi" on the screen:\nPython: print("Hi")\nJavaScript: console.log("Hi")\nScratch: a purple "say Hi" block', qs:[['In Python, which line shows Hi on the screen?', ['print("Hi")', 'show Hi please', 'Hi()'], 0, 'Python uses print.'], ['In JavaScript you can write…', ['console.log("Hi")', 'print it now', 'say("Hi") forever'], 0, 'JavaScript uses console.log.'], ['Can two languages do the same job?', ['Yes', 'No, never', 'Only on Tuesdays'], 0, 'Many languages can do the same thing in different words.']] },
+  { u:6, kind:'decode', word:'HI', title:'Letters in binary', learn:'Letters become numbers too! In our secret code A = 1, B = 2, C = 3 … Z = 26. Each number is written in binary with 5 bulbs: 16, 8, 4, 2, 1. Decode the word!' },
+  { u:6, kind:'decode', word:'CODE', title:'Decode a secret word' },
+  { u:6, kind:'encode', title:'Your name in binary', learn:'Real computers use a code called ASCII. In ASCII, capital A is 65, which is 01000001 in binary! See your name the way a computer does.' },
+];
+const UNITS = { 1:['🤖', 'Give the robot steps', '#2f9e44'], 2:['🔁', 'Loops', '#1971c2'], 3:['⌨️', 'Type real code', '#e8590c'], 4:['✏️', 'Draw with code', '#c2255c'], 5:['💡', 'Binary numbers', '#f08c00'], 6:['🗣️', 'Computer languages', '#5f3dc4'] };
+
+/* tiny language: name(args) and repeat(n) { … } */
+function parseCode(src) {
+  const toks = [], re = /\s*(?:(\/\/[^\n]*)|([A-Za-z_]\w*)|(-?\d+(?:\.\d+)?)|("[^"\n]*"|'[^'\n]*')|(\S))/y; let m, line = 1, pos = 0;
+  while (pos < src.length) { re.lastIndex = pos; m = re.exec(src); if (!m) break; line += (src.slice(pos, re.lastIndex).match(/\n/g) || []).length; pos = re.lastIndex; if (m[1]) continue;
+    if (m[2]) toks.push({ t:'id', v:m[2], line }); else if (m[3]) toks.push({ t:'num', v:+m[3], line }); else if (m[4]) toks.push({ t:'str', v:m[4].slice(1, -1), line }); else if (m[5]) toks.push({ t:m[5], line }); }
+  let i = 0; const err = (msg, tk) => { throw { line:(tk || toks[i] || toks[toks.length - 1] || { line:1 }).line, msg }; };
+  const block = end => { const out = []; while (i < toks.length && !(end && toks[i].t === '}')) out.push(stmt()); if (end) { if (toks[i]?.t !== '}') err('You opened a { but forgot the closing }'); i++; } return out; };
+  const stmt = () => { const tk = toks[i]; if (!tk || tk.t !== 'id') err(tk && tk.t === '}' ? 'There is an extra }' : `I expected a command like right(2), but found "${tk ? tk.v ?? tk.t : ''}"`, tk); i++;
+    if (toks[i]?.t !== '(') err(`After ${tk.v} you need ( ), like ${tk.v}(2)`, tk); i++;
+    const args = []; while (toks[i] && toks[i].t !== ')') { if (toks[i].t === 'num' || toks[i].t === 'str') args.push(toks[i++].v); else if (toks[i].t === ',') i++; else err(`Inside ( ) put a number, like ${tk.v}(2)`, toks[i]); }
+    if (toks[i]?.t !== ')') err(`You forgot the closing ) after ${tk.v}`, tk); i++;
+    const node = { name:tk.v.toLowerCase(), args, line:tk.line };
+    if (node.name === 'repeat') { if (toks[i]?.t !== '{') err('repeat needs { } around the steps to repeat', tk); i++; node.body = block(true); }
+    return node; };
+  return block(false);
+}
+function flatten(prog, allowed, out = [], depth = 0) {
+  for (const n of prog) {
+    if (n.name === 'repeat') { const k = Math.round(n.args[0] ?? NaN); if (!(k >= 1 && k <= 50)) throw { line:n.line, msg:'repeat needs a number from 1 to 50, like repeat(3)' }; for (let r = 0; r < k; r++) flatten(n.body, allowed, out, depth + 1); continue; }
+    if (!allowed[n.name]) throw { line:n.line, msg:`I don't know the command "${n.name}". Try: ${Object.keys(allowed).join(', ')}` };
+    out.push(...allowed[n.name](n)); if (out.length > 3000) throw { line:n.line, msg:'Whoa, that is too many steps!' };
+  }
+  return out;
+}
+const ROBOT_CMDS = Object.fromEntries(['right', 'left', 'up', 'down'].map(d => [d, n => { const k = n.args.length ? Math.round(n.args[0]) : 1; if (!(k >= 1 && k <= 10)) throw { line:n.line, msg:`${d}( ) needs a number from 1 to 10` }; return Array(k).fill(d); }]));
+const TURTLE_CMDS = {
+  forward:n => [['f', +n.args[0] || 0]], back:n => [['f', -(+n.args[0] || 0)]], turn:n => [['t', +n.args[0] || 0]], right:n => [['t', +n.args[0] || 90]], left:n => [['t', -(+n.args[0] || 90)]],
+  color:n => [['c', String(n.args[0] || 'black')]], penup:() => [['u']], pendown:() => [['d']],
+};
+function turtleSegs(src) {
+  const steps = flatten(parseCode(src), TURTLE_CMDS); let x = 150, y = 150, a = -90, col = '#1d2b4f', pen = true; const segs = [];
+  for (const s of steps) { if (s[0] === 'f') { const nx = x + Math.cos(a * Math.PI / 180) * s[1], ny = y + Math.sin(a * Math.PI / 180) * s[1]; if (pen) segs.push([x, y, nx, ny, col]); x = nx; y = ny; }
+    else if (s[0] === 't') a += s[1]; else if (s[0] === 'c') col = s[1]; else if (s[0] === 'u') pen = false; else if (s[0] === 'd') pen = true; }
+  return { segs, end:[x, y, a] };
+}
+const segKey = s => { const p = [Math.round(s[0]), Math.round(s[1])], q = [Math.round(s[2]), Math.round(s[3])]; return (p[0] < q[0] || (p[0] === q[0] && p[1] <= q[1]) ? [p, q] : [q, p]).flat().join(','); };
+const sameDrawing = (a, b) => { const A = new Set(a.filter(s => Math.hypot(s[2] - s[0], s[3] - s[1]) > .5).map(segKey)), B = new Set(b.map(segKey)); return A.size === B.size && [...A].every(k => B.has(k)); };
+function turtleSvg(segs, ghost) {
+  const all = [...segs, ...(ghost || [])], xs = all.flatMap(s => [s[0], s[2]]).concat(150), ys = all.flatMap(s => [s[1], s[3]]).concat(150);
+  const minX = Math.min(0, ...xs) - 10, minY = Math.min(0, ...ys) - 10, w = Math.max(300, ...xs) + 10 - minX, h = Math.max(300, ...ys) + 10 - minY;
+  return `<svg viewBox="${minX} ${minY} ${w} ${h}" class="tu-cv">${(ghost || []).map(s => `<line x1="${s[0]}" y1="${s[1]}" x2="${s[2]}" y2="${s[3]}" stroke="#ced4da" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 12"/>`).join('')}
+    ${segs.map(s => `<line x1="${s[0]}" y1="${s[1]}" x2="${s[2]}" y2="${s[3]}" stroke="${esc(s[4])}" stroke-width="5" stroke-linecap="round"/>`).join('')}<circle cx="150" cy="150" r="5" fill="#2f9e44"/></svg>`;
+}
+const BIT_VALS = n => Array.from({ length:n }, (_, i) => 2 ** (n - 1 - i));
+const codeOf = ch => ch.charCodeAt(0) - 64;
+const bin = (v, n) => v.toString(2).padStart(n, '0');
+
+function techHome(kid) {
+  const t = techSt(kid.id);
+  return `<h2>💻 Technology: learn to code</h2><p class="muted">Start with a robot, then type real code, draw with code, and learn how computers think in binary.</p>
+    ${Object.entries(UNITS).map(([u, [ic, name, col]]) => { const items = COURSE.map((c, i) => [c, i]).filter(([c]) => c.u === +u), dn = items.filter(([, i]) => i < t.done).length;
+      return `<div class="tc-unit" style="--c:${col}"><div class="row between"><h3>${ic} Unit ${u}: ${esc(name)}</h3><span class="pill ${dn === items.length ? 'done' : 'going'}">${dn} / ${items.length}</span></div>
+        <div class="tc-steps">${items.map(([c, i]) => `<button class="tc-step ${i < t.done ? 'done' : i === t.done ? 'cur' : ''}" data-act="co-open" data-id="${i}" ${i <= t.done ? '' : 'disabled'}><span>${i < t.done ? '✓' : i === t.done ? '▶' : '🔒'}</span>${esc(c.title)}</button>`).join('')}</div></div>`; }).join('')}`;
+}
+function learnBox(c) { return c.learn ? `<div class="tc-learn"><b>💡 Learn</b><p>${esc(c.learn).replace(/\n/g, '<br>')}</p>${c.example ? `<pre class="tc-code">${esc(c.example)}</pre>` : ''}<button class="ghost small" data-act="co-say">🔊 Read it to me</button></div>` : ''; }
+function courseHead(c) { const [ic, name] = UNITS[c.u]; return `<div class="row between"><button class="ghost" data-act="co-back">← All lessons</button><span class="small muted">${ic} Unit ${c.u}: ${esc(name)}</span></div><h2>${esc(c.title)}</h2>`; }
+function courseDone() {   // the kid finished this lesson
+  const v = ui.co, c = COURSE[v.i], t = techSt(ui.kid); v.won = true;
+  if (v.i >= t.done) { t.done = v.i + 1; earnCoins(ui.kid, 3, `coding: ${c.title}`); logEvt(ui.kid, 'tech', `Coding lesson: ${c.title}`);
+    const unitDone = !COURSE.some((x, k) => x.u === c.u && k >= t.done); if (unitDone) { earnCoins(ui.kid, 15, `finished Unit ${c.u}!`); rvAdd(ui.kid, 'tech', `Technology: finished Unit ${c.u} “${UNITS[c.u][1]}”`, { tech:'unit', u:c.u }); } }
+  save();
+}
+const nextBtn = v => v.won ? `<button class="primary big" data-act="co-open" data-id="${v.i + 1}" ${v.i + 1 < COURSE.length ? '' : 'disabled'}>${v.i + 1 < COURSE.length ? 'Next lesson →' : '🏆 You finished the whole course!'}</button>` : '';
+
+function robotView(v, c) {
+  const { L, stars, start } = lvlInfo(c.lvl), loops = c.lvl >= LOOP_FROM, max = loops ? minBlocks(c.lvl) + 1 : 0, typed = c.kind === 'text';
+  const pos = v.pos || start, got = v.got || [];
+  const grid = L.map((row, y) => [...row].map((ch, x) => { const isR = pos[0] === x && pos[1] === y, si = stars.findIndex(s => s[0] === x && s[1] === y);
+    return `<div class="cg-cell ${ch === '#' ? 'wall' : ''}">${isR ? '<span class="cg-bot">🤖</span>' : si >= 0 && !got.includes(si) ? '⭐' : ''}</div>`; }).join('')).join('');
+  const blocks = v.prog.map((b, i) => `<button class="cg-blk" data-act="co-blk" data-id="${i}">${DIRS[b.d][2]}${b.n > 1 ? `<b>×${b.n}</b>` : ''}</button>`).join('');
+  const side = typed ? `<b>My code</b><textarea id="co-src" class="tc-src" spellcheck="false" autocapitalize="off" autocorrect="off" rows="7" placeholder="right(2)">${esc(v.src || '')}</textarea>
+      <div class="row tc-snips">${['right(1)', 'left(1)', 'up(1)', 'down(1)', 'repeat(2) {\n  \n}'].map(sn => `<button class="ghost small" data-act="co-snip" data-id="${esc(sn)}">${esc(sn.split('\n')[0])}${sn.includes('{') ? '…}' : ''}</button>`).join('')}</div>`
+    : `<b>My code ${loops ? `(${v.prog.length} / ${max} blocks)` : ''}</b><div class="cg-prog">${blocks || '<span class="small muted">Tap arrows below</span>'}</div>
+      <div class="cg-pad">${Object.entries(DIRS).map(([d, [, , e]]) => `<button data-act="co-add" data-id="${d}" ${v.running || (loops && v.prog.length >= max) ? 'disabled' : ''}>${e}</button>`).join('')}</div>`;
+  return `${courseHead(c)}${learnBox(c)}
+    ${robotSays(v.msg || (typed ? 'Type code to collect every ⭐, then press <b>Run</b>.' : loops ? `Collect every ⭐ using <b>${max} blocks or fewer</b>. Tap a block to repeat it more (×2, ×3…).` : 'Collect every ⭐! Tap the arrows to build your code, then press <b>Run</b>.'))}
+    <div class="cg-wrap"><div class="cg-grid">${grid}</div><div class="cg-side">${side}
+      <div class="row"><button class="primary big" data-act="co-run" ${v.running ? 'disabled' : ''}>▶ Run</button>${typed ? '' : `<button data-act="co-undo" ${v.running ? 'disabled' : ''}>↩</button>`}<button class="ghost" data-act="co-clear" ${v.running ? 'disabled' : ''}>Clear</button></div>
+      ${v.errLine ? `<div class="fb bad">🐞 Line ${v.errLine}: ${esc(v.err)}</div>` : ''}${nextBtn(v)}</div></div>`;
+}
+function robotRun() {
+  const v = ui.co, c = COURSE[v.i], { L, stars, start } = lvlInfo(c.lvl); let steps;
+  v.errLine = 0;
+  if (c.kind === 'text') { keepSrc(); try { steps = flatten(parseCode(v.src || ''), ROBOT_CMDS); } catch (e) { v.errLine = e.line || 1; v.err = e.msg || 'Something is not right here'; v.msg = '🐞 Your code has a bug. Read the message and fix it!'; return; } if (!steps.length) { v.msg = 'Type some code first!'; return; } }
+  else steps = v.prog.flatMap(b => Array(b.n).fill(b.d));
+  if (!steps.length) return;
+  let [x, y] = start; const got = []; v.running = true; v.won = false; v.msg = '🤖 Running your code…'; v.pos = [x, y]; v.got = [];
+  let i = 0;
+  const tick = () => {
+    if (ui.co !== v) return;
+    if (i >= steps.length) { v.running = false; if (got.length === stars.length) { v.msg = '🎉 You did it! Your code works!'; courseDone(); } else v.msg = `I ran out of code with ${stars.length - got.length} ⭐ left. Add more and try again!`; render(); return; }
+    const [dx, dy] = DIRS[steps[i++]]; const nx = x + dx, ny = y + dy;
+    if (nx < 0 || ny < 0 || nx > 5 || ny > 5 || L[ny][nx] === '#') { v.running = false; v.msg = `💥 Bonk! I hit a wall on step ${i}. Find the bug and fix it!`; try { playTone(48, .25); } catch (e) {} render(); return; }
+    x = nx; y = ny; v.pos = [x, y]; const si = stars.findIndex(s => s[0] === x && s[1] === y); if (si >= 0 && !got.includes(si)) { got.push(si); v.got = got.slice(); try { playTone(72 + got.length, .2); } catch (e) {} }
+    if (got.length === stars.length) { v.running = false; v.msg = '🎉 You did it! Your code works!'; courseDone(); render(); return; }
+    render(); setTimeout(tick, 360);
+  };
+  setTimeout(tick, 300);
+}
+const keepSrc = () => { const t = document.getElementById('co-src'); if (t && ui.co) ui.co.src = t.value; };
+function turtleView(v, c) {
+  const target = c.t >= 0 ? turtleSegs(T_TARGETS[c.t][1]).segs : null, mine = v.segs || [];
+  return `${courseHead(c)}${learnBox(c)}
+    ${robotSays(v.msg || (target ? 'Write code that draws the gray dotted shape. The pencil starts at the green dot, facing up.' : 'Draw anything you like!'))}
+    <div class="cg-wrap"><div class="tu-box">${turtleSvg(mine, target)}</div><div class="cg-side"><b>My code</b>
+      <textarea id="co-src" class="tc-src" spellcheck="false" autocapitalize="off" autocorrect="off" rows="8" placeholder="forward(100)">${esc(v.src || '')}</textarea>
+      <div class="row tc-snips">${['forward(100)', 'turn(90)', 'turn(-90)', 'back(50)', 'color("red")', 'repeat(4) {\n  \n}'].map(sn => `<button class="ghost small" data-act="co-snip" data-id="${esc(sn)}">${esc(sn.split('\n')[0])}${sn.includes('{') ? '…}' : ''}</button>`).join('')}</div>
+      <div class="row"><button class="primary big" data-act="co-run">▶ Run</button><button class="ghost" data-act="co-clear">Clear</button></div>
+      ${v.errLine ? `<div class="fb bad">🐞 Line ${v.errLine}: ${esc(v.err)}</div>` : ''}${nextBtn(v)}</div></div>`;
+}
+function turtleRun() {
+  const v = ui.co, c = COURSE[v.i]; keepSrc(); v.errLine = 0;
+  try { const r = turtleSegs(v.src || ''); v.segs = r.segs; } catch (e) { v.errLine = e.line || 1; v.err = e.msg || 'Something is not right here'; v.msg = '🐞 Your code has a bug. Read the message and fix it!'; return; }
+  if (c.t < 0) { const n = flatten(parseCode(v.src || ''), TURTLE_CMDS).length; if (n >= 3) { v.msg = '🎨 What a cool drawing!'; courseDone(); } else v.msg = 'Use at least 3 commands to finish this one.'; return; }
+  if (sameDrawing(v.segs, turtleSegs(T_TARGETS[c.t][1]).segs)) { v.msg = '🎉 Perfect! It matches!'; courseDone(); }
+  else v.msg = 'Not quite the same shape yet. Look at where your lines go and fix your code.';
+}
+function bitsView(v, c) {
+  const vals = BIT_VALS(c.bits), on = v.on || Array(c.bits).fill(0), sum = vals.reduce((s, x, k) => s + (on[k] ? x : 0), 0);
+  return `${courseHead(c)}${learnBox(c)}${robotSays(v.won ? `🎉 Yes! ${on.join('')} in binary is ${c.n}!` : `Turn bulbs on to make <b>${c.n}</b>.`)}
+    <div class="bt-row">${vals.map((x, k) => `<button class="bt ${on[k] ? 'on' : ''}" data-act="co-bit" data-id="${k}"><span>${on[k] ? '💡' : '⚫'}</span><b>${on[k]}</b><small>${x}</small></button>`).join('')}</div>
+    <div class="bt-sum">${on.join('')} = <b>${sum}</b></div>${nextBtn(v)}`;
+}
+function quizView(v, c) {
+  if (v.qi >= c.qs.length) return `${courseHead(c)}<div class="stage"><div class="score">${v.right} / ${c.qs.length}</div>${robotSays(v.won ? 'Great job!' : 'Good try! Read the Learn box again and try once more.')}
+    <div class="row" style="justify-content:center">${v.won ? '' : `<button class="primary" data-act="co-open" data-id="${v.i}">Try again</button>`}${nextBtn(v)}</div></div>`;
+  const [q, ch, ans, why] = c.qs[v.qi], picked = v.picked;
+  return `${courseHead(c)}${v.qi === 0 ? learnBox(c) : ''}<span class="eyebrow">Question ${v.qi + 1} of ${c.qs.length}</span><h3>${esc(q)}</h3>
+    <div class="tl-choices">${v.order.map(k => `<button class="big ${picked != null ? (k === ans ? 'right' : k === picked ? 'wrong' : '') : ''}" data-act="co-pick" data-id="${k}" ${picked != null ? 'disabled' : ''}>${esc(ch[k])}</button>`).join('')}</div>
+    ${picked != null ? `<div class="fb ${picked === ans ? 'ok' : 'bad'}">${picked === ans ? '✓ Right!' : '✗ Not quite.'} ${esc(why)}</div><button class="primary big" data-act="co-q-next">Next →</button>` : ''}`;
+}
+function decodeView(v, c) {
+  const letters = [...c.word], vals = BIT_VALS(5);
+  return `${courseHead(c)}${learnBox(c)}${robotSays(v.won ? `🎉 You decoded it: <b>${c.word}</b>!` : 'Each row is one letter. Add up the bulbs, then pick the letter. (A = 1, B = 2, C = 3 …)')}
+    <div class="dc-rows">${letters.map((L, k) => { const b = bin(codeOf(L), 5), g = (v.guess || [])[k];
+      return `<div class="dc-row"><div class="bt-row small">${[...b].map((d, j) => `<span class="bt ${d === '1' ? 'on' : ''}"><span>${d === '1' ? '💡' : '⚫'}</span><b>${d}</b><small>${vals[j]}</small></span>`).join('')}</div>
+        <select data-dc="${k}" ${v.won ? 'disabled' : ''}><option value="">?</option>${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((ch, n) => `<option value="${ch}" ${g === ch ? 'selected' : ''}>${ch} = ${n + 1}</option>`).join('')}</select>
+        ${g ? (g === L ? '✅' : '❌') : ''}</div>`; }).join('')}</div>${nextBtn(v)}`;
+}
+function encodeView(v, c) {
+  const name = (v.name ?? kidById(ui.kid)?.name ?? '').slice(0, 12);
+  const rows = [...name].map(ch => { const code = ch.charCodeAt(0); return code < 128 ? `<div class="en-row"><b>${esc(ch)}</b><span>${code}</span><code>${bin(code, 8)}</code></div>` : ''; }).join('');
+  return `${courseHead(c)}${learnBox(c)}<label class="field">Type a word<input id="en-name" maxlength="12" value="${esc(name)}"></label>
+    <div class="en-list">${rows}</div>${robotSays(`That is how a computer stores <b>${esc(name)}</b>: ${name.length * 8} bits of 1s and 0s!`)}
+    ${v.won ? nextBtn(v) : `<button class="primary big" data-act="co-encode-ok">Cool, I get it! ✓</button>`}`;
+}
+document.addEventListener('change', e => { const k = e.target.dataset?.dc; if (k == null || !ui.co) return; const v = ui.co, c = COURSE[v.i];
+  (v.guess ||= [])[+k] = e.target.value; if ([...c.word].every((L, j) => v.guess[j] === L)) courseDone(); render(); });
+document.addEventListener('input', e => { if (e.target.id === 'en-name' && ui.co) { ui.co.name = e.target.value; const pos = e.target.selectionStart; render(); const i = document.getElementById('en-name'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } } });
+function courseView() {
+  const v = ui.co, c = COURSE[v.i];
+  if (c.kind === 'robot' || c.kind === 'text') return robotView(v, c);
+  if (c.kind === 'turtle') return turtleView(v, c);
+  if (c.kind === 'bits') return bitsView(v, c);
+  if (c.kind === 'quiz') return quizView(v, c);
+  if (c.kind === 'decode') return decodeView(v, c);
+  return encodeView(v, c);
+}
+function techRoute(kid) {
+  if (ui.tab === 'streak') return streakView(kid);
+  if (ui.tab !== 'tech') return null;
+  return ui.co ? courseView() : techHome(kid);
+}
+const TECH_ACTS = {
+  'co-open': i => { i = +i; if (i >= COURSE.length || i > techSt(ui.kid).done) return; stopVoice(); const c = COURSE[i];
+    ui.co = { i, prog:[], src:'', msg:'', on:c.kind === 'bits' ? Array(c.bits).fill(0) : null, qi:0, right:0, picked:null, order:c.qs ? shuffle(c.qs[0][1].map((_, k) => k)) : [] }; },
+  'co-back': () => { stopVoice(); ui.co = null; },
+  'co-say': () => { const c = COURSE[ui.co.i]; keepSrc(); speak(c.learn.replace(/\n/g, '. ')); },
+  'co-add': d => { const v = ui.co, c = COURSE[v.i]; if (v.running) return; const last = v.prog[v.prog.length - 1]; v.won = false; v.msg = ''; v.pos = null; v.got = [];
+    if (c.lvl >= LOOP_FROM && last && last.d === d && last.n < 5) last.n++; else v.prog.push({ d, n:1 }); },
+  'co-blk': i => { const v = ui.co, c = COURSE[v.i]; if (v.running) return; const b = v.prog[+i]; v.pos = null; v.got = []; v.won = false;
+    if (c.lvl >= LOOP_FROM) b.n = b.n >= 5 ? 1 : b.n + 1; else v.prog.splice(+i, 1); },
+  'co-undo': () => { const v = ui.co; v.prog.pop(); v.pos = null; v.got = []; v.won = false; v.msg = ''; },
+  'co-clear': () => { const v = ui.co; v.prog = []; v.src = ''; v.segs = []; v.pos = null; v.got = []; v.won = false; v.msg = ''; v.errLine = 0; },
+  'co-snip': sn => { keepSrc(); const v = ui.co; v.src = (v.src && !v.src.endsWith('\n') ? v.src + '\n' : v.src || '') + sn; setTimeout(() => { const t = document.getElementById('co-src'); if (t) { t.focus(); t.selectionStart = t.selectionEnd = t.value.length; } }, 0); },
+  'co-run': () => { const c = COURSE[ui.co.i]; if (c.kind === 'turtle') turtleRun(); else robotRun(); },
+  'co-bit': k => { const v = ui.co, c = COURSE[v.i]; if (v.won) return; v.on[+k] ^= 1; try { playTone(v.on[+k] ? 76 : 64, .12); } catch (e) {}
+    if (BIT_VALS(c.bits).reduce((s, x, j) => s + (v.on[j] ? x : 0), 0) === c.n) courseDone(); },
+  'co-pick': k => { const v = ui.co, c = COURSE[v.i]; if (v.picked != null) return; v.picked = +k; if (+k === c.qs[v.qi][2]) v.right++; },
+  'co-q-next': () => { const v = ui.co, c = COURSE[v.i]; v.picked = null; v.qi++; if (v.qi < c.qs.length) v.order = shuffle(c.qs[v.qi][1].map((_, k) => k)); else if (v.right >= c.qs.length - 1) courseDone(); },
+  'co-encode-ok': () => courseDone(),
+};
+const _rvGoT = acts['rv-go'];
+TECH_ACTS['rv-go'] = id => { const r = rvList().find(x => x.id === id); if (r?.ref?.tech) { ui.tab = 'tech'; ui.co = null; r.st = 'redone'; save(); return; } _rvGoT(id); };
+
+Object.assign(acts, TECH_ACTS);
+/*TECH-END*/
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   e.preventDefault(); ui.flash = null; acts[b.dataset.act]?.(b.dataset.id); render();
