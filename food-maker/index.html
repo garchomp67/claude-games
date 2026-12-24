@@ -19,10 +19,10 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--body); font-size: 16px; }
+html, body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--body); font-size: 14px; }
 .wrap { max-width: 900px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 40px max(14px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 12px; }
 header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; margin: 0; color: #2f6d22; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 1.5rem; margin: 0; color: #2f6d22; }
 .spacer { flex: 1; }
 .pill { font-family: var(--display); font-weight: 600; font-size: 1.15rem; background: var(--panel); border: 3px solid var(--line); border-radius: 999px; padding: 4px 14px; display: inline-flex; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
 .pill.coins { border-color: var(--gold); }
@@ -92,6 +92,44 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .help b { color: var(--ink); }
 @media (max-width: 480px) { .field { min-height: 260px; } .field-grid { grid-template-columns: repeat(2, 1fr); } h1 { font-size: 1.6rem; } }
 @media (prefers-reduced-motion: reduce) { .coin { animation: none; } }
+.wrap { max-width: 1100px; gap: 8px; }
+.pill { font-size: 1rem; padding: 2px 12px; }
+.needbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--panel); border: 3px solid var(--line); border-radius: 14px; padding: 6px 10px; }
+.needbar-t { font-family: var(--display); font-weight: 600; }
+.needbar .needs { display: flex; gap: 6px; }
+.needbar .need { padding: 2px 10px; border-width: 2px; border-radius: 999px; font-size: .9rem; }
+.needbar .need b { display: inline; font-size: 1rem; margin-right: 4px; }
+.needbar .needs-note { margin: 0; flex: 1; min-width: 200px; }
+.map { position: relative; border-radius: 18px; overflow: hidden; border: 4px solid var(--grass-dark); background: var(--grass); }
+.map svg { display: block; width: 100%; height: auto; }
+.map .zone { cursor: pointer; }
+.map .zone:hover .zone-edge, .map .zone.on .zone-edge { stroke: #ffd84a; stroke-width: 8; }
+.map text { font-family: var(--display); font-weight: 600; }
+.map .lbl { font-size: 28px; fill: #33291f; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+.coins-layer { position: absolute; inset: 0; pointer-events: none; }
+.coins-layer .coin { pointer-events: auto; width: 36px; height: 36px; font-size: 1.05rem; }
+.coin-note { position: static; font-weight: 800; color: #1f4d14; margin: 4px 4px 0; }
+.game { display: grid; gap: 10px; }
+.game-map, .place { min-width: 0; }
+@media (min-width: 980px) { .wrap { max-width: 1280px; } .game { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; } .place { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; } }
+.kid { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 2px solid var(--line); flex-wrap: wrap; margin-bottom: 6px; }
+.kid .e { font-size: 1.8rem; } .kid .t { flex: 1; min-width: 140px; font-weight: 800; } .kid .t small { display: block; color: var(--soft); font-weight: 400; }
+.place { padding: 10px 12px; }
+.place-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.place-tabs .tab { font-size: .9rem; }
+.place h3 { font-family: var(--display); font-weight: 600; font-size: 1.05rem; margin: 12px 0 6px; }
+.place .field-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+.spot { min-height: 0; padding: 6px; }
+.spot .big { font-size: 1.9rem; }
+.item .e { font-size: 1.3rem; }
+.bill { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 2px solid var(--line); }
+.bill.off { border-color: var(--red); background: #fdecec; }
+.room { position: relative; height: 150px; border-radius: 14px; background: linear-gradient(#f6e7d2 60%, #c9a27a 60%); border: 2px solid var(--line); overflow: hidden; }
+.room .mess { position: absolute; font-size: 1.8rem; background: none; border: 0; padding: 0; cursor: pointer; }
+.room .mess:disabled { cursor: default; }
+.clean-meter { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-weight: 800; }
+.clean-meter .bar { flex: 1; height: 10px; }
+.closed { color: var(--red); font-weight: 800; margin: 0 0 6px; }
 </style>
 </head>
 <body>
@@ -104,41 +142,34 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
     <a class="back" href="../">All games</a>
   </header>
 
-  <section class="panel" aria-label="Today's food">
-    <h2>Today you need to…</h2>
+  <section class="needbar" aria-label="Today's food">
+    <span class="needbar-t">Today:</span>
     <div class="needs" id="needs"></div>
-    <p class="needs-note" id="needs-note"></p>
+    <span class="needs-note" id="needs-note"></span>
   </section>
 
-  <section class="field" id="field" aria-label="Your farm">
-    <div class="meadow" id="meadow" aria-label="Floating coins"><div class="coin-note" id="coin-note"></div></div>
-    <div class="field-grid" id="farm"></div>
-  </section>
-
-  <div class="row">
-    <section class="panel" aria-label="Pantry">
-      <h2>🧺 Pantry</h2>
-      <div class="list" id="pantry"></div>
-    </section>
-    <section class="panel" aria-label="Shop">
-      <h2>🏪 Shop</h2>
-      <div class="tabs" id="shop-tabs"></div>
-      <div class="list" id="shop"></div>
+  <div class="game">
+    <div class="game-map">
+      <section class="map" id="map" aria-label="Your farm, seen from above">
+        <div id="map-svg"></div>
+        <div class="coins-layer" id="meadow"></div>
+      </section>
+      <div class="coin-note" id="coin-note"></div>
+    </div>
+    <section class="panel place" id="place" aria-live="polite">
+      <div class="place-tabs" id="place-tabs"></div>
+      <div id="place-body"></div>
     </section>
   </div>
 
-  <section class="panel" aria-label="Kitchen">
-    <h2>🍳 Kitchen</h2>
-    <p class="empty" style="margin-bottom:8px">Cook farm food into dishes that sell for lots more coins.</p>
-    <div class="list" id="kitchen"></div>
-  </section>
-
   <section class="panel help">
     <h2>How to play</h2>
-    <p><b>Tap the floating coins</b> to collect them. Each coin floats back 1 hour after you take it. Spend coins in the shop on <b>seeds</b> and <b>animals</b>.</p>
+    <p><b>Tap the floating coins</b> to collect them. Each coin floats back 1 hour after you take it. Tap a place on the farm map to go there. Spend coins at the <b>Market</b> on seeds and animals.</p>
     <p><b>Every day</b> you have to eat a little meat 🍖, a little vegetables 🥕, and drink 2 bottles of water 💧. Get water from the well. If you miss one, you lose a life ❤️ when the day ends. Lose all 3 and your farm rests for 3 days.</p>
     <p>Sell milk, wool and extra food for coins, or swap them with the robots <b>Egg Boss</b> and <b>Milky Head</b> at the Trade Store. In free trade, pick what you give and each trader tells you what they'll trade. Pick the best offer!</p>
     <p><b>Cook in the kitchen</b> to make more money: grow wheat, turn it into noodles or bread, then make veggie noodles, pizza, cake and more.</p>
+    <p><b>Pay your bills</b> at the House: electric and water bills come every day. Leave one unpaid too long and the power or water turns off. Keep your house clean too, or it gets so messy you have to hire a cleaner.</p>
+    <p><b>Adopt kids</b> at the House for 🪙30,000 each. Feed them and play with them every day. They grow 1 year every day and move out when they turn 18.</p>
     <p><b>Feed your animals</b> at least once a day so they stay happy and keep making food. An animal that goes 3 days without food runs away! Your farm saves by itself.</p>
   </section>
 </div>
@@ -196,11 +227,27 @@ const CROPS = {
 };
 const ANIMALS = {
   chicken: { e: '🐔', n: 'Chicken',   price: 8,  makes: 'egg',  every: 2 * HOUR },
-  fish:    { e: '🎣', n: 'Fish pond', price: 12, makes: 'fish', every: 2 * HOUR },
+  fish:    { e: '🐟', n: 'Fish', price: 12, makes: 'fish', every: 2 * HOUR },
   sheep:   { e: '🐑', n: 'Sheep',     price: 15, makes: 'wool', every: 4 * HOUR },
   cow:     { e: '🐄', n: 'Cow',       price: 20, makes: 'milk', every: 3 * HOUR }
 };
 const PLOT_PRICE = 10, MAX_PLOTS = 8;
+/* Bills arrive every day. Leave one unpaid for more than a day and that service turns off. */
+const BILL = { elec: 3, water: 2 }, CLEANER = 6, MESS_DAYS = 2;
+const elecOff = () => S.bills.elec > BILL.elec, waterOff = () => S.bills.water > BILL.water;
+const cleanPct = () => Math.max(0, 100 - (Date.now() - S.cleanAt) / (MESS_DAYS * DAY) * 100);
+const MESS = ['🧦', '🍌', '📦', '🕸️', '🥤'];
+/* Family: adopt kids. They grow 1 year every day and move out at 18. */
+const ADOPT = 30000, KID_NAMES = ['Mia', 'Leo', 'Ava', 'Max', 'Zoe', 'Sam', 'Lily', 'Ben', 'Ruby', 'Finn', 'Nora', 'Jack', 'Ivy', 'Theo'], KID_E = ['🧒', '👧', '👦'];
+const KID_FOOD = ['pizza', 'vnoodle', 'omelet', 'noodles', 'cake', 'bread', 'egg', 'fish', 'meat', 'carrot', 'tomato', 'corn'];
+const kidAge = k => k.age0 + Math.floor((Date.now() - k.at) / DAY);
+function checkKids() {
+  const grown = S.kids.filter(k => kidAge(k) >= 18);
+  if (!grown.length) return;
+  S.kids = S.kids.filter(k => kidAge(k) < 18);
+  toast(grown.map(k => k.name).join(' and ') + ' turned 18 and moved out! They wave goodbye and say thanks for everything. 👋');
+  save();
+}
 /* Trade Store robots. Each has its own trades, and both do free trades. */
 const BOTS = {
   egg: { name: 'Egg Boss', color: '#ffb627', face: '#fff6d8', loves: 'corn', goods: ['egg', 'corn', 'carrot'],
@@ -242,12 +289,16 @@ function fresh() {
     inv: { water: 1 },
     coinSpots: Array.from({ length: COIN_SPOTS }, () => ({ id: uid(), x: Math.random(), y: Math.random(), back: 0 })),
     plots: Array.from({ length: 4 }, () => ({ crop: null, at: 0 })),
-    animals: [], wellAt: 0, seeds: { carrot: 2 }
+    animals: [], wellAt: 0, seeds: { carrot: 2 },
+    bills: { elec: 0, water: 0 }, cleanAt: now, kids: []
   };
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
 if (!S || S.v !== 1) S = fresh();
+if (!S.bills) S.bills = { elec: 0, water: 0 };
+if (!S.cleanAt) S.cleanAt = Date.now();
+if (!S.kids) S.kids = [];
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 let toastTimer = null;
@@ -272,6 +323,7 @@ function checkDay() {
     if (!ok) lost++;
   }
   lost += Math.max(0, gap - 1);
+  S.bills.elec += BILL.elec * gap; S.bills.water += BILL.water * gap;
   S.lives = Math.max(0, S.lives - lost);
   S.day = today; S.ate = { meat: 0, veg: 0, water: 0 };
   if (lost) toast(lost === 1 ? 'Oh no! You missed some food yesterday and lost a life.' : 'Oh no! You missed food for ' + lost + ' days and lost ' + lost + ' lives.');
@@ -300,6 +352,7 @@ const ACT = {
     S.coins++; save(); render();
   },
   well() {
+    if (waterOff()) { toast('The water is off! Pay the water bill at your house.'); return; }
     if (Date.now() < S.wellAt) return;
     S.inv.water = (S.inv.water || 0) + 1; S.wellAt = Date.now() + WELL_WAIT;
     toast('You filled a water bottle 💧'); save(); render();
@@ -382,10 +435,37 @@ document.addEventListener('change', e => {
   freeSay = ''; render();
 });
 ACT.cook = i => {
-  const r = RECIPES[+i]; if (!r || !has(r.use)) return;
+  const r = RECIPES[+i]; if (!r || !has(r.use) || kitchenShut()) return;
   give(r.use); S.inv[r.make] = (S.inv[r.make] || 0) + r.n;
   toast('You made ' + r.n + ' ' + FOOD[r.make].e + ' ' + FOOD[r.make].n.toLowerCase() + '!'); save(); render();
 };
+function kitchenShut() { return elecOff() ? 'The power is off! Pay the electric bill to cook.' : cleanPct() < 20 ? 'The house is too messy to cook! Clean up or hire a cleaner.' : ''; }
+ACT.pay = k => {
+  const owe = S.bills[k]; if (!owe) return;
+  const amt = Math.min(owe, S.coins); if (!amt) { toast('You need coins to pay the bill.'); return; }
+  S.coins -= amt; S.bills[k] -= amt; toast(S.bills[k] ? 'You paid ' + amt + ' coins. Still owe ' + S.bills[k] + '.' : 'Bill paid! ✅'); save(); render();
+};
+ACT.tidy = () => {
+  if (cleanPct() < 20) { toast("It's way too messy to clean by yourself! Hire a cleaner."); return; }
+  S.cleanAt = Math.min(Date.now(), S.cleanAt + 0.2 * MESS_DAYS * DAY); toast('Tidy! ✨'); save(); render();
+};
+ACT.cleaner = () => { if (S.coins < CLEANER) return; S.coins -= CLEANER; S.cleanAt = Date.now(); toast('The cleaner made your house sparkle! ✨🧹'); save(); render(); };
+ACT.adopt = () => {
+  if (S.coins < ADOPT) return;
+  S.coins -= ADOPT;
+  const used = S.kids.map(k => k.name), name = KID_NAMES.find(n => !used.includes(n)) || 'Kid';
+  S.kids.push({ id: uid(), name, e: KID_E[Math.floor(Math.random() * 3)], age0: 3 + Math.floor(Math.random() * 6), at: Date.now(), fedAt: Date.now(), playAt: Date.now() });
+  toast('Welcome to the family, ' + name + '! 🏠💛'); save(); render();
+};
+ACT.kidFeed = id => {
+  const k = S.kids.find(x => x.id === id); if (!k) return;
+  const food = KID_FOOD.find(f => (S.inv[f] || 0) > 0);
+  if (!food) { toast(k.name + ' is hungry, but your pantry has no food for kids.'); return; }
+  S.inv[food]--; k.fedAt = Date.now(); toast(k.name + ' ate ' + FOOD[food].e + ' ' + FOOD[food].n.toLowerCase() + '. Yum!'); save(); render();
+};
+ACT.kidPlay = id => { const k = S.kids.find(x => x.id === id); if (!k) return; k.playAt = Date.now(); toast('You played tag with ' + k.name + '! 😄'); save(); render(); };
+let place = 'fields';
+ACT.go = k => { place = k; plotPick = null; render(); };
 let shopTab = 'food', plotPick = null;
 ACT.tab = t => { shopTab = t; render(); };
 ACT.pick = i => { plotPick = plotPick === +i ? null : +i; render(); };
@@ -397,7 +477,7 @@ let lastHTML = {};
 function put(id, html) { if (lastHTML[id] !== html) { $(id).innerHTML = html; lastHTML[id] = html; } }
 
 function render() {
-  checkDay(); checkAnimals();
+  checkDay(); checkAnimals(); checkKids();
   const now = Date.now();
   $('coins').textContent = S.coins;
   $('hearts').textContent = '❤️'.repeat(S.lives) + '🤍'.repeat(3 - S.lives);
@@ -407,68 +487,68 @@ function render() {
   const allDone = S.ate.meat >= 1 && S.ate.veg >= 1 && S.ate.water >= 2;
   const midnight = new Date(); midnight.setHours(24, 0, 0, 0);
   $('needs-note').textContent = allDone ? 'All done for today! Great job. 🎉'
-    : S.day === S.freeDay ? 'Today is your first day, so it is a practice day. From tomorrow, missing food costs a life.'
-    : 'The day ends in ' + left(midnight - now) + '. Eat from your pantry below.';
+    : S.day === S.freeDay ? 'Practice day! From tomorrow, missing food costs a life.'
+    : 'Day ends in ' + left(midnight - now) + '. Eat from your pantry in the House.';
 
-  // farm
-  let f = '';
-  const wellReady = now >= S.wellAt;
-  f += `<div class="spot"><div class="big">🪣</div><div class="name">Well</div><small>${wellReady ? 'Fill a bottle!' : 'Refills in ' + left(S.wellAt - now)}</small>${btn('Get water', 'well', '', 'blue', !wellReady)}</div>`;
-  S.plots.forEach((p, i) => {
+  // ----- cards for each place
+  const plotCard = (p, i) => {
     if (!p.crop) {
       const have = Object.keys(CROPS).filter(c => S.seeds[c] > 0);
-      if (plotPick === i && have.length) {
-        f += `<div class="spot plot"><div class="name">Plant what?</div>${have.map(c => btn(CROPS[c].e + ' ' + FOOD[c].n + ' (' + S.seeds[c] + ')', 'plant', i + ',' + c, 'green')).join('')}${btn('Cancel', 'pick', i)}</div>`;
-      } else {
-        f += `<div class="spot plot"><div class="big">🟫</div><div class="name">Empty plot</div><small>${have.length ? 'Ready to plant' : 'Buy seeds in the shop'}</small>${btn('Plant', 'pick', i, 'green', !have.length)}</div>`;
-      }
-    } else {
-      const c = CROPS[p.crop], t = now - p.at, ready = t >= c.grow;
-      f += `<div class="spot plot"><div class="big">${ready ? c.e : '🌱'}</div><div class="name">${FOOD[p.crop].n}</div><small>${ready ? 'Ready to pick!' : 'Ready in ' + left(c.grow - t)}</small><div class="bar"><i style="width:${Math.min(100, t / c.grow * 100)}%"></i></div>${btn('Pick', 'harvest', i, 'green', !ready)}</div>`;
+      if (plotPick === i && have.length) return `<div class="spot plot"><div class="name">Plant what?</div>${have.map(c => btn(CROPS[c].e + ' ' + FOOD[c].n + ' (' + S.seeds[c] + ')', 'plant', i + ',' + c, 'green')).join('')}${btn('Cancel', 'pick', i)}</div>`;
+      return `<div class="spot plot"><div class="big">🟫</div><div class="name">Empty plot</div><small>${have.length ? 'Ready to plant' : 'Buy seeds at the Market'}</small>${btn('Plant', 'pick', i, 'green', !have.length)}</div>`;
     }
-  });
-  S.animals.forEach(a => {
-    const k = ANIMALS[a.kind], since = now - a.fedAt, ok = since <= DAY, ready = animalReady(a);
-    const full = Math.max(0, 1 - since / DAY);
+    const c = CROPS[p.crop], t = now - p.at, ready = t >= c.grow;
+    return `<div class="spot plot"><div class="big">${ready ? c.e : '🌱'}</div><div class="name">${FOOD[p.crop].n}</div><small>${ready ? 'Ready to pick!' : 'Ready in ' + left(c.grow - t)}</small><div class="bar"><i style="width:${Math.min(100, t / c.grow * 100)}%"></i></div>${btn('Pick', 'harvest', i, 'green', !ready)}</div>`;
+  };
+  const animalCard = a => {
+    const k = ANIMALS[a.kind], since = now - a.fedAt, ok = since <= DAY, ready = animalReady(a), full = Math.max(0, 1 - since / DAY);
     const status = !ok ? 'Hungry! Runs away in ' + left(3 * DAY - since) : ready ? FOOD[k.makes].e + ' ready!' : FOOD[k.makes].e + ' in ' + left(k.every - (now - a.made));
-    f += `<div class="spot${ok ? '' : ' hungry'}"><div class="big">${k.e}</div><div class="name">${k.n}</div><small>${status}</small><div class="bar${full < .3 ? ' low' : ''}"><i style="width:${Math.round(full * 100)}%"></i></div><div>${btn('Feed', 'feed', a.id)} ${btn('Collect', 'collect', a.id, 'green', !ready)}</div></div>`;
-  });
-  put('farm', f);
-
-  // floating coins
-  const field = $('meadow');
-  field.querySelectorAll('.coin').forEach(el => { const c = S.coinSpots.find(x => x.id === el.dataset.a); if (!c || c.back > now) el.remove(); });
-  S.coinSpots.forEach((c, i) => {
-    if (c.back > now || field.querySelector(`.coin[data-a="${c.id}"]`)) return;
-    const b = document.createElement('button');
-    b.className = 'coin'; b.dataset.act = 'coin'; b.dataset.a = c.id; b.textContent = '¢'; b.setAttribute('aria-label', 'Coin');
-    b.style.left = `calc(${(c.x * 88 + 6).toFixed(1)}% - 23px)`; b.style.top = `${Math.round(18 + c.y * 50)}px`;
-    b.style.animationDelay = (-(i * .37)).toFixed(2) + 's';
-    field.appendChild(b);
-  });
-  const out = S.coinSpots.filter(c => c.back > now).map(c => c.back).sort((a, b) => a - b);
-  $('coin-note').textContent = out.length ? (out.length === COIN_SPOTS ? 'All coins collected! ' : '') + 'Next coin floats back in ' + left(out[0] - now) + '.' : 'Tap the coins to collect them!';
+    return `<div class="spot${ok ? '' : ' hungry'}"><div class="big">${a.kind === 'fish' ? '🐟' : k.e}</div><div class="name">${a.kind === 'fish' ? 'Fish' : k.n}</div><small>${status}</small><div class="bar${full < .3 ? ' low' : ''}"><i style="width:${Math.round(full * 100)}%"></i></div><div>${btn('Feed', 'feed', a.id)} ${btn('Collect', 'collect', a.id, 'green', !ready)}</div></div>`;
+  };
+  const land = S.animals.filter(a => a.kind !== 'fish'), fish = S.animals.filter(a => a.kind === 'fish');
+  const wellReady = now >= S.wellAt && !waterOff();
 
   // pantry
   const items = Object.keys(FOOD).filter(k => S.inv[k] > 0);
-  put('pantry', items.length ? items.map(k => {
+  const pantryHTML = items.length ? items.map(k => {
     const fd = FOOD[k], canEat = ['meat', 'veg', 'water'].includes(fd.g);
     const what = fd.g === 'meat' ? 'Counts as meat' : fd.g === 'veg' ? 'Counts as vegetables' : fd.g === 'water' ? 'Counts as water' : fd.g === 'feed' ? 'Animal food' : 'Sell it for coins';
     return `<div class="item"><span class="e">${fd.e}</span><span class="t">${fd.n}<small>${what}</small></span><span class="n">${S.inv[k]}</span>${canEat ? btn(fd.g === 'water' ? 'Drink' : 'Eat', 'eat', k, 'green') : ''}${fd.sell ? btn('Sell 🪙' + fd.sell, 'sell', k) : ''}</div>`;
-  }).join('') : '<p class="empty">Your pantry is empty. Grow food, collect from animals, or buy some in the shop.</p>');
+  }).join('') : '<p class="empty">Your pantry is empty. Grow food, collect from animals, or buy some at the Market.</p>';
 
   // kitchen
+  const shut = kitchenShut();
   const show2 = o => Object.keys(o).map(k => o[k] + ' ' + FOOD[k].e).join(' + ');
-  put('kitchen', RECIPES.map((r, i) => {
+  const kitchenHTML = (shut ? `<p class="closed">${shut}</p>` : '') + RECIPES.map((r, i) => {
     const f = FOOD[r.make], ok = has(r.use);
     const counts = r.make === 'omelet' ? ' · counts as meat' : (r.make === 'vnoodle' || r.make === 'pizza') ? ' · counts as vegetables' : '';
     const need = Object.keys(r.use).map(k => FOOD[k].n.toLowerCase() + ' ' + Math.min(S.inv[k] || 0, r.use[k]) + '/' + r.use[k]).join(', ');
-    return `<div class="item"><span class="e">${f.e}</span><span class="t">${r.n > 1 ? r.n + ' ' : ''}${f.n} = ${show2(r.use)}<small>Sells for 🪙${f.sell}${counts} · you have ${need}</small></span>${btn('Cook', 'cook', i, 'green', !ok)}</div>`;
-  }).join(''));
+    return `<div class="item"><span class="e">${f.e}</span><span class="t">${r.n > 1 ? r.n + ' ' : ''}${f.n} = ${show2(r.use)}<small>Sells for 🪙${f.sell}${counts} · you have ${need}</small></span>${btn('Cook', 'cook', i, 'green', !ok || !!shut)}</div>`;
+  }).join('');
+
+  // bills + cleaning
+  const billRow = (k, e, n) => { const off = k === 'elec' ? elecOff() : waterOff(), owe = S.bills[k];
+    return `<div class="bill${off ? ' off' : ''}"><span class="e">${e}</span><span class="t" style="flex:1"><b>${n} bill</b><small style="display:block;color:var(--soft)">${owe ? 'You owe 🪙' + owe + (off ? ' · turned OFF!' : ' · pay before tomorrow') : 'All paid! New bill of 🪙' + BILL[k] + ' comes each day.'}</small></span>${btn(owe ? 'Pay 🪙' + Math.min(owe, Math.max(S.coins, 0)) : 'Paid', 'pay', k, '', !owe || !S.coins)}</div>`; };
+  const pct = Math.round(cleanPct()), spots = Math.min(MESS.length, Math.ceil((100 - pct) / 20));
+  const tooMessy = pct < 20;
+  let room = '<div class="room">';
+  for (let i = 0; i < spots; i++) room += `<button class="mess" data-act="tidy" style="left:${8 + i * 18}%;top:${i % 2 ? 62 : 70}%" aria-label="Clean up">${MESS[i]}</button>`;
+  room += spots ? '' : '<div style="position:absolute;inset:0;display:grid;place-items:center;font-size:2rem">✨🛋️✨</div>';
+  room += '</div>';
+  const kidsHTML = S.kids.map(k => { const fed = now - k.fedAt <= DAY, played = now - k.playAt <= DAY, mood = fed && played ? '😄 Happy' : fed || played ? '🙂 Okay' : '😢 Sad';
+    return `<div class="kid"><span class="e">${k.e}</span><span class="t">${esc(k.name)}, age ${kidAge(k)}<small>${mood} · ${fed ? 'fed today' : 'needs food'} · ${played ? 'played today' : 'wants to play'} · moves out at 18</small></span>${btn('Feed', 'kidFeed', k.id, '', fed)} ${btn('Play', 'kidPlay', k.id, 'green', played)}</div>`; }).join('')
+    + (S.kids.length ? '' : '<p class="empty" style="margin-bottom:6px">Adopt a kid to live in your house. Feed them and play with them every day!</p>')
+    + btn('Adopt a kid 🪙' + ADOPT.toLocaleString(), 'adopt', '', 'green', S.coins < ADOPT) + (S.coins < ADOPT ? ` <small style="color:var(--soft)">You have 🪙${S.coins.toLocaleString()}</small>` : '');
+  const houseHTML = `<h3>👨‍👧 Family</h3>${kidsHTML}<h3>🧹 Keep your house clean</h3><div class="clean-meter">Clean ${pct}% <div class="bar${pct < 30 ? ' low' : ''}"><i style="width:${pct}%"></i></div></div>
+    ${room}<p class="empty" style="margin:6px 0">${tooMessy ? "It's way too messy to clean by yourself. You need to hire a cleaner!" : spots ? 'Tap the mess to clean it up. Your house gets messy every day.' : 'Sparkly clean! Your house gets messy every day, so check back.'}</p>
+    ${btn('Hire a cleaner 🪙' + CLEANER, 'cleaner', '', tooMessy ? 'green' : '', S.coins < CLEANER || pct >= 99)}
+    <h3>💡 Bills</h3><div class="list">${billRow('elec', '⚡', 'Electric')}${billRow('water', '🚰', 'Water')}</div>
+    <h3>🧺 Pantry</h3><div class="list">${pantryHTML}</div>
+    <h3>🍳 Kitchen</h3><p class="empty" style="margin-bottom:6px">Cook farm food into dishes that sell for lots more coins.</p><div class="list">${kitchenHTML}</div>`;
 
   // shop
   const tabs = [['food', 'Food'], ['seeds', 'Seeds'], ['animals', 'Animals'], ['trade', 'Trade Store'], ['farm', 'Farm']];
-  put('shop-tabs', tabs.map(([k, n]) => `<button class="tab" data-act="tab" data-a="${k}" aria-pressed="${shopTab === k}">${n}</button>`).join(''));
+  const shopTabsHTML = tabs.map(([k, n]) => `<button class="tab" data-act="tab" data-a="${k}" aria-pressed="${shopTab === k}">${n}</button>`).join('');
   const row = (e, n, sub, price, act, args, dis) => `<div class="item"><span class="e">${e}</span><span class="t">${n}<small>${sub}</small></span>${btn('🪙 ' + price, act, args, '', dis || S.coins < price)}</div>`;
   let sh = '';
   if (shopTab === 'food') sh = row('🍖', 'Meat', 'Counts as meat for today', 4, 'buy', 'meat,x') + row('🌾', 'Hay', 'Feeds one animal for a day', 1, 'buy', 'hay,x');
@@ -494,7 +574,90 @@ function render() {
         : '<p class="empty">Nobody can trade for that. Try giving more!</p>'}
       ${enough ? '' : `<small>You need ${free.gq} ${FOOD[free.give].n.toLowerCase()} to pick an offer.</small>`}</div>`;
   }
-  put('shop', sh);
+
+  // ----- the place you're looking at
+  const PLACES = { fields: '🌱 Fields', pen: '🐔 Animal Pen', pond: '🐟 Fish Pond', house: '🏠 House', well: '🪣 Well', market: '🏪 Market' };
+  put('place-tabs', Object.keys(PLACES).map(k => `<button class="tab" data-act="go" data-a="${k}" aria-pressed="${place === k}">${PLACES[k]}</button>`).join(''));
+  let body = '';
+  if (place === 'fields') body = `<div class="field-grid">${S.plots.map(plotCard).join('')}</div><p class="empty" style="margin-top:8px">Buy seeds and more plots at the Market.</p>`;
+  if (place === 'pen') body = land.length ? `<div class="field-grid">${land.map(animalCard).join('')}</div>` : '<p class="empty">No animals yet. Buy a chicken, sheep or cow at the Market!</p>';
+  if (place === 'pond') body = fish.length ? `<div class="field-grid">${fish.map(animalCard).join('')}</div>` : '<p class="empty">The pond is empty. Buy fish at the Market!</p>';
+  if (place === 'well') body = `<div class="field-grid"><div class="spot"><div class="big">🪣</div><div class="name">Well</div><small>${waterOff() ? 'Water is OFF! Pay the water bill at your house.' : wellReady ? 'Fill a bottle!' : 'Refills in ' + left(S.wellAt - now)}</small>${btn('Get water', 'well', '', 'blue', !wellReady)}</div></div>`;
+  if (place === 'house') body = houseHTML;
+  if (place === 'market') body = `<div class="tabs">${shopTabsHTML}</div><div class="list">${sh}</div>`;
+  put('place-body', body);
+
+  // ----- bird's-eye map
+  const alert = { fields: S.plots.some(p => p.crop && now - p.at >= CROPS[p.crop].grow), pen: land.some(a => !fedOK(a) || animalReady(a)), pond: fish.some(a => !fedOK(a) || animalReady(a)),
+    house: elecOff() || waterOff() || tooMessy || S.bills.elec + S.bills.water > 0 || S.kids.some(k => now - k.fedAt > DAY || now - k.playAt > DAY), well: wellReady, market: false };
+  const zone = (k, inner, edge) => `<g class="zone${place === k ? ' on' : ''}" data-act="go" data-a="${k}" role="button" aria-label="${PLACES[k].slice(3)}">${inner}${edge}</g>`;
+  const badge = (k, x, y) => alert[k] ? `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="17" fill="#e5484d" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + 9}" text-anchor="middle" font-size="26" fill="#fff">!</text></g>` : '';
+  const em = (x, y, e, size = 46) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${size}" style="font-family:system-ui,sans-serif">${e}</text>`;
+  let m = `<svg viewBox="0 0 1000 620" role="img" aria-label="Farm map">
+    <rect width="1000" height="620" fill="#8fd16a"/>
+    <circle cx="150" cy="320" r="60" fill="#86c962"/><circle cx="900" cy="560" r="80" fill="#86c962"/><circle cx="480" cy="580" r="50" fill="#86c962"/>
+    <path d="M0 318 H1000 M432 0 V620" stroke="#e8cf9e" stroke-width="34" fill="none"/>
+    <path d="M0 318 H1000 M432 0 V620" stroke="#d9b97f" stroke-width="34" fill="none" stroke-dasharray="2 22" stroke-linecap="round"/>`;
+  // fields
+  let fi = `<rect class="zone-edge" x="30" y="24" width="372" height="270" rx="18" fill="#a5dc7f" stroke="#6bb24a" stroke-width="4"/>`;
+  for (let i = 0; i < MAX_PLOTS; i++) {
+    const x = 46 + (i % 4) * 88, y = 62 + Math.floor(i / 4) * 112, p = S.plots[i];
+    if (!p) { fi += `<rect x="${x}" y="${y}" width="76" height="100" rx="10" fill="none" stroke="#6bb24a" stroke-width="3" stroke-dasharray="8 6"/>`; continue; }
+    fi += `<rect x="${x}" y="${y}" width="76" height="100" rx="10" fill="#b9875a" stroke="#8f633c" stroke-width="3"/><path d="M${x + 8} ${y + 30} h60 M${x + 8} ${y + 55} h60 M${x + 8} ${y + 80} h60" stroke="#8f633c" stroke-width="3" opacity=".5"/>`;
+    if (p.crop) fi += em(x + 38, y + 50, now - p.at >= CROPS[p.crop].grow ? CROPS[p.crop].e : '🌱', 44);
+  }
+  fi += `<text class="lbl" x="216" y="284" text-anchor="middle">Fields</text>`;
+  m += zone('fields', fi, '') + badge('fields', 392, 34);
+  // pen
+  let pe = `<rect class="zone-edge" x="30" y="345" width="372" height="252" rx="18" fill="#b4e08f" stroke="#8f633c" stroke-width="5" stroke-dasharray="14 8"/>`;
+  land.slice(0, 15).forEach((a, i) => { const x = 80 + (i % 5) * 68, y = 395 + Math.floor(i / 5) * 62 + (i % 2) * 10; pe += em(x, y, ANIMALS[a.kind].e, 46) + (fedOK(a) ? '' : em(x + 22, y - 26, '💢', 22)); });
+  if (!land.length) pe += em(216, 450, '🌾', 40);
+  pe += `<text class="lbl" x="216" y="585" text-anchor="middle">Animal Pen</text>`;
+  m += zone('pen', pe, '') + badge('pen', 392, 355);
+  // house
+  let ho = `<rect class="zone-edge" x="470" y="20" width="230" height="270" rx="18" fill="#9fd77a" stroke="transparent" stroke-width="4"/>
+    <polygon points="485,120 585,40 685,120" fill="#d9534f" stroke="#a63a36" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="500" y="118" width="170" height="130" rx="6" fill="#fff3dc" stroke="#c9a27a" stroke-width="4"/>
+    <rect x="567" y="178" width="36" height="70" rx="4" fill="#9a6b3f"/><rect x="515" y="140" width="38" height="34" rx="4" fill="#bfe6ff" stroke="#c9a27a" stroke-width="3"/><rect x="617" y="140" width="38" height="34" rx="4" fill="#bfe6ff" stroke="#c9a27a" stroke-width="3"/>`;
+  if (elecOff()) ho += em(534, 157, '⚫', 22) + em(636, 157, '⚫', 22);
+  if (spots >= 3) ho += em(520, 232, '🕸️', 28) + em(650, 232, '🧦', 26);
+  S.kids.slice(0, 3).forEach((k, i) => { ho += em(520 + i * 30, 262, k.e, 26); });
+  ho += `<text class="lbl" x="585" y="282" text-anchor="middle">House</text>`;
+  m += zone('house', ho, '') + badge('house', 690, 34);
+  // market
+  let mk = `<rect class="zone-edge" x="730" y="20" width="250" height="270" rx="18" fill="#9fd77a" stroke="transparent" stroke-width="4"/>
+    <rect x="750" y="110" width="210" height="140" rx="8" fill="#fffaf0" stroke="#c9a27a" stroke-width="4"/>`;
+  for (let i = 0; i < 7; i++) mk += `<path d="M${750 + i * 30} 80 h30 v30 a15 15 0 0 1 -30 0z" fill="${i % 2 ? '#fff' : '#3b8fe0'}" stroke="#2a6cb0" stroke-width="2"/>`;
+  mk += em(800, 185, '🤖', 40) + em(855, 185, '🏪', 40) + em(910, 185, '🤖', 40);
+  mk += `<text class="lbl" x="855" y="282" text-anchor="middle">Market</text>`;
+  m += zone('market', mk, '');
+  // well
+  let we = `<rect class="zone-edge" x="770" y="345" width="200" height="140" rx="18" fill="#9fd77a" stroke="transparent" stroke-width="4"/>
+    <circle cx="870" cy="405" r="44" fill="#a7a7a7" stroke="#7d7d7d" stroke-width="6"/><circle cx="870" cy="405" r="28" fill="${waterOff() ? '#5c5c5c' : '#4aa3f0'}"/>
+    <path d="M826 370 L870 345 L914 370" stroke="#8f633c" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  we += `<text class="lbl" x="870" y="478" text-anchor="middle">Well</text>`;
+  m += zone('well', we, '') + badge('well', 960, 355);
+  // pond
+  let po = `<ellipse class="zone-edge" cx="625" cy="480" rx="160" ry="100" fill="#58b4f0" stroke="#3b8fe0" stroke-width="5"/><ellipse cx="590" cy="455" rx="70" ry="26" fill="#86cdf7" opacity=".6"/>`;
+  fish.slice(0, 8).forEach((a, i) => { po += em(540 + (i % 4) * 58, 455 + Math.floor(i / 4) * 52 + (i % 2) * 8, '🐟', 36); });
+  po += em(735, 545, '🪷', 30) + `<text class="lbl" x="625" y="602" text-anchor="middle">Fish Pond</text>`;
+  m += zone('pond', po, '') + badge('pond', 770, 400);
+  m += '</svg>';
+  put('map-svg', m);
+
+  // floating coins over the farm
+  const field = $('meadow');
+  field.querySelectorAll('.coin').forEach(el => { const c = S.coinSpots.find(x => x.id === el.dataset.a); if (!c || c.back > now) el.remove(); });
+  S.coinSpots.forEach((c, i) => {
+    if (c.back > now || field.querySelector(`.coin[data-a="${c.id}"]`)) return;
+    const b = document.createElement('button');
+    b.className = 'coin'; b.dataset.act = 'coin'; b.dataset.a = c.id; b.textContent = '¢'; b.setAttribute('aria-label', 'Coin');
+    b.style.left = `calc(${(c.x * 90 + 4).toFixed(1)}% - 18px)`; b.style.top = `calc(${(c.y * 82 + 6).toFixed(1)}% - 18px)`;
+    b.style.animationDelay = (-(i * .37)).toFixed(2) + 's';
+    field.appendChild(b);
+  });
+  const out = S.coinSpots.filter(c => c.back > now).map(c => c.back).sort((a, b) => a - b);
+  $('coin-note').textContent = (out.length ? (out.length === COIN_SPOTS ? 'All coins collected! ' : '') + 'Next coin floats back in ' + left(out[0] - now) + '. ' : 'Tap the floating coins to collect them! ') + 'Tap a place on the farm to go there.';
 
   // lock
   const locked = S.lives <= 0 && now < S.lockUntil;
