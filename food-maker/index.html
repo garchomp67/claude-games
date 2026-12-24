@@ -80,6 +80,7 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .free-row input { width: 4em; font: inherit; padding: 4px 6px; border: 2px solid var(--line); border-radius: 8px; }
 .free-row select { font: inherit; padding: 4px 6px; border: 2px solid var(--line); border-radius: 8px; background: #fff; min-width: 0; max-width: 100%; }
 .free-row .have { color: var(--soft); font-weight: 400; font-size: .85rem; }
+.offer.best { border-color: var(--green); }
 .meter { flex: 1; } .meter.ok { color: var(--green); } .meter.no { color: var(--soft); }
 .toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; background: var(--ink); color: #fff; font-weight: 800; padding: 10px 18px; border-radius: 14px; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
 .veil { position: fixed; inset: 0; z-index: 30; background: rgba(40, 30, 20, .7); display: grid; place-items: center; padding: 16px; }
@@ -126,11 +127,18 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
     </section>
   </div>
 
+  <section class="panel" aria-label="Kitchen">
+    <h2>🍳 Kitchen</h2>
+    <p class="empty" style="margin-bottom:8px">Cook farm food into dishes that sell for lots more coins.</p>
+    <div class="list" id="kitchen"></div>
+  </section>
+
   <section class="panel help">
     <h2>How to play</h2>
     <p><b>Tap the floating coins</b> to collect them. Each coin floats back 1 hour after you take it. Spend coins in the shop on <b>seeds</b> and <b>animals</b>.</p>
     <p><b>Every day</b> you have to eat a little meat 🍖, a little vegetables 🥕, and drink 2 bottles of water 💧. Get water from the well. If you miss one, you lose a life ❤️ when the day ends. Lose all 3 and your farm rests for 3 days.</p>
-    <p>Sell milk, wool and extra food for coins, or swap them with the robots <b>Egg Boss</b> and <b>Milky Head</b> at the Trade Store. You can even make your own free trade!</p>
+    <p>Sell milk, wool and extra food for coins, or swap them with the robots <b>Egg Boss</b> and <b>Milky Head</b> at the Trade Store. In free trade, pick what you give and each trader tells you what they'll trade. Pick the best offer!</p>
+    <p><b>Cook in the kitchen</b> to make more money: grow wheat, turn it into noodles or bread, then make veggie noodles, pizza, cake and more.</p>
     <p><b>Feed your animals</b> at least once a day so they stay happy and keep making food. An animal that goes 3 days without food runs away! Your farm saves by itself.</p>
   </section>
 </div>
@@ -160,12 +168,31 @@ const FOOD = {
   water:  { e: '💧', n: 'Water bottle', g: 'water', sell: 0 },
   milk:   { e: '🥛', n: 'Milk',   g: null, sell: 4 },
   wool:   { e: '🧶', n: 'Wool',   g: null, sell: 5 },
-  hay:    { e: '🌾', n: 'Hay',    g: 'feed', sell: 0 }
+  hay:    { e: '🌱', n: 'Hay',    g: 'feed', sell: 0 },
+  wheat:  { e: '🌾', n: 'Wheat',  g: null, sell: 1 },
+  noodles:{ e: '🍜', n: 'Noodles', g: null, sell: 4, cooked: true },
+  bread:  { e: '🍞', n: 'Bread',  g: null, sell: 5, cooked: true },
+  cheese: { e: '🧀', n: 'Cheese', g: null, sell: 10, cooked: true },
+  vnoodle:{ e: '🍝', n: 'Veggie noodles', g: 'veg', sell: 8, cooked: true },
+  omelet: { e: '🍳', n: 'Omelette', g: 'meat', sell: 7, cooked: true },
+  pizza:  { e: '🍕', n: 'Pizza',  g: 'veg', sell: 13, cooked: true },
+  cake:   { e: '🎂', n: 'Cake',   g: null, sell: 16, cooked: true }
 };
+/* Kitchen: turn farm food into things worth more coins */
+const RECIPES = [
+  { make: 'noodles', n: 2, use: { wheat: 2, egg: 1 } },
+  { make: 'bread',   n: 1, use: { wheat: 3 } },
+  { make: 'cheese',  n: 1, use: { milk: 2 } },
+  { make: 'vnoodle', n: 1, use: { noodles: 1, carrot: 1, tomato: 1 } },
+  { make: 'omelet',  n: 1, use: { egg: 2, tomato: 1 } },
+  { make: 'pizza',   n: 1, use: { bread: 1, tomato: 1, cheese: 1 } },
+  { make: 'cake',    n: 1, use: { wheat: 2, egg: 2, milk: 1 } }
+];
 const CROPS = {
   carrot: { e: '🥕', n: 'Carrot seeds', price: 1, grow: 10 * MIN, gives: 2 },
   tomato: { e: '🍅', n: 'Tomato seeds', price: 2, grow: 20 * MIN, gives: 3 },
-  corn:   { e: '🌽', n: 'Corn seeds',   price: 3, grow: 40 * MIN, gives: 4 }
+  corn:   { e: '🌽', n: 'Corn seeds',   price: 3, grow: 40 * MIN, gives: 4 },
+  wheat:  { e: '🌾', n: 'Wheat seeds',  price: 1, grow: 15 * MIN, gives: 3 }
 };
 const ANIMALS = {
   chicken: { e: '🐔', n: 'Chicken',   price: 8,  makes: 'egg',  every: 2 * HOUR },
@@ -176,7 +203,7 @@ const ANIMALS = {
 const PLOT_PRICE = 10, MAX_PLOTS = 8;
 /* Trade Store robots. Each has its own trades, and both do free trades. */
 const BOTS = {
-  egg: { name: 'Egg Boss', color: '#ffb627', face: '#fff6d8', loves: 'corn',
+  egg: { name: 'Egg Boss', color: '#ffb627', face: '#fff6d8', loves: 'corn', goods: ['egg', 'corn', 'carrot'],
     hi: "Beep! I'm Egg Boss. I've got eggs. Lots of eggs!",
     trades: [
       { give: { milk: 1 }, get: { egg: 2 } },
@@ -185,7 +212,7 @@ const BOTS = {
       { give: { wool: 1 }, get: { egg: 3 } },
       { give: { egg: 2 }, get: { meat: 1 } }
     ] },
-  milk: { name: 'Milky Head', color: '#8cc8ff', face: '#ffffff', loves: 'milk',
+  milk: { name: 'Milky Head', color: '#8cc8ff', face: '#ffffff', loves: 'milk', goods: ['meat', 'fish', 'hay', 'tomato'],
     hi: "Bloop! I'm Milky Head. Milk is my favorite thing ever!",
     trades: [
       { give: { milk: 1 }, get: { meat: 1 } },
@@ -195,8 +222,10 @@ const BOTS = {
       { give: { tomato: 2 }, get: { water: 1 } }
     ] }
 };
+const STORE = { name: 'Trade Store', loves: 'cake', goods: ['meat', 'egg', 'water', 'carrot', 'tomato', 'corn', 'hay', 'wheat'] };
+const TRADERS = { egg: BOTS.egg, milk: BOTS.milk, store: STORE };
 /* What each thing is worth in a free trade. A robot's favorite counts extra. */
-const VALUE = { meat: 4, egg: 2, fish: 3, carrot: 1, tomato: 1, corn: 2, water: 1, milk: 4, wool: 5, hay: 1 };
+const VALUE = { meat: 4, egg: 2, fish: 3, carrot: 1, tomato: 1, corn: 2, water: 1, milk: 4, wool: 5, hay: 1, wheat: 1, noodles: 4, bread: 5, cheese: 10, vnoodle: 8, omelet: 7, pizza: 13, cake: 16 };
 
 const $ = id => document.getElementById(id);
 const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -318,32 +347,45 @@ const ACT = {
     save(); render();
   }
 };
-let bot = 'egg', botSay = '', free = { give: 'milk', gq: 1, get: 'egg', tq: 2 };
+let bot = 'egg', botSay = '', free = { give: 'egg', gq: 2, want: 'any' }, freeSay = '';
 const give = (o) => { Object.keys(o).forEach(k => S.inv[k] -= o[k]); };
 const take = (o) => { Object.keys(o).forEach(k => S.inv[k] = (S.inv[k] || 0) + o[k]); };
 const has = o => Object.keys(o).every(k => (S.inv[k] || 0) >= o[k]);
+/* Each trader is in a different mood each day, so their offers change. */
+function mood(key) { let h = 7; for (const ch of S.day + key) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return 0.8 + (h % 1000) / 1000 * 0.5; }
+function offers() {
+  const out = [], worth = VALUE[free.give] * free.gq;
+  Object.keys(TRADERS).forEach(t => {
+    const tr = TRADERS[t], m = mood(t) * (free.give === tr.loves ? 1.5 : 1);
+    tr.goods.forEach(item => {
+      if (item === free.give || (free.want !== 'any' && item !== free.want)) return;
+      const qty = Math.min(40, Math.floor(worth * m / VALUE[item]));
+      if (qty >= 1) out.push({ t, item, qty });
+    });
+  });
+  return out.sort((x, y) => y.qty * VALUE[y.item] - x.qty * VALUE[x.item] || y.qty - x.qty);
+}
+ACT.offer = i => {
+  const o = offers()[+i]; if (!o) return;
+  if ((S.inv[free.give] || 0) < free.gq) { freeSay = "You don't have " + free.gq + ' ' + FOOD[free.give].n.toLowerCase() + 's yet.'; render(); return; }
+  S.inv[free.give] -= free.gq; S.inv[o.item] = (S.inv[o.item] || 0) + o.qty;
+  freeSay = TRADERS[o.t].name + ': Deal! Here are your ' + o.qty + ' ' + FOOD[o.item].e + ' 🤝'; save(); render();
+};
 ACT.bot = k => { if (BOTS[k]) { bot = k; botSay = ''; render(); } };
 ACT.trade = i => {
   const t = BOTS[bot].trades[+i]; if (!t || !has(t.give)) return;
   give(t.give); take(t.get); botSay = 'Deal! Thanks, farmer! 🤝'; save(); render();
 };
-function freeWorth() {
-  const b = BOTS[bot], g = VALUE[free.give] * free.gq * (free.give === b.loves ? 1.5 : 1), w = VALUE[free.get] * free.tq;
-  return { g, w };
-}
-ACT.free = () => {
-  if (free.give === free.get) { botSay = "That's the same thing! Pick something different."; render(); return; }
-  if ((S.inv[free.give] || 0) < free.gq) { botSay = "You don't have that many " + FOOD[free.give].n.toLowerCase() + "s."; render(); return; }
-  const { g, w } = freeWorth();
-  if (g < w) { botSay = 'Hmm, not enough! Give me a little more, or ask for less.'; render(); return; }
-  S.inv[free.give] -= free.gq; S.inv[free.get] = (S.inv[free.get] || 0) + free.tq;
-  botSay = g > w * 1.5 ? 'Wow, a super deal for me! Thank you! 😄' : 'Deal! Nice trading! 🤝'; save(); render();
-};
 document.addEventListener('change', e => {
   const el = e.target.closest('[data-free]'); if (!el) return;
-  const f = el.dataset.free; free[f] = (f === 'gq' || f === 'tq') ? Math.max(1, Math.min(20, +el.value || 1)) : el.value;
-  botSay = ''; render();
+  const f = el.dataset.free; free[f] = f === 'gq' ? Math.max(1, Math.min(20, +el.value || 1)) : el.value;
+  freeSay = ''; render();
 });
+ACT.cook = i => {
+  const r = RECIPES[+i]; if (!r || !has(r.use)) return;
+  give(r.use); S.inv[r.make] = (S.inv[r.make] || 0) + r.n;
+  toast('You made ' + r.n + ' ' + FOOD[r.make].e + ' ' + FOOD[r.make].n.toLowerCase() + '!'); save(); render();
+};
 let shopTab = 'food', plotPick = null;
 ACT.tab = t => { shopTab = t; render(); };
 ACT.pick = i => { plotPick = plotPick === +i ? null : +i; render(); };
@@ -415,6 +457,15 @@ function render() {
     return `<div class="item"><span class="e">${fd.e}</span><span class="t">${fd.n}<small>${what}</small></span><span class="n">${S.inv[k]}</span>${canEat ? btn(fd.g === 'water' ? 'Drink' : 'Eat', 'eat', k, 'green') : ''}${fd.sell ? btn('Sell 🪙' + fd.sell, 'sell', k) : ''}</div>`;
   }).join('') : '<p class="empty">Your pantry is empty. Grow food, collect from animals, or buy some in the shop.</p>');
 
+  // kitchen
+  const show2 = o => Object.keys(o).map(k => o[k] + ' ' + FOOD[k].e).join(' + ');
+  put('kitchen', RECIPES.map((r, i) => {
+    const f = FOOD[r.make], ok = has(r.use);
+    const counts = r.make === 'omelet' ? ' · counts as meat' : (r.make === 'vnoodle' || r.make === 'pizza') ? ' · counts as vegetables' : '';
+    const need = Object.keys(r.use).map(k => FOOD[k].n.toLowerCase() + ' ' + Math.min(S.inv[k] || 0, r.use[k]) + '/' + r.use[k]).join(', ');
+    return `<div class="item"><span class="e">${f.e}</span><span class="t">${r.n > 1 ? r.n + ' ' : ''}${f.n} = ${show2(r.use)}<small>Sells for 🪙${f.sell}${counts} · you have ${need}</small></span>${btn('Cook', 'cook', i, 'green', !ok)}</div>`;
+  }).join(''));
+
   // shop
   const tabs = [['food', 'Food'], ['seeds', 'Seeds'], ['animals', 'Animals'], ['trade', 'Trade Store'], ['farm', 'Farm']];
   put('shop-tabs', tabs.map(([k, n]) => `<button class="tab" data-act="tab" data-a="${k}" aria-pressed="${shopTab === k}">${n}</button>`).join(''));
@@ -432,12 +483,16 @@ function render() {
     sh = '<div class="bots">' + Object.keys(BOTS).map(k => `<button class="bot-pick" data-act="bot" data-a="${k}" aria-pressed="${bot === k}">${robot(k, BOTS[k])}<b>${BOTS[k].name}</b></button>`).join('') + '</div>';
     sh += `<div class="say"><b>${b.name}:</b> ${esc(botSay || b.hi)}</div>`;
     sh += b.trades.map((t, i) => `<div class="item"><span class="e">🤝</span><span class="t">${show(t.give)} → ${show(t.get)}<small>Give ${names(t.give)}, get ${names(t.get)}</small></span>${btn('Trade', 'trade', i, 'green', !has(t.give))}</div>`).join('');
-    const opts = sel => Object.keys(VALUE).map(k => `<option value="${k}"${sel === k ? ' selected' : ''}>${FOOD[k].e} ${FOOD[k].n}</option>`).join('');
-    const { g, w } = freeWorth(), fair = g >= w && free.give !== free.get;
-    sh += `<div class="free"><b>Free trade with ${b.name}</b><small>Pick anything to give and anything you want. ${b.name} says yes if it's fair. ${b.name} loves ${FOOD[b.loves].e} ${FOOD[b.loves].n.toLowerCase()}, so it counts extra!</small>
+    const opts = (sel, any) => (any ? `<option value="any"${sel === 'any' ? ' selected' : ''}>✨ Anything</option>` : '') + Object.keys(VALUE).map(k => `<option value="${k}"${sel === k ? ' selected' : ''}>${FOOD[k].e} ${FOOD[k].n}</option>`).join('');
+    const list = offers(), enough = (S.inv[free.give] || 0) >= free.gq;
+    const who = t => t === 'store' ? '🏪' : t === 'egg' ? '🤖🥚' : '🤖🥛';
+    sh += `<div class="free"><b>Free trade</b><small>Pick what you want to give. Egg Boss, Milky Head and the Trade Store each tell you what they'll trade for it. Offers change every day!</small>
       <div class="free-row"><span>I give</span><input type="number" min="1" max="20" value="${free.gq}" data-free="gq" aria-label="How many to give"><select data-free="give" aria-label="What to give">${opts(free.give)}</select><span class="have">you have ${S.inv[free.give] || 0}</span></div>
-      <div class="free-row"><span>I want</span><input type="number" min="1" max="20" value="${free.tq}" data-free="tq" aria-label="How many to get"><select data-free="get" aria-label="What to get">${opts(free.get)}</select></div>
-      <div class="free-row"><span class="meter ${fair ? 'ok' : 'no'}">${fair ? '😊 Looks fair!' : '🤔 Not enough yet'}</span>${btn('Ask ' + b.name, 'free', '', 'green')}</div></div>`;
+      <div class="free-row"><span>I want</span><select data-free="want" aria-label="What you want">${opts(free.want, true)}</select></div>
+      ${freeSay ? `<div class="say">${esc(freeSay)}</div>` : ''}
+      ${list.length ? list.slice(0, 8).map((o, i) => `<div class="item offer${i === 0 ? ' best' : ''}"><span class="e">${who(o.t)}</span><span class="t">${TRADERS[o.t].name}: "I'll trade ${o.qty} ${FOOD[o.item].e}!"<small>${o.qty} ${FOOD[o.item].n.toLowerCase()} for your ${free.gq} ${FOOD[free.give].n.toLowerCase()}${i === 0 ? ' · best deal' : ''}</small></span>${btn('Pick', 'offer', i, 'green', !enough)}</div>`).join('')
+        : '<p class="empty">Nobody can trade for that. Try giving more!</p>'}
+      ${enough ? '' : `<small>You need ${free.gq} ${FOOD[free.give].n.toLowerCase()} to pick an offer.</small>`}</div>`;
   }
   put('shop', sh);
 
