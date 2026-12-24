@@ -270,7 +270,7 @@ canvas#screen:focus{outline:none}
     <div class="tchart"><table id="typeTable"><thead><tr><th>Type</th><th>Strong against</th><th>Weak against</th></tr></thead><tbody></tbody></table></div>
   </section>
 
-  <p class="help">Move with the arrow keys, <kbd>WASD</kbd>, or the pad. Tap the little map in the corner (or press <kbd>M</kbd>) to see the whole world. Follow the dirt paths through gaps in the trees to reach new areas; the minimap shows where you are. Weaken a wild creature before throwing an orb to raise your catch odds. Step into a gym's door to challenge its leader, or climb down the hole beside it to explore the caves. Step into a purple teleport hole to travel anywhere fast. Walk into a trainer with a red ! to battle for coins, then spend them at the blue-striped shops. Walk into a crystal to smash it for coins. Watch for tiny twinkles on the ground: hidden items (even Mega Stones!) are waiting to be found. Swim in lakes and ponds to find water creatures. Walk into a lava pool in Ember Hollow and its bubbles will teleport you to Lava Island. Climb Frostspire Mountain on Crystal Peak to reach a legendary at the top. Win all 9 badges to open the BOSS building in Sunny Meadow. Walk into a glowing Wonder Orb to see what pops out (they come back every day). Check the Events calendar for outbreaks, giant gyms and visiting mythicals. Look for the 30 red Dynamax Gyms, 10 gold Gigantamax Gyms, 5 purple Eternamax Gyms, 12 Master Gyms (one for each type) and the Electro Gym on Crystal Peak too: in any gym battle you can make one creature GIANT for 3 turns!</p>
+  <p class="help">Move with the arrow keys, <kbd>WASD</kbd>, or the pad. Tap the little map in the corner (or press <kbd>M</kbd>) to see the whole world. Follow the dirt paths through gaps in the trees to reach new areas; the minimap shows where you are. Weaken a wild creature before throwing an orb to raise your catch odds. Step into a gym's door to challenge its leader, or climb down the hole beside it to explore the caves. Step into a purple teleport hole to travel anywhere fast. Walk into a trainer with a red ! to battle for coins, then spend them at the blue-striped shops. Walk into a crystal to smash it for coins. Watch for tiny twinkles on the ground: hidden items (even Mega Stones!) are waiting to be found. Swim in lakes and ponds to find water creatures. Walk into a lava pool in Ember Hollow and its bubbles will teleport you to Lava Island. Climb Frostspire Mountain on Crystal Peak to reach a legendary at the top. Win all 9 badges to open the BOSS building in Sunny Meadow. In the tall grass you may meet GIANT Dynamax, Gigantamax and Eternamax creatures that you can catch. Walk into a glowing Wonder Orb to see what pops out (they come back every day). Check the Events calendar for outbreaks, giant gyms and visiting mythicals. Look for the 30 red Dynamax Gyms, 10 gold Gigantamax Gyms, 5 purple Eternamax Gyms, 12 Master Gyms (one for each type) and the Electro Gym on Crystal Peak too: in any gym battle you can make one creature GIANT for 3 turns!</p>
 </div>
 
 <script>/* QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license */
@@ -3151,6 +3151,14 @@ function encounter(x, y, ch) {
   if (ch === 'm' && !S.caught.includes('magmaroth') && Math.random() < 0.01) {
     startBattle(makeMon('magmaroth', LEGEND_LV), 'The whole crater rumbles... the legendary Magmaroth rose out of the magma!'); if (B) B.lava = true; return;
   }
+  // the creatures from the Dynamax, Gigantamax and Eternamax gyms also live in the wild, already giant, and you can catch them
+  if (ch !== 'm' && ch !== 'a' && S.layer === 'over' && Math.random() < 0.08) {
+    const r = Math.random(), kind = r < 0.6 ? 'd' : r < 0.9 ? 'g' : 'e';
+    const gyms = DGYMS.filter(g => (g.kind || 'd') === kind && !g.master), g = gyms[Math.floor(Math.random()*gyms.length)], k = g.team[Math.floor(Math.random()*g.team.length)][0];
+    const m = makeMon(k, teamLv());
+    startBattle(m, `A wild ${{d: 'Dynamax', g: 'Gigantamax', e: 'Eternamax'}[kind]} ${SP[k].n} appeared! It's GIANT!`).then(() => { if (B && B.foe === m) { B.raid = true; B.raidKind = kind; makeGiant(m, kind, 99); m.hp = stats(m).hp; renderActions(); } });
+    return;
+  }
   const pool = ch === 'm' ? MAGMA_ZONE : ch === 'a' ? LAVA_ZONE : ch === 'w' ? waterPool(x, y) : zoneAt(x, y);
   const list = pool.rare && Math.random() < 0.12 ? pool.rare : pool.list;
   const evo = eventToday();
@@ -3253,7 +3261,7 @@ const maxMove = (mv, kind) => kind === 't' ? {n: 'Eternal ' + TYPES[mv.t].n, t: 
   : {n: 'Max ' + TYPES[mv.t].n, t: mv.t, p: Math.max(100, Math.round(mv.p*1.4)), a: 1};
 function undmax(m) { if (!m || !m.dmax) return; const k = maxMult(m); delete m.dmax; delete m.maxKind; if (m.hp > 0) m.hp = Math.max(1, Math.ceil(m.hp/k)); }
 function makeGiant(m, kind, turns) { m.maxKind = kind; m.dmax = turns; m.hp = Math.floor(m.hp*maxMult(m)); }
-const gymKind = () => { const g = B && B.trainer && B.trainer.gym; return g && g.kind ? g.kind : 'd'; };
+const gymKind = () => { if (B && B.raidKind) return B.raidKind; const g = B && B.trainer && B.trainer.gym; return g && g.kind ? g.kind : 'd'; };
 const canDmax = () => B && ((B.trainer && B.trainer.gym) || B.raid) && !B.dmaxUsed;
 async function dynamaxMe() {
   const me = S.party[B.act]; if (!canDmax() || me.dmax) return;
@@ -3922,6 +3930,7 @@ TPL_SRC.unshift("^The Fair Boss gave you the (.+) Trophy! \ud83c\udfc6$"); I18N.
 TPL_SRC.unshift("^(\\d+) more mythicals are waiting at the fair\\.$"); I18N.hant.tpl.unshift("園遊會還有 $1 隻幻之怪獸在等你。"); I18N.hans.tpl.unshift("园游会还有 $1 只幻之怪兽在等你。");
 TPL_SRC.unshift("^Your trophies \\((\\d+)\\): (.+)$"); I18N.hant.tpl.unshift("你的獎盃（$1）：$2"); I18N.hans.tpl.unshift("你的奖杯（$1）：$2");
 TPL_SRC.unshift("^Gift: (\\d+) creatures from the Dynamax, Gigantamax and Eternamax gyms are in your Grove Box at Lv 1000!$"); I18N.hant.tpl.unshift("禮物：$1 隻來自極巨化、超極巨化和無極巨化道館的怪獸已經放進你的怪獸箱，都是 Lv 1000！"); I18N.hans.tpl.unshift("礼物：$1 只来自极巨化、超极巨化和无极巨化道馆的怪兽已经放进你的怪兽箱，都是 Lv 1000！");
+TPL_SRC.unshift("^A wild (Dynamax|Gigantamax|Eternamax) (.+) appeared! It's GIANT!$"); I18N.hant.tpl.unshift("野生的巨大 $2 出現了！牠超級巨大！"); I18N.hans.tpl.unshift("野生的巨大 $2 出现了！牠超级巨大！");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
