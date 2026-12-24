@@ -270,7 +270,7 @@ canvas#screen:focus{outline:none}
     <div class="tchart"><table id="typeTable"><thead><tr><th>Type</th><th>Strong against</th><th>Weak against</th></tr></thead><tbody></tbody></table></div>
   </section>
 
-  <p class="help">Move with the arrow keys, <kbd>WASD</kbd>, or the pad. Tap the little map in the corner (or press <kbd>M</kbd>) to see the whole world. Follow the dirt paths through gaps in the trees to reach new areas; the minimap shows where you are. Weaken a wild creature before throwing an orb to raise your catch odds. Step into a gym's door to challenge its leader, or climb down the hole beside it to explore the caves. Step into a purple teleport hole to travel anywhere fast. Walk into a trainer with a red ! to battle for coins, then spend them at the blue-striped shops. Walk into a crystal to smash it for coins. Watch for tiny twinkles on the ground: hidden items (even Mega Stones!) are waiting to be found. Swim in lakes and ponds to find water creatures. Walk into a lava pool in Ember Hollow and its bubbles will teleport you to Lava Island. Climb Frostspire Mountain on Crystal Peak to reach a legendary at the top. Win all 9 badges to open the BOSS building in Sunny Meadow. In the tall grass you may meet GIANT Dynamax, Gigantamax and Eternamax creatures that you can catch. Walk into a glowing Wonder Orb to see what pops out (they come back every day). Check the Events calendar for outbreaks, giant gyms and visiting mythicals. Look for the 30 red Dynamax Gyms, 10 gold Gigantamax Gyms, 5 purple Eternamax Gyms, 12 Master Gyms (one for each type) and the Electro Gym on Crystal Peak too: in any gym battle you can make one creature GIANT for 3 turns!</p>
+  <p class="help">Move with the arrow keys, <kbd>WASD</kbd>, or the pad. Tap the little map in the corner (or press <kbd>M</kbd>) to see the whole world. Follow the dirt paths through gaps in the trees to reach new areas; the minimap shows where you are. Weaken a wild creature before throwing an orb to raise your catch odds. Step into a gym's door to challenge its leader, or climb down the hole beside it to explore the caves. Step into a purple teleport hole to travel anywhere fast. Walk into a trainer with a red ! to battle for coins, then spend them at the blue-striped shops. Walk into a crystal to smash it for coins. Watch for tiny twinkles on the ground: hidden items (even Mega Stones!) are waiting to be found. Swim in lakes and ponds to find water creatures. Walk into a lava pool in Ember Hollow and its bubbles will teleport you to Lava Island. Climb Frostspire Mountain on Crystal Peak to reach a legendary at the top. Win all 9 badges to open the BOSS building in Sunny Meadow. Walk into a glowing Wonder Orb to see what pops out (they come back every day). Check the Events calendar for outbreaks, giant gyms and visiting mythicals. Look for the 30 red Dynamax Gyms, 10 gold Gigantamax Gyms, 5 purple Eternamax Gyms, 12 Master Gyms (one for each type) and the Electro Gym on Crystal Peak too: in any gym battle you can make one creature GIANT for 3 turns!</p>
 </div>
 
 <script>/* QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license */
@@ -2839,7 +2839,7 @@ function boxRow(m, i, inTeam) {
   row.className = 'boxrow' + (!inTeam && boxPick === i ? ' pick' : '');
   const c = document.createElement('canvas'); c.width = 104; c.height = 104; row.appendChild(c);
   const info = document.createElement('div');
-  info.innerHTML = `<b>${nm(m)}</b> <span class="chip" style="background:${ty.c}">${ty.n}</span><small>Lv${m.lv} · ${m.hp}/${st.hp} HP${inTeam && i === 0 ? ' · goes first' : ''}</small>${SP[m.sp].mega ? `<small>Mega Stone: ${stoneName(m.sp)} (${hasStone(m.sp) ? 'you have it!' : 'not found yet'})</small>` : ''}`;
+  info.innerHTML = `<b>${nm(m)}</b> <span class="chip" style="background:${ty.c}">${ty.n}</span>${m.maxForm ? ` <span class="chip" style="background:${{d: '#e8285a', g: '#d48a10', e: '#9628c8'}[m.maxForm]}">${MAX_WORD[m.maxForm]}</span>` : ''}<small>Lv${m.lv} · ${m.hp}/${st.hp} HP${inTeam && i === 0 ? ' · goes first' : ''}</small>${SP[m.sp].mega ? `<small>Mega Stone: ${stoneName(m.sp)} (${hasStone(m.sp) ? 'you have it!' : 'not found yet'})</small>` : ''}`;
   row.appendChild(info);
   const btns = document.createElement('div'); btns.className = 'boxbtns';
   const add = (label, fn, go) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (go) b.className = 'go'; b.addEventListener('click', fn); btns.appendChild(b); };
@@ -3151,14 +3151,6 @@ function encounter(x, y, ch) {
   if (ch === 'm' && !S.caught.includes('magmaroth') && Math.random() < 0.01) {
     startBattle(makeMon('magmaroth', LEGEND_LV), 'The whole crater rumbles... the legendary Magmaroth rose out of the magma!'); if (B) B.lava = true; return;
   }
-  // the creatures from the Dynamax, Gigantamax and Eternamax gyms also live in the wild, already giant, and you can catch them
-  if (ch !== 'm' && ch !== 'a' && S.layer === 'over' && Math.random() < 0.08) {
-    const r = Math.random(), kind = r < 0.6 ? 'd' : r < 0.9 ? 'g' : 'e';
-    const gyms = DGYMS.filter(g => (g.kind || 'd') === kind && !g.master), g = gyms[Math.floor(Math.random()*gyms.length)], k = g.team[Math.floor(Math.random()*g.team.length)][0];
-    const m = makeMon(k, teamLv());
-    startBattle(m, `A wild ${{d: 'Dynamax', g: 'Gigantamax', e: 'Eternamax'}[kind]} ${SP[k].n} appeared! It's GIANT!`).then(() => { if (B && B.foe === m) { B.raid = true; B.raidKind = kind; makeGiant(m, kind, 99); m.hp = stats(m).hp; renderActions(); } });
-    return;
-  }
   const pool = ch === 'm' ? MAGMA_ZONE : ch === 'a' ? LAVA_ZONE : ch === 'w' ? waterPool(x, y) : zoneAt(x, y);
   const list = pool.rare && Math.random() < 0.12 ? pool.rare : pool.list;
   const evo = eventToday();
@@ -3201,7 +3193,14 @@ async function startTrainerBattle(npc) {
   B.busy = false; renderActions();
 }
 const LEGEND_POOL = () => Object.keys(SP).filter(k => SP[k].legend && !SP[k].teamOnly && !SP[k].gymOnly && !SP[k].megaOf);
+async function startWildGym(gym) {
+  const kind = gym.kind || 'd', [sp, lv] = gym.team[Math.floor(Math.random()*gym.team.length)], m = makeMon(sp, lv);
+  m.maxForm = kind;
+  await startBattle(m, `There is no leader in ${MAX_WORD[kind]} Gym ${gym.num}... a wild GIANT ${SP[sp].n} is waiting! You can catch it!`);
+  if (B && B.foe === m) { B.raid = true; B.raidKind = kind; B.wildGym = gym; makeGiant(m, kind, 99); m.hp = stats(m).hp; renderActions(); }
+}
 async function startGymBattle(gym) {
+  if (gym.dmax && !gym.master && gym.kind !== 'x') return startWildGym(gym);
   const evg = eventToday(), legendary = evg.k === 'legendgyms' && GYMS.includes(gym);
   const gi = GYMS.indexOf(gym), pool = LEGEND_POOL();
   const team = legendary ? gym.team.map(([sp, lv], n) => makeMon(pool[(evg.week*11 + gi*6 + n) % pool.length], lv)) : gym.team.map(([sp, lv]) => { let e; while ((e = SP[sp].evo) && lv >= e[1]) sp = e[0]; return makeMon(sp, lv); });   // gym creatures show up in the form that fits their level
@@ -3262,11 +3261,14 @@ const maxMove = (mv, kind) => kind === 't' ? {n: 'Eternal ' + TYPES[mv.t].n, t: 
 function undmax(m) { if (!m || !m.dmax) return; const k = maxMult(m); delete m.dmax; delete m.maxKind; if (m.hp > 0) m.hp = Math.max(1, Math.ceil(m.hp/k)); }
 function makeGiant(m, kind, turns) { m.maxKind = kind; m.dmax = turns; m.hp = Math.floor(m.hp*maxMult(m)); }
 const gymKind = () => { if (B && B.raidKind) return B.raidKind; const g = B && B.trainer && B.trainer.gym; return g && g.kind ? g.kind : 'd'; };
-const canDmax = () => B && ((B.trainer && B.trainer.gym) || B.raid) && !B.dmaxUsed;
+/* the strongest giant this creature can become here: its own Max form, or what the gym allows */
+function myMaxKind(me) { const rank = {d: 1, g: 2, e: 3}, here = (B.trainer && B.trainer.gym) || B.raid ? (gymKind() === 'x' ? 'e' : gymKind()) : null;
+  if (!here) return me.maxForm || 'd'; return (rank[me.maxForm] || 0) > rank[here] ? me.maxForm : here; }
+const canDmax = () => B && ((B.trainer && B.trainer.gym) || B.raid || (S.party[B.act] && S.party[B.act].maxForm)) && !B.dmaxUsed;
 async function dynamaxMe() {
   const me = S.party[B.act]; if (!canDmax() || me.dmax) return;
   B.busy = true; B.menu = 'main'; renderActions();
-  const kind = gymKind() === 'x' ? 'e' : gymKind(), word = MAX_WORD[kind];
+  const kind = myMaxKind(me), word = MAX_WORD[kind];
   await say(`${nm(me)} is ${word === 'Dynamax' ? 'Dynamaxing' : word === 'Gigantamax' ? 'Gigantamaxing' : 'Eternamaxing'}!`, 1000);
   B.evoFlash = true; await sleep(900); makeGiant(me, kind, 3); B.dmaxUsed = true; B.evoFlash = false;
   await say(`${nm(me)} grew GIANT! Its moves are Max moves for 3 turns!`, 1600);
@@ -3323,6 +3325,7 @@ async function checkFaints() {
     else if (tr && tr.gym && tr.gym.boss) await winBoss();
     else if (tr && tr.gym) await winGym(tr.gym);
     else if (tr) await winTrainer(tr);
+    else if (B.wildGym) await winDGym(B.wildGym);
     else if (B.challenge) { const c = 200 + Math.floor(B.foe.lv/2); S.coins += c; await say(`You got ${c} coins!`, 1100); await say(`${nm(B.foe)} ran back into the locker! Next time, weaken it and throw an orb to catch it.`, 1800); }
     else { const c = (4 + Math.floor(B.foe.lv*1.5)) * (eventToday().k === 'coins' ? 2 : 1); S.coins += c; await say(`You picked up ${c} coins.`, 800); }
     teamGoal();   // every win fills a Team Goal square
@@ -3372,8 +3375,9 @@ async function winBoss() {
 async function winDGym(gym) {
   S.dbadges = S.dbadges || [];
   const first = !S.dbadges.includes(gym.id);
-  await say(`You beat ${gym.leader}!`, 1200);
-  await say(`${gym.leader}: "${gym.num === 30 ? 'You beat the biggest giants in Wildgrove. You are the Dynamax Champion!' : 'What a giant battle! You earned this!'}"`, 2000);
+  const wild = !gym.master && gym.kind !== 'x';
+  if (wild) await say(`You cleared ${MAX_WORD[gym.kind || 'd']} Gym ${gym.num}!`, 1300);
+  else { await say(`You beat ${gym.leader}!`, 1200); await say(`${gym.leader}: "What a giant battle! You earned this!"`, 2000); }
   const coins = ({g: 3000 + gym.num*500, e: 10000 + gym.num*2000, x: gym.coins || 50000}[gym.kind] || (400 + gym.num*100)) * (first ? 1 : 0.5);
   S.coins += coins; S.great += 3;
   if (first) {
@@ -3449,6 +3453,7 @@ async function throwOrb(kind = 'orbs') {
     const m = B.foe; m.xp = 0; markCaught(m.sp); teamGoal();
     if (m.sp === S.teamSpawn) S.teamSpawn = null;
     if (B.fair === m.sp) await fairTrophy(m.sp);
+    if (B.wildGym) await winDGym(B.wildGym);
     if (SP[m.sp].legend && SP[m.sp].mega && !hasStone(m.sp)) { giveStone(m.sp); await say(`${nm(m)} left behind its ${stoneName(m.sp)}! Now it can Mega Evolve.`, 1800); }
     if (B.challenge) { S.challenges = (S.challenges || []).filter(c => c !== B.challenge); const c = 300 + Math.floor(m.lv/2); S.coins += c;
       await say(`You caught Trainer ${B.challenge.from}'s ${nm(m)}! They still keep theirs.`, 1800); await say(`You got ${c} coins!`, 1100); }
@@ -3503,7 +3508,7 @@ function renderActions() {
     btn('Bag', `${S.orbs + S.great} orbs · ${S.berries + S.superb} berries`, () => { B.menu = 'bag'; renderActions(); });
     btn('Team', 'Switch creature', () => { B.menu = 'team'; renderActions(); }, S.party.filter(m => m.hp > 0).length < 2);
     btn('Run', B.trainer ? "Can't run from a trainer" : 'Leave the battle', run, !!B.trainer);
-    if ((B.trainer && B.trainer.gym) || B.raid) btn(MAX_WORD[gymKind() === 'x' ? 'e' : gymKind()], me.dmax ? `GIANT for ${me.dmax} more turn${me.dmax > 1 ? 's' : ''}` : B.dmaxUsed ? 'Already used in this battle' : 'Grow GIANT for 3 turns', dynamaxMe, !canDmax() || !!me.dmax, 'dmaxbtn');
+    if ((B.trainer && B.trainer.gym) || B.raid || me.maxForm) btn(MAX_WORD[myMaxKind(me)], me.dmax ? `GIANT for ${me.dmax} more turn${me.dmax > 1 ? 's' : ''}` : B.dmaxUsed ? 'Already used in this battle' : 'Grow GIANT for 3 turns', dynamaxMe, !canDmax() || !!me.dmax, 'dmaxbtn');
   } else if (B.menu === 'fight') {
     me.moves.forEach(k => { const mv = me.dmax ? maxMove(MOVES[k], me.maxKind) : MOVES[k], ty = TYPES[mv.t], e = eff(mv.t, SP[B.foe.sp].t);
       const note = e > 1 ? ' · strong here' : e < 1 ? ' · weak here' : '';
@@ -3537,7 +3542,7 @@ function buildStarters() {
     b.appendChild(c);
     b.insertAdjacentHTML('beforeend', `<span>${SP[k].n}</span><small>${TYPES[SP[k].t].n} type</small>`);
     b.addEventListener('click', () => {
-      S.party = [makeMon(k, 5)]; markCaught(k); S.tripCrystal = true; S.tripBoss = true; S.keysBack = true; S.lv100 = true; S.giftLv1000 = true; S.giftMaxMons = true; S.giftMega = true; S.giftTypeTeam = true; S.giftGymStones = true; S.giftMoltaara = true; S.giftCode2222 = true; S.giftLegendStones = true; S.blizzBack = true; S.layer = 'over'; S.px = START[0]; S.py = START[1]; S.mapVer = MAP_VER; S.dir = 'down'; snapCam();
+      S.party = [makeMon(k, 5)]; markCaught(k); S.tripCrystal = true; S.tripBoss = true; S.keysBack = true; S.lv100 = true; S.giftLv1000 = true; S.giftMaxMons = true; S.maxTagged = true; S.giftMega = true; S.giftTypeTeam = true; S.giftGymStones = true; S.giftMoltaara = true; S.giftCode2222 = true; S.giftLegendStones = true; S.blizzBack = true; S.layer = 'over'; S.px = START[0]; S.py = START[1]; S.mapVer = MAP_VER; S.dir = 'down'; snapCam();
       setMode('map'); $('#hint').textContent = `${SP[k].n} is ready! Walk into the dark tall grass to find wild creatures.`; save(); if (!S.team) showTeamPick();
     });
     wrap.appendChild(b); cards.push([c, k]);
@@ -3931,6 +3936,8 @@ TPL_SRC.unshift("^(\\d+) more mythicals are waiting at the fair\\.$"); I18N.hant
 TPL_SRC.unshift("^Your trophies \\((\\d+)\\): (.+)$"); I18N.hant.tpl.unshift("你的獎盃（$1）：$2"); I18N.hans.tpl.unshift("你的奖杯（$1）：$2");
 TPL_SRC.unshift("^Gift: (\\d+) creatures from the Dynamax, Gigantamax and Eternamax gyms are in your Grove Box at Lv 1000!$"); I18N.hant.tpl.unshift("禮物：$1 隻來自極巨化、超極巨化和無極巨化道館的怪獸已經放進你的怪獸箱，都是 Lv 1000！"); I18N.hans.tpl.unshift("礼物：$1 只来自极巨化、超极巨化和无极巨化道馆的怪兽已经放进你的怪兽箱，都是 Lv 1000！");
 TPL_SRC.unshift("^A wild (Dynamax|Gigantamax|Eternamax) (.+) appeared! It's GIANT!$"); I18N.hant.tpl.unshift("野生的巨大 $2 出現了！牠超級巨大！"); I18N.hans.tpl.unshift("野生的巨大 $2 出现了！牠超级巨大！");
+TPL_SRC.unshift("^There is no leader in (Dynamax|Gigantamax|Eternamax) Gym (\\d+)\\.\\.\\. a wild GIANT (.+) is waiting! You can catch it!$"); I18N.hant.tpl.unshift("第 $2 座道館沒有館主……一隻野生的巨大 $3 在等你！你可以抓牠！"); I18N.hans.tpl.unshift("第 $2 座道馆没有馆主……一只野生的巨大 $3 在等你！你可以抓牠！");
+TPL_SRC.unshift("^You cleared (Dynamax|Gigantamax|Eternamax) Gym (\\d+)!$"); I18N.hant.tpl.unshift("你通過了第 $2 座道館！"); I18N.hans.tpl.unshift("你通过了第 $2 座道馆！");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
@@ -4048,11 +4055,13 @@ function start(data) {
   }
   S.keysBack = true;
   // one-time: raise the whole team and box to Lv 100 (evolving as they would) and restart the Boss battle
+  const MAX_OF = {}; { const rank = {d: 1, g: 2, e: 3}; DGYMS.filter(g => !g.master && g.kind !== 'x').forEach(g => g.team.forEach(([sp]) => { const k = g.kind || 'd'; if (!MAX_OF[sp] || rank[k] > rank[MAX_OF[sp]]) MAX_OF[sp] = k; })); }
+  if (S.giftMaxMons && !S.maxTagged) { S.box.forEach(m => { if (m.lv >= 1000 && MAX_OF[m.sp] && !m.maxForm) m.maxForm = MAX_OF[m.sp]; }); S.maxTagged = true; save(); }
   if (false && !S.giftMaxMons && S.party.length) {   // one-time gift: every creature from the Dynamax, Gigantamax and Eternamax gyms, at Lv 1000
     const have = new Set([...S.party, ...S.box].map(m => m.sp)), add = [];
     DGYMS.filter(g => !g.master && g.kind !== 'x').forEach(g => g.team.forEach(([sp]) => { if (!have.has(sp)) { have.add(sp); add.push(sp); } }));
-    add.forEach(sp => { const m = makeMon(sp, 1000); m.moves = movesFor(sp, 1000); m.hp = stats(m).hp; markCaught(sp); S.box.push(m); });
-    S.giftMaxMons = true; save();
+    add.forEach(sp => { const m = makeMon(sp, 1000); m.maxForm = MAX_OF[sp]; m.moves = movesFor(sp, 1000); m.hp = stats(m).hp; markCaught(sp); S.box.push(m); });
+    S.giftMaxMons = true; S.maxTagged = true; save();
     setTimeout(() => { $('#hint').textContent = `Gift: ${add.length} creatures from the Dynamax, Gigantamax and Eternamax gyms are in your Grove Box at Lv 1000!`; }, 600);
   }
   if (false && !S.giftLv1000 && S.party.length) {   // one-time gift: every creature up to Lv 1000
