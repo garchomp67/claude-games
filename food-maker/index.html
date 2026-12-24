@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Food Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: a sunny farm field in the middle with floating coins, a needs bar on top, pantry and shop below */
+:root {
+  --sky: #cfeefe; --grass: #8fd16a; --grass-dark: #6bb24a; --dirt: #b9875a; --dirt-dark: #8f633c;
+  --panel: #fffaf0; --ink: #33291f; --soft: #7a6a58; --line: #eadcc3;
+  --gold: #ffc531; --gold-dark: #d79b00; --red: #e5484d; --green: #2f9e57; --blue: #3b8fe0;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--body); font-size: 16px; }
+.wrap { max-width: 900px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 40px max(14px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 12px; }
+header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; margin: 0; color: #2f6d22; }
+.spacer { flex: 1; }
+.pill { font-family: var(--display); font-weight: 600; font-size: 1.15rem; background: var(--panel); border: 3px solid var(--line); border-radius: 999px; padding: 4px 14px; display: inline-flex; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
+.pill.coins { border-color: var(--gold); }
+.hearts { letter-spacing: 2px; }
+a.back { color: var(--soft); font-weight: 700; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.panel { background: var(--panel); border: 3px solid var(--line); border-radius: 18px; padding: 12px 14px; }
+.panel h2 { font-family: var(--display); font-weight: 600; font-size: 1.25rem; margin: 0 0 8px; }
+.needs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.need { border-radius: 14px; padding: 8px 10px; background: #fff; border: 3px solid var(--line); text-align: center; font-weight: 800; }
+.need b { display: block; font-family: var(--display); font-size: 1.4rem; }
+.need.done { border-color: var(--green); background: #e6f7ea; color: var(--green); }
+.needs-note { margin: 8px 0 0; color: var(--soft); font-size: .9rem; }
+.field { position: relative; border-radius: 22px; background: radial-gradient(circle at 20% 15%, #a8e283, var(--grass) 60%); border: 4px solid var(--grass-dark); min-height: 300px; overflow: hidden; padding: 14px; }
+.field-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.spot { background: rgba(255, 255, 255, .82); border: 3px solid rgba(0, 0, 0, .08); border-radius: 16px; padding: 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 128px; }
+.spot .big { font-size: 2.4rem; line-height: 1.1; }
+.spot .name { font-family: var(--display); font-weight: 600; }
+.spot small { color: var(--soft); font-size: .78rem; line-height: 1.2; }
+.spot.plot { background: rgba(185, 135, 90, .9); border-color: var(--dirt-dark); color: #fff; }
+.spot.plot small { color: #fbe9d6; }
+.spot.hungry { border-color: var(--red); }
+.bar { width: 100%; height: 7px; border-radius: 4px; background: rgba(0, 0, 0, .12); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--green); }
+.bar.low i { background: var(--red); }
+.act { border: 0; border-radius: 10px; padding: 5px 10px; font-weight: 800; font-size: .85rem; background: var(--gold); color: var(--ink); box-shadow: 0 3px 0 var(--gold-dark); }
+.act:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--gold-dark); }
+.act:disabled { opacity: .45; cursor: default; transform: none; }
+.act.green { background: #7fd68f; box-shadow: 0 3px 0 #3f9e52; }
+.act.blue { background: #8cc8ff; box-shadow: 0 3px 0 #3b8fe0; }
+.coin { position: absolute; z-index: 2; width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--gold-dark); background: radial-gradient(circle at 35% 30%, #fff3b0, var(--gold) 55%, #e8a900); color: #7a5200; font-family: var(--display); font-weight: 700; font-size: 1.3rem; display: grid; place-items: center; box-shadow: 0 6px 12px rgba(0, 0, 0, .18); animation: float 3s ease-in-out infinite; padding: 0; }
+.coin:hover { filter: brightness(1.08); }
+@keyframes float { 50% { transform: translateY(-14px); } }
+.meadow { position: relative; height: 150px; margin-bottom: 10px; border-radius: 16px; background: linear-gradient(#bfe9ff, #e3f7d4); border: 3px solid rgba(255,255,255,.7); }
+.coin-note { position: absolute; left: 12px; bottom: 8px; z-index: 1; color: #1f4d14; font-weight: 800; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px; }
+.list { display: flex; flex-direction: column; gap: 6px; }
+.item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; background: #fff; border: 2px solid var(--line); }
+.item .e { font-size: 1.6rem; width: 34px; text-align: center; }
+.item .t { flex: 1; min-width: 0; font-weight: 700; }
+.item .t small { display: block; color: var(--soft); font-weight: 400; font-size: .8rem; }
+.item .n { font-family: var(--display); font-weight: 600; font-size: 1.1rem; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.empty { color: var(--soft); margin: 0; }
+.tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.tab { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 800; }
+.tab[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; background: var(--ink); color: #fff; font-weight: 800; padding: 10px 18px; border-radius: 14px; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
+.veil { position: fixed; inset: 0; z-index: 30; background: rgba(40, 30, 20, .7); display: grid; place-items: center; padding: 16px; }
+.card { background: var(--panel); border-radius: 22px; padding: 22px; max-width: 420px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.card h2 { font-family: var(--display); margin: 0; font-size: 1.6rem; }
+.card p { margin: 0; color: var(--soft); line-height: 1.5; }
+.card .big { font-size: 3.4rem; }
+.help { color: var(--soft); font-size: .9rem; line-height: 1.5; }
+.help b { color: var(--ink); }
+@media (max-width: 480px) { .field { min-height: 260px; } .field-grid { grid-template-columns: repeat(2, 1fr); } h1 { font-size: 1.6rem; } }
+@media (prefers-reduced-motion: reduce) { .coin { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🌾 Food Maker</h1>
+    <div class="spacer"></div>
+    <span class="pill coins" title="Coins">🪙 <span id="coins">0</span></span>
+    <span class="pill hearts" id="hearts" title="Lives"></span>
+    <a class="back" href="../">All games</a>
+  </header>
+
+  <section class="panel" aria-label="Today's food">
+    <h2>Today you need to…</h2>
+    <div class="needs" id="needs"></div>
+    <p class="needs-note" id="needs-note"></p>
+  </section>
+
+  <section class="field" id="field" aria-label="Your farm">
+    <div class="meadow" id="meadow" aria-label="Floating coins"><div class="coin-note" id="coin-note"></div></div>
+    <div class="field-grid" id="farm"></div>
+  </section>
+
+  <div class="row">
+    <section class="panel" aria-label="Pantry">
+      <h2>🧺 Pantry</h2>
+      <div class="list" id="pantry"></div>
+    </section>
+    <section class="panel" aria-label="Shop">
+      <h2>🏪 Shop</h2>
+      <div class="tabs" id="shop-tabs"></div>
+      <div class="list" id="shop"></div>
+    </section>
+  </div>
+
+  <section class="panel help">
+    <h2>How to play</h2>
+    <p><b>Tap the floating coins</b> to collect them. Each coin floats back 1 hour after you take it. Spend coins in the shop on <b>seeds</b> and <b>animals</b>.</p>
+    <p><b>Every day</b> you have to eat a little meat 🍖, a little vegetables 🥕, and drink 2 bottles of water 💧. Get water from the well. If you miss one, you lose a life ❤️ when the day ends. Lose all 3 and your farm rests for 3 days.</p>
+    <p>Sell milk, wool and extra food for coins, or swap them at the <b>Trade Store</b>, like milk for eggs.</p>
+    <p><b>Feed your animals</b> at least once a day so they stay happy and keep making food. An animal that goes 3 days without food runs away! Your farm saves by itself.</p>
+  </section>
+</div>
+
+<div class="veil" id="lock" hidden>
+  <div class="card">
+    <div class="big">😴</div>
+    <h2>Your farm is resting</h2>
+    <p>You lost all 3 lives. Come back when the timer ends and you'll get 3 new lives. Your farm, coins and pantry are saved.</p>
+    <p><b id="lock-left"></b></p>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const KEY = 'food-maker-v1';
+const HOUR = 3600000, MIN = 60000, DAY = 86400000;
+const COIN_SPOTS = 8, WELL_WAIT = 5 * MIN;
+
+const FOOD = {
+  meat:   { e: '🍖', n: 'Meat',   g: 'meat', sell: 2 },
+  egg:    { e: '🥚', n: 'Egg',    g: 'meat', sell: 2 },
+  fish:   { e: '🐟', n: 'Fish',   g: 'meat', sell: 3 },
+  carrot: { e: '🥕', n: 'Carrot', g: 'veg',  sell: 1 },
+  tomato: { e: '🍅', n: 'Tomato', g: 'veg',  sell: 1 },
+  corn:   { e: '🌽', n: 'Corn',   g: 'veg',  sell: 2 },
+  water:  { e: '💧', n: 'Water bottle', g: 'water', sell: 0 },
+  milk:   { e: '🥛', n: 'Milk',   g: null, sell: 4 },
+  wool:   { e: '🧶', n: 'Wool',   g: null, sell: 5 },
+  hay:    { e: '🌾', n: 'Hay',    g: 'feed', sell: 0 }
+};
+const CROPS = {
+  carrot: { e: '🥕', n: 'Carrot seeds', price: 1, grow: 10 * MIN, gives: 2 },
+  tomato: { e: '🍅', n: 'Tomato seeds', price: 2, grow: 20 * MIN, gives: 3 },
+  corn:   { e: '🌽', n: 'Corn seeds',   price: 3, grow: 40 * MIN, gives: 4 }
+};
+const ANIMALS = {
+  chicken: { e: '🐔', n: 'Chicken',   price: 8,  makes: 'egg',  every: 2 * HOUR },
+  fish:    { e: '🎣', n: 'Fish pond', price: 12, makes: 'fish', every: 2 * HOUR },
+  sheep:   { e: '🐑', n: 'Sheep',     price: 15, makes: 'wool', every: 4 * HOUR },
+  cow:     { e: '🐄', n: 'Cow',       price: 20, makes: 'milk', every: 3 * HOUR }
+};
+const PLOT_PRICE = 10, MAX_PLOTS = 8;
+/* Trade Store: give what's on the left, get what's on the right */
+const TRADES = [
+  { give: { milk: 1 }, get: { egg: 2 } },
+  { give: { milk: 1 }, get: { meat: 1 } },
+  { give: { wool: 1 }, get: { meat: 1, carrot: 1 } },
+  { give: { egg: 2 }, get: { corn: 1 } },
+  { give: { fish: 1 }, get: { tomato: 2 } },
+  { give: { carrot: 3 }, get: { egg: 1 } },
+  { give: { corn: 2 }, get: { fish: 1 } },
+  { give: { tomato: 2 }, get: { hay: 3 } }
+];
+
+const $ = id => document.getElementById(id);
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dayNum = k => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / DAY); };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const left = ms => { if (ms <= 0) return 'now'; const m = Math.ceil(ms / MIN); if (m < 60) return m + ' min'; const h = Math.floor(m / 60); if (h < 24) return h + ' hr ' + (m % 60) + ' min'; return Math.floor(h / 24) + ' days ' + (h % 24) + ' hr'; };
+
+function fresh() {
+  const now = Date.now();
+  return {
+    v: 1, coins: 5, lives: 3, lockUntil: 0,
+    day: dayKey(now), freeDay: dayKey(now),
+    ate: { meat: 0, veg: 0, water: 0 },
+    inv: { water: 1 },
+    coinSpots: Array.from({ length: COIN_SPOTS }, () => ({ id: uid(), x: Math.random(), y: Math.random(), back: 0 })),
+    plots: Array.from({ length: 4 }, () => ({ crop: null, at: 0 })),
+    animals: [], wellAt: 0, seeds: { carrot: 2 }
+  };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
+if (!S || S.v !== 1) S = fresh();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+let toastTimer = null;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2800); }
+
+/* Daily check: when a day ends, missing food costs a life. Every whole day skipped costs one too. */
+function checkDay() {
+  const now = Date.now(), today = dayKey(now);
+  if (S.lives <= 0) {
+    if (now >= S.lockUntil) {
+      S.lives = 3; S.lockUntil = 0; S.day = today; S.freeDay = today; S.ate = { meat: 0, veg: 0, water: 0 };
+      S.animals.forEach(a => { a.fedAt = now; a.made = now; });
+      S.coinSpots.forEach(c => c.back = 0);
+      save(); toast('Welcome back! You have 3 new lives.');
+    } else { S.day = today; return; }
+  }
+  if (S.day === today) return;
+  const gap = dayNum(today) - dayNum(S.day);
+  let lost = 0;
+  if (S.day !== S.freeDay) {
+    const ok = S.ate.meat >= 1 && S.ate.veg >= 1 && S.ate.water >= 2;
+    if (!ok) lost++;
+  }
+  lost += Math.max(0, gap - 1);
+  S.lives = Math.max(0, S.lives - lost);
+  S.day = today; S.ate = { meat: 0, veg: 0, water: 0 };
+  if (lost) toast(lost === 1 ? 'Oh no! You missed some food yesterday and lost a life.' : 'Oh no! You missed food for ' + lost + ' days and lost ' + lost + ' lives.');
+  if (S.lives <= 0) { S.lives = 0; S.lockUntil = now + 3 * DAY; }
+  save();
+}
+
+function checkAnimals() {
+  const now = Date.now(), gone = [];
+  S.animals = S.animals.filter(a => { if (now - a.fedAt > 3 * DAY) { gone.push(ANIMALS[a.kind].n); return false; } return true; });
+  if (gone.length) { toast('Your ' + gone.join(' and ') + ' got too hungry and ran away!'); save(); }
+}
+
+const fedOK = a => Date.now() - a.fedAt <= DAY;
+function animalReady(a) {
+  const k = ANIMALS[a.kind];
+  if (!fedOK(a)) return false;
+  return Date.now() - a.made >= k.every;
+}
+
+/* ---------- actions ---------- */
+const ACT = {
+  coin(id) {
+    const c = S.coinSpots.find(x => x.id === id); if (!c || c.back > Date.now()) return;
+    c.back = Date.now() + HOUR; c.x = Math.random(); c.y = Math.random();
+    S.coins++; save(); render();
+  },
+  well() {
+    if (Date.now() < S.wellAt) return;
+    S.inv.water = (S.inv.water || 0) + 1; S.wellAt = Date.now() + WELL_WAIT;
+    toast('You filled a water bottle 💧'); save(); render();
+  },
+  plant(i, crop) {
+    const p = S.plots[i]; if (!p || p.crop || !(S.seeds[crop] > 0)) return;
+    S.seeds[crop]--; p.crop = crop; p.at = Date.now(); save(); render();
+  },
+  harvest(i) {
+    const p = S.plots[i]; if (!p || !p.crop) return;
+    const c = CROPS[p.crop]; if (Date.now() - p.at < c.grow) return;
+    S.inv[p.crop] = (S.inv[p.crop] || 0) + c.gives;
+    toast('You picked ' + c.gives + ' ' + FOOD[p.crop].n.toLowerCase() + 's!');
+    p.crop = null; p.at = 0; save(); render();
+  },
+  feed(id) {
+    const a = S.animals.find(x => x.id === id); if (!a) return;
+    const food = ['hay', 'carrot', 'corn', 'tomato'].find(k => (S.inv[k] || 0) > 0);
+    if (!food) { toast('You need hay or vegetables to feed animals. Buy hay in the shop!'); return; }
+    S.inv[food]--;
+    const wasHungry = !fedOK(a);
+    a.fedAt = Date.now(); if (wasHungry) a.made = Date.now();
+    toast(ANIMALS[a.kind].n + ' says thank you! 💛'); save(); render();
+  },
+  collect(id) {
+    const a = S.animals.find(x => x.id === id); if (!a || !animalReady(a)) return;
+    const k = ANIMALS[a.kind]; S.inv[k.makes] = (S.inv[k.makes] || 0) + 1; a.made = Date.now();
+    toast('You got ' + FOOD[k.makes].e + ' ' + FOOD[k.makes].n + '!'); save(); render();
+  },
+  eat(k) {
+    const f = FOOD[k]; if (!f || !(S.inv[k] > 0) || !['meat', 'veg', 'water'].includes(f.g)) return;
+    S.inv[k]--; S.ate[f.g]++;
+    toast(f.g === 'water' ? 'Gulp gulp! 💧' : 'Yum! ' + f.e); save(); render();
+  },
+  sell(k) {
+    const f = FOOD[k]; if (!f || !f.sell || !(S.inv[k] > 0)) return;
+    S.inv[k]--; S.coins += f.sell; save(); render();
+  },
+  buy(kind, what) {
+    if (kind === 'seed') { const c = CROPS[what]; if (S.coins < c.price) return; S.coins -= c.price; S.seeds[what] = (S.seeds[what] || 0) + 1; }
+    else if (kind === 'animal') { const a = ANIMALS[what]; if (S.coins < a.price) return; S.coins -= a.price; S.animals.push({ id: uid(), kind: what, fedAt: Date.now(), made: Date.now() }); toast('Welcome to the farm, ' + a.n + '! ' + a.e); }
+    else if (kind === 'meat') { if (S.coins < 4) return; S.coins -= 4; S.inv.meat = (S.inv.meat || 0) + 1; }
+    else if (kind === 'hay') { if (S.coins < 1) return; S.coins -= 1; S.inv.hay = (S.inv.hay || 0) + 1; }
+    else if (kind === 'plot') { if (S.coins < PLOT_PRICE || S.plots.length >= MAX_PLOTS) return; S.coins -= PLOT_PRICE; S.plots.push({ crop: null, at: 0 }); toast('New garden plot! 🟫'); }
+    save(); render();
+  }
+};
+ACT.trade = i => {
+  const t = TRADES[+i]; if (!t) return;
+  if (!Object.keys(t.give).every(k => (S.inv[k] || 0) >= t.give[k])) return;
+  Object.keys(t.give).forEach(k => S.inv[k] -= t.give[k]);
+  Object.keys(t.get).forEach(k => S.inv[k] = (S.inv[k] || 0) + t.get[k]);
+  toast('Trade done! 🤝'); save(); render();
+};
+let shopTab = 'food', plotPick = null;
+ACT.tab = t => { shopTab = t; render(); };
+ACT.pick = i => { plotPick = plotPick === +i ? null : +i; render(); };
+
+/* ---------- render ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const btn = (label, act, args, cls = '', dis = false) => `<button class="act ${cls}" data-act="${act}" data-a="${esc(args)}"${dis ? ' disabled' : ''}>${label}</button>`;
+let lastHTML = {};
+function put(id, html) { if (lastHTML[id] !== html) { $(id).innerHTML = html; lastHTML[id] = html; } }
+
+function render() {
+  checkDay(); checkAnimals();
+  const now = Date.now();
+  $('coins').textContent = S.coins;
+  $('hearts').textContent = '❤️'.repeat(S.lives) + '🤍'.repeat(3 - S.lives);
+
+  const need = (g, e, label, goal) => `<div class="need${S.ate[g] >= goal ? ' done' : ''}"><b>${e} ${Math.min(S.ate[g], goal)}/${goal}</b>${label}</div>`;
+  put('needs', need('meat', '🍖', 'Meat', 1) + need('veg', '🥕', 'Vegetables', 1) + need('water', '💧', 'Water', 2));
+  const allDone = S.ate.meat >= 1 && S.ate.veg >= 1 && S.ate.water >= 2;
+  const midnight = new Date(); midnight.setHours(24, 0, 0, 0);
+  $('needs-note').textContent = allDone ? 'All done for today! Great job. 🎉'
+    : S.day === S.freeDay ? 'Today is your first day, so it is a practice day. From tomorrow, missing food costs a life.'
+    : 'The day ends in ' + left(midnight - now) + '. Eat from your pantry below.';
+
+  // farm
+  let f = '';
+  const wellReady = now >= S.wellAt;
+  f += `<div class="spot"><div class="big">🪣</div><div class="name">Well</div><small>${wellReady ? 'Fill a bottle!' : 'Refills in ' + left(S.wellAt - now)}</small>${btn('Get water', 'well', '', 'blue', !wellReady)}</div>`;
+  S.plots.forEach((p, i) => {
+    if (!p.crop) {
+      const have = Object.keys(CROPS).filter(c => S.seeds[c] > 0);
+      if (plotPick === i && have.length) {
+        f += `<div class="spot plot"><div class="name">Plant what?</div>${have.map(c => btn(CROPS[c].e + ' ' + FOOD[c].n + ' (' + S.seeds[c] + ')', 'plant', i + ',' + c, 'green')).join('')}${btn('Cancel', 'pick', i)}</div>`;
+      } else {
+        f += `<div class="spot plot"><div class="big">🟫</div><div class="name">Empty plot</div><small>${have.length ? 'Ready to plant' : 'Buy seeds in the shop'}</small>${btn('Plant', 'pick', i, 'green', !have.length)}</div>`;
+      }
+    } else {
+      const c = CROPS[p.crop], t = now - p.at, ready = t >= c.grow;
+      f += `<div class="spot plot"><div class="big">${ready ? c.e : '🌱'}</div><div class="name">${FOOD[p.crop].n}</div><small>${ready ? 'Ready to pick!' : 'Ready in ' + left(c.grow - t)}</small><div class="bar"><i style="width:${Math.min(100, t / c.grow * 100)}%"></i></div>${btn('Pick', 'harvest', i, 'green', !ready)}</div>`;
+    }
+  });
+  S.animals.forEach(a => {
+    const k = ANIMALS[a.kind], since = now - a.fedAt, ok = since <= DAY, ready = animalReady(a);
+    const full = Math.max(0, 1 - since / DAY);
+    const status = !ok ? 'Hungry! Runs away in ' + left(3 * DAY - since) : ready ? FOOD[k.makes].e + ' ready!' : FOOD[k.makes].e + ' in ' + left(k.every - (now - a.made));
+    f += `<div class="spot${ok ? '' : ' hungry'}"><div class="big">${k.e}</div><div class="name">${k.n}</div><small>${status}</small><div class="bar${full < .3 ? ' low' : ''}"><i style="width:${Math.round(full * 100)}%"></i></div><div>${btn('Feed', 'feed', a.id)} ${btn('Collect', 'collect', a.id, 'green', !ready)}</div></div>`;
+  });
+  put('farm', f);
+
+  // floating coins
+  const field = $('meadow');
+  field.querySelectorAll('.coin').forEach(el => { const c = S.coinSpots.find(x => x.id === el.dataset.a); if (!c || c.back > now) el.remove(); });
+  S.coinSpots.forEach((c, i) => {
+    if (c.back > now || field.querySelector(`.coin[data-a="${c.id}"]`)) return;
+    const b = document.createElement('button');
+    b.className = 'coin'; b.dataset.act = 'coin'; b.dataset.a = c.id; b.textContent = '¢'; b.setAttribute('aria-label', 'Coin');
+    b.style.left = `calc(${(c.x * 88 + 6).toFixed(1)}% - 23px)`; b.style.top = `${Math.round(18 + c.y * 50)}px`;
+    b.style.animationDelay = (-(i * .37)).toFixed(2) + 's';
+    field.appendChild(b);
+  });
+  const out = S.coinSpots.filter(c => c.back > now).map(c => c.back).sort((a, b) => a - b);
+  $('coin-note').textContent = out.length ? (out.length === COIN_SPOTS ? 'All coins collected! ' : '') + 'Next coin floats back in ' + left(out[0] - now) + '.' : 'Tap the coins to collect them!';
+
+  // pantry
+  const items = Object.keys(FOOD).filter(k => S.inv[k] > 0);
+  put('pantry', items.length ? items.map(k => {
+    const fd = FOOD[k], canEat = ['meat', 'veg', 'water'].includes(fd.g);
+    const what = fd.g === 'meat' ? 'Counts as meat' : fd.g === 'veg' ? 'Counts as vegetables' : fd.g === 'water' ? 'Counts as water' : fd.g === 'feed' ? 'Animal food' : 'Sell it for coins';
+    return `<div class="item"><span class="e">${fd.e}</span><span class="t">${fd.n}<small>${what}</small></span><span class="n">${S.inv[k]}</span>${canEat ? btn(fd.g === 'water' ? 'Drink' : 'Eat', 'eat', k, 'green') : ''}${fd.sell ? btn('Sell 🪙' + fd.sell, 'sell', k) : ''}</div>`;
+  }).join('') : '<p class="empty">Your pantry is empty. Grow food, collect from animals, or buy some in the shop.</p>');
+
+  // shop
+  const tabs = [['food', 'Food'], ['seeds', 'Seeds'], ['animals', 'Animals'], ['trade', 'Trade Store'], ['farm', 'Farm']];
+  put('shop-tabs', tabs.map(([k, n]) => `<button class="tab" data-act="tab" data-a="${k}" aria-pressed="${shopTab === k}">${n}</button>`).join(''));
+  const row = (e, n, sub, price, act, args, dis) => `<div class="item"><span class="e">${e}</span><span class="t">${n}<small>${sub}</small></span>${btn('🪙 ' + price, act, args, '', dis || S.coins < price)}</div>`;
+  let sh = '';
+  if (shopTab === 'food') sh = row('🍖', 'Meat', 'Counts as meat for today', 4, 'buy', 'meat,x') + row('🌾', 'Hay', 'Feeds one animal for a day', 1, 'buy', 'hay,x');
+  if (shopTab === 'seeds') sh = Object.keys(CROPS).map(c => row(CROPS[c].e, CROPS[c].n, 'Grows ' + CROPS[c].gives + ' in ' + left(CROPS[c].grow) + ' · you have ' + (S.seeds[c] || 0), CROPS[c].price, 'buy', 'seed,' + c)).join('');
+  if (shopTab === 'animals') sh = Object.keys(ANIMALS).map(k => { const a = ANIMALS[k]; return row(a.e, a.n, 'Makes ' + FOOD[a.makes].e + ' ' + FOOD[a.makes].n.toLowerCase() + ' every ' + left(a.every) + '. Feed daily!', a.price, 'buy', 'animal,' + k); }).join('');
+  if (shopTab === 'farm') sh = row('🟫', 'Garden plot', S.plots.length >= MAX_PLOTS ? 'Your farm is full of plots' : 'You have ' + S.plots.length + ' of ' + MAX_PLOTS, PLOT_PRICE, 'buy', 'plot,x', S.plots.length >= MAX_PLOTS);
+  if (shopTab === 'trade') {
+    const show = o => Object.keys(o).map(k => o[k] + ' ' + FOOD[k].e).join(' + ');
+    sh = '<p class="empty">Swap your farm stuff for other food. Great for milk and wool!</p>' + TRADES.map((t, i) => {
+      const can = Object.keys(t.give).every(k => (S.inv[k] || 0) >= t.give[k]);
+      const names = o => Object.keys(o).map(k => o[k] + ' ' + FOOD[k].n.toLowerCase()).join(' and ');
+      return `<div class="item"><span class="e">🤝</span><span class="t">${show(t.give)} → ${show(t.get)}<small>Give ${names(t.give)}, get ${names(t.get)}</small></span>${btn('Trade', 'trade', i, 'green', !can)}</div>`;
+    }).join('');
+  }
+  put('shop', sh);
+
+  // lock
+  const locked = S.lives <= 0 && now < S.lockUntil;
+  $('lock').hidden = !locked;
+  if (locked) $('lock-left').textContent = 'Back in ' + left(S.lockUntil - now);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  if (S.lives <= 0 && Date.now() < S.lockUntil) return;
+  const act = b.dataset.act, a = (b.dataset.a || '').split(',');
+  if (ACT[act]) ACT[act](...a);
+});
+window.addEventListener('storage', e => { if (e.key === KEY) { try { S = JSON.parse(e.newValue) || S; } catch (x) {} render(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+render();
+setInterval(render, 5000);
+</script>
+</body>
+</html>

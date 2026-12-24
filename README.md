@@ -6,6 +6,7 @@ Browser games built with Claude, published as a GitHub Pages site.
 
 | Game | Folder |
 |---|---|
+| Food Maker | [`food-maker/`](food-maker/) |
 | Wildgrove Tamers | [`wildgrove-tamers/`](wildgrove-tamers/) |
 
 ## Other (not games)
