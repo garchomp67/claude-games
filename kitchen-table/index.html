@@ -6357,9 +6357,11 @@ const TECH_ACTS = {
 const CAL_ICON = { math:'➕', write:'✏️', read:'📖', science:'🔬', social:'🌎', lang:'🗣️', art:'🎨', music:'🎵', tech:'💻' };
 const CAL_EMOJI = ['🎂', '🎉', '🏊', '⚽', '🥋', '🩰', '🎹', '🎨', '📚', '🦷', '🩺', '✈️', '🎒', '⭐', '❤️'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const evOn = (e, iso) => e.date === iso || (e.rep === 'week' && iso > e.date && new Date(iso + 'T12:00').getDay() === new Date(e.date + 'T12:00').getDay()) || (e.rep === 'day' && iso > e.date);
+const ordN = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const MONTHS_S = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const evOn = (e, iso) => e.date === iso || (e.rep === 'week' && iso > e.date && new Date(iso + 'T12:00').getDay() === new Date(e.date + 'T12:00').getDay()) || (e.rep === 'day' && iso > e.date) || (e.rep === 'month' && iso > e.date && iso.slice(8) === e.date.slice(8)) || (e.rep === 'year' && iso > e.date && iso.slice(5) === e.date.slice(5));
 const fmtTime = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' }); };
-const evLine = e => `${e.emoji} ${esc(e.text)}${e.time ? ` · ${fmtTime(e.time)}` : ''}${e.rep === 'week' ? ` · every ${WEEKDAYS[new Date(e.date + 'T12:00').getDay()]}` : e.rep === 'day' ? ' · every day' : ''}${e.remind ? ' 🔔' : ''}`;
+const evLine = e => `${e.emoji} ${esc(e.text)}${e.time ? ` · ${fmtTime(e.time)}` : ''}${e.rep === 'week' ? ` · every ${WEEKDAYS[new Date(e.date + 'T12:00').getDay()]}` : e.rep === 'day' ? ' · every day' : e.rep === 'month' ? ` · every month on the ${ordN(+e.date.slice(8))}` : e.rep === 'year' ? ` · every year on ${MONTHS_S[+e.date.slice(5, 7) - 1]} ${+e.date.slice(8)}` : ''}${e.remind ? ' 🔔' : ''}`;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function calHolidays(y) {
   const z = n => String(n).padStart(2, '0'), fx = (m, d) => `${y}-${z(m)}-${z(d)}`;
@@ -6403,10 +6405,11 @@ function calendarView(kid) {
       ${S0.ev.map(e => `<div class="row between cal-ev"><span>${e.task ? `${e.emoji} ${esc(e.text)}` : evLine(e)}</span>${e.task ? `<button class="ghost small" data-act="tab" data-id="tasks">Open</button>` : `<button class="ghost small danger" data-act="cal-del" data-id="${e.id}">${ui.confirm === e.id ? 'Delete?' : '✕'}</button>`}</div>`).join('')}
       ${doneList ? `<b>What I did:</b><ul class="cal-did">${doneList}</ul>` : v.sel <= today ? '<p class="small muted">No learning saved on this day.</p>' : ''}
       <div class="cal-add"><b>Add something to this day</b><div class="row">${CAL_EMOJI.map(e => `<button class="ghost cal-emo ${(ui.calEmo || '🎉') === e ? 'on' : ''}" data-act="cal-emo" data-id="${e}">${e}</button>`).join('')}</div>
-        <div class="row"><input id="cal-text" maxlength="40" placeholder="e.g. Swim class"><label class="field">Time<input id="cal-time" type="time"></label></div>
-        <div class="row"><label class="field">Repeat<select id="cal-rep"><option value="none">Just this day</option><option value="week">Every ${WEEKDAYS[selD.getDay()]}</option><option value="day">Every day</option></select></label>
+        <div class="row"><label class="field">Date<input id="cal-date" type="date" value="${v.sel}"></label><input id="cal-text" maxlength="40" placeholder="e.g. Swim class or Mom's birthday"><label class="field">Time<input id="cal-time" type="time"></label></div>
+        <div class="row"><label class="field">Repeat<select id="cal-rep"><option value="none">Just this day</option><option value="week">Every ${WEEKDAYS[selD.getDay()]}</option><option value="day">Every day</option><option value="month">Every month on the ${ordN(selD.getDate())}</option><option value="year">Every year on ${MONTHS_S[selD.getMonth()]} ${selD.getDate()} 🎂</option></select></label>
           <label class="cal-check"><input type="checkbox" id="cal-remind" checked> 🔔 Remind me</label><button class="primary" data-act="cal-add">Add</button></div></div></div>`;
 }
+document.addEventListener('change', e => { if (e.target.id !== 'cal-date' || !e.target.value || !ui.cal) return; const iso = e.target.value, t = document.getElementById('cal-text')?.value || ''; ui.cal.sel = iso; ui.cal.y = +iso.slice(0, 4); ui.cal.m = +iso.slice(5, 7) - 1; render(); const x = document.getElementById('cal-text'); if (x) x.value = t; });
 Object.assign(TECH_ACTS, {
   'cal-day': iso => { ui.cal.sel = iso; },
   'cal-mo': n => { const v = ui.cal; v.m += +n; if (v.m < 0) { v.m = 11; v.y--; } if (v.m > 11) { v.m = 0; v.y++; } },
