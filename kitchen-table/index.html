@@ -6613,7 +6613,8 @@ function freeSplit() {   // find the words by the little pauses between them
 }
 Object.assign(VOICE_ACTS, {
   'free-open': () => { recStop(); ui.rec = null; ui.free = { msg:'' }; },
-  'free-close': () => { freeStop(); try { FR.audio?.pause(); } catch (e) {} ui.free = null; },
+  'free-close': () => { freeStop(); try { FR.audio?.pause(); } catch (e) {} const v = ui.free; ui.free = null;
+    if (freeSecs() > 1 && !v?.pieces) { const n = freeSplit(); ui.flashMv = n ? `🎙️ Your recording is now your math voice: ${Math.min(n, MV_LIST.length)} words.` : ''; } },
   'free-rec': () => { try { FR.audio?.pause(); } catch (e) {} freeStart(); },
   'free-pause': () => { freeStop(); },
   'free-play': () => { try { FR.audio?.pause(); } catch (e) {} if (FR.url) URL.revokeObjectURL(FR.url); FR.url = URL.createObjectURL(recSaveClip(freeAll(), FR.rate)); FR.audio = new Audio(FR.url); FR.audio.play().catch(() => {}); },
@@ -6627,7 +6628,8 @@ Object.assign(VOICE_ACTS, {
 });
 function mvMathBanner() {
   const c = mvCount(MV_CHEERS), n = mvCount(MV_NUMS) + mvCount(MV_WORDS);
-  return `<div class="mv-bar"><span>🎙️ ${c || n ? `Your voice: ${c} of ${MV_CHEERS.length} cheers, ${n} of ${MV_NUMS.length + MV_WORDS.length} math words` : 'Want math to talk in <b>your</b> voice?'}</span><span class="row"><button class="${c || n ? 'ghost' : 'primary'}" data-act="rec-open">${c || n ? 'Record more' : '🎙️ Record my voice'}</button><button class="ghost" data-act="free-open">🎬 Free recording</button></span></div>`;
+  const fl = ui.flashMv; ui.flashMv = '';
+  return `${fl ? `<div class="fb ok">${esc(fl)}</div>` : ''}<div class="mv-bar"><span>🎙️ ${c || n ? `Your voice: ${c} of ${MV_CHEERS.length} cheers, ${n} of ${MV_NUMS.length + MV_WORDS.length} math words` : 'Want math to talk in <b>your</b> voice?'}</span><span class="row"><button class="${c || n ? 'ghost' : 'primary'}" data-act="rec-open">${c || n ? 'Record more' : '🎙️ Record my voice'}</button><button class="ghost" data-act="free-open">🎬 Free recording</button></span></div>`;
 }
 
 Object.assign(acts, VOICE_ACTS);
