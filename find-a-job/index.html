@@ -143,6 +143,8 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
 /* ---------- jobs ---------- */
 const JOBS = {
+  mom: { e: '👩', n: 'Mom', start: true, blurb: 'Build a home and take care of your kids.', main: 'home' },
+  dad: { e: '👨', n: 'Dad', start: true, blurb: 'Build a home and take care of your kids.', main: 'home' },
   farmer: { e: '🧑‍🌾', n: 'Farmer', blurb: 'Build a farm, grow crops and raise chickens.', main: 'barn' },
   teacher: { e: '🧑‍🏫', n: 'Teacher', blurb: 'Build a school and teach kids math, spelling, science or music.', main: 'school' },
   chef: { e: '🧑‍🍳', n: 'Chef', blurb: 'Build a restaurant, grow tomatoes and cook for hungry customers.', main: 'restaurant' },
@@ -157,6 +159,9 @@ const JOBS = {
   banker: { e: '🧑‍💼', n: 'Banker', blurb: 'Build a bank, help customers count money and keep coins in the vault.', main: 'bank' }
 };
 const BUILD = {
+  home: { job: ['mom', 'dad'], e: '🏡', n: 'Home', w: 3, h: 3, wood: 8, brick: 6, color: '#fff1d6', roof: '#d9534f', d: 'Your family home!' },
+  kidbed: { job: ['mom', 'dad'], e: '🛏️', n: "Kid's bed", w: 1, h: 1, wood: 3, brick: 0, needs: 'home', seat: true, d: 'Each bed brings one more kid to take care of.' },
+  appletree: { job: ['mom', 'dad'], e: '🍎', n: 'Apple tree', w: 1, h: 1, wood: 2, brick: 0, needs: 'home', crop: 'apple', d: 'Grows apples for hungry kids. Ready in 2 minutes.' },
   barn:   { job: 'farmer', e: '🛖', n: 'Farm barn', w: 3, h: 3, wood: 10, brick: 6, color: '#c0392b', roof: '#8e2a20', d: 'Your farm! Sell your crops and eggs here.' },
   field:  { job: 'farmer', e: '🌱', n: 'Field', w: 1, h: 1, wood: 2, brick: 0, needs: 'barn', crop: 'corn', d: 'Plant corn. It grows in 2 minutes.' },
   coop:   { job: 'farmer', e: '🐔', n: 'Chicken coop', w: 2, h: 2, wood: 6, brick: 2, needs: 'barn', color: '#e8b04a', roof: '#a8762a', d: 'Chickens lay an egg every 3 minutes.' },
@@ -194,7 +199,7 @@ const BUILD = {
   playground: { job: 'teacher', e: '🛝', n: 'Playground', w: 2, h: 2, wood: 6, brick: 3, needs: 'school', color: '#7fd0ff', roof: '#3b8fe0', d: 'Happy kids! Teaching pays 1 extra coin.' }
 };
 const GROW = 2 * MIN, EGG = 3 * MIN, TREE_BACK = 4 * MIN, KID_BACK = 1 * MIN;
-const CROP = { corn: '🌽', tomato: '🍅', herb: '🌿' }, VAULT = 2 * MIN;
+const CROP = { apple: '🍎', corn: '🌽', tomato: '🍅', herb: '🌿' }, VAULT = 2 * MIN;
 const LOST = [{ e: '🐶', n: 'dog' }, { e: '🐱', n: 'cat' }, { e: '🎈', n: 'balloon' }, { e: '🔑', n: 'keys' }, { e: '👛', n: 'purse' }, { e: '🧸', n: 'teddy bear' }];
 const FIRE_EVERY = MIN, FIRE_BURN = 3 * MIN;
 const STOCKS = [{ id: 'apple', e: '🍎', n: 'Apple Farm' }, { id: 'rocket', e: '🚀', n: 'Rocket Co' }, { id: 'pizza', e: '🍕', n: 'Pizza Inc' }, { id: 'robot', e: '🤖', n: 'Robot Toys' }];
@@ -225,7 +230,8 @@ function misspell(w) { const out = new Set(); const i = rnd(1, w.length - 2);
 const GOODS = { toy: { e: '🧸', n: 'teddy bear' }, ball: { e: '⚽', n: 'ball' }, book: { e: '📘', n: 'book' } }, MAKE = 2 * MIN, ORDER_EVERY = MIN;
 const SHOPPERS = ['Grandma Rose', 'Mr. Lee', 'Ms. Patel', 'Coach Tom', 'Aunt Jo', 'Dr. Kim', 'Uncle Ray', 'Mrs. Diaz'];
 const WISHES = ['park', 'library', 'fountain', 'pool'];
-const PEOPLE_E = { online: ['🧑'], judge: ['🧑', '👩', '👦', '👧'], lawyer: ['🧑', '👩', '👴', '👵'], trader: ['🧑'], president: ['🧑', '👩', '👴', '👧', '👨'], police: ['🧑', '👩', '👦', '👵'], teacher: ['🧒', '👧', '👦'], chef: ['🧑', '👩', '👨', '👵'], doctor: ['🤒', '🤧', '🤕'], banker: ['🧔', '👵', '👩', '👴'] };
+const NEEDS = { hungry: { e: '🍎', say: 'is hungry' }, sleepy: { e: '😴', say: 'is sleepy' }, play: { e: '⚽', say: 'wants to play' }, hug: { e: '🤗', say: 'wants a hug' } };
+const PEOPLE_E = { mom: ['🧒', '👧', '👦', '👶'], dad: ['🧒', '👧', '👦', '👶'], online: ['🧑'], judge: ['🧑', '👩', '👦', '👧'], lawyer: ['🧑', '👩', '👴', '👵'], trader: ['🧑'], president: ['🧑', '👩', '👴', '👧', '👨'], police: ['🧑', '👩', '👦', '👵'], teacher: ['🧒', '👧', '👦'], chef: ['🧑', '👩', '👨', '👵'], doctor: ['🤒', '🤧', '🤕'], banker: ['🧔', '👵', '👩', '👴'] };
 const DISHES = [{ e: '🥗', n: 'salad', need: 1 }, { e: '🍝', n: 'pasta', need: 2 }, { e: '🍕', n: 'pizza', need: 3 }];
 const SICK = { '🤒': { n: 'a fever', cure: '💊 Medicine' }, '🤧': { n: 'the sniffles', cure: '🧻 Tissues' }, '🤕': { n: 'a bumped head', cure: '🩹 Bandage' } };
 const KID_E = ['🧒', '👧', '👦'], KID_N = ['Mia', 'Leo', 'Ava', 'Max', 'Zoe', 'Sam', 'Lily', 'Ben', 'Ruby', 'Finn', 'Nora', 'Jack', 'Ivy', 'Theo', 'Ella', 'Omar'];
@@ -347,7 +353,8 @@ function nearby() {
     }
   }
   if (SAVE.job === 'firefighter') for (let y = py - 1; y <= py + 1; y++) for (let x = px - 1; x <= px + 1; x++) if (G.ground[y] && G.ground[y][x] === 1) consider(Math.hypot(x + .5 - G.px, y + .5 - G.py) + .2, { kind: 'fill', say: 'Fill up with pond water 💧' });
-  const verb = { judge: k => 'Hear ' + k.name + "'s case ⚖️", lawyer: k => (G.s.carry && G.s.carry.pid === k.id ? 'Show the ' + k.lost + ' to ' + k.name : 'Talk to ' + k.name), president: k => 'Talk to ' + k.name + ' ' + BUILD[k.want].e, trader: k => '', police: k => (G.s.carry && G.s.carry.pid === k.id ? 'Give back the ' + k.lost : 'Talk to ' + k.name), firefighter: k => '', teacher: k => 'Teach ' + k.name + ' ' + '⭐'.repeat(k.stars), chef: k => 'Serve ' + k.name + ' ' + DISHES[k.order || 0].e, doctor: k => 'Help ' + k.name + ' ' + k.e, banker: k => 'Help ' + k.name + ' 💵' }[SAVE.job];
+  const parent = k => k.need ? k.name + ' ' + NEEDS[k.need].say + ' ' + NEEDS[k.need].e : k.name + ' is happy ❤️';
+  const verb = { mom: parent, dad: parent, judge: k => 'Hear ' + k.name + "'s case ⚖️", lawyer: k => (G.s.carry && G.s.carry.pid === k.id ? 'Show the ' + k.lost + ' to ' + k.name : 'Talk to ' + k.name), president: k => 'Talk to ' + k.name + ' ' + BUILD[k.want].e, trader: k => '', police: k => (G.s.carry && G.s.carry.pid === k.id ? 'Give back the ' + k.lost : 'Talk to ' + k.name), firefighter: k => '', teacher: k => 'Teach ' + k.name + ' ' + '⭐'.repeat(k.stars), chef: k => 'Serve ' + k.name + ' ' + DISHES[k.order || 0].e, doctor: k => 'Help ' + k.name + ' ' + k.e, banker: k => 'Help ' + k.name + ' 💵' }[SAVE.job];
   G.kids.forEach(k => { if (!k.away) consider(Math.hypot(k.x - G.px, k.y - G.py) - .3, { kind: 'kid', k, say: verb(k) }); });
   return bd < 1.6 ? best : null;
 }
@@ -384,7 +391,7 @@ function act() {
   if (n.kind === 'vault') { if (now - n.b.at >= VAULT) { n.b.at = now; s.coins += 1; toast('+1 coin of interest 💰'); } else { toast('The vault is still growing your money.'); return; } }
   if (n.kind === 'school' && SAVE.job === 'trader') { openMarket(); return; }
   if (n.kind === 'school' && SAVE.job === 'online') { openOrders(); return; }
-  if (n.kind === 'school') { const seat = Object.keys(BUILD).find(k => BUILD[k].job === SAVE.job && BUILD[k].seat); toast(G.kids.length ? 'Walk up to a person and press A to help them.' : 'Build a ' + BUILD[seat].n.toLowerCase() + ' so people come.'); return; }
+  if (n.kind === 'school') { const seat = Object.keys(BUILD).find(k => [].concat(BUILD[k].job).includes(SAVE.job) && BUILD[k].seat); toast(G.kids.length ? 'Walk up to a person and press A to help them.' : 'Build a ' + BUILD[seat].n.toLowerCase() + ' so people come.'); return; }
   if (n.kind === 'kid') { openTeach(n.k); return; }
   save(); ui();
 }
@@ -393,7 +400,7 @@ function act() {
 function openBuild() {
   if (!G) return;
   const job = SAVE.job, s = G.s;
-  const list = Object.keys(BUILD).filter(k => BUILD[k].job === job).map(k => {
+  const list = Object.keys(BUILD).filter(k => [].concat(BUILD[k].job).includes(job)).map(k => {
     const b = BUILD[k], locked = b.needs && !hasB(b.needs), done = k === JOBS[job].main && hasB(k);
     const can = !locked && !done && s.wood >= b.wood && s.brick >= b.brick;
     const cost = '🪵 ' + b.wood + (b.brick ? '  🧱 ' + b.brick : '');
@@ -431,6 +438,7 @@ function freshPerson(k) {
   const used = G.kids.filter(x => x !== k).map(x => x.name), m = mainB();
   const list = PEOPLE_E[SAVE.job];
   Object.assign(k, { name: KID_N.find(n => !used.includes(n)) || 'Pat', e: list[rnd(0, list.length - 1)], stars: 0, away: 0, order: rnd(0, 2), x: m.x + 2, y: m.y + 3.6, tx: 0 });
+  if (SAVE.job === 'mom' || SAVE.job === 'dad') { k.need = 'hungry'; k.next = 0; }
   if (SAVE.job === 'president') k.want = WISHES[rnd(0, WISHES.length - 1)];
   if (SAVE.job === 'judge') k.case = rnd(0, CASES.length - 1);
   if (SAVE.job === 'lawyer') k.plea = rnd(0, LAW_CASE.length - 1);
@@ -453,6 +461,14 @@ function openTeach(k) {
     const b = BUILD[k.want];
     if (hasB(k.want)) { s.coins += 5; s.served++; k.away = Date.now() + KID_BACK; toast(k.name + ': "Thank you for the ' + b.n.toLowerCase() + ' ' + b.e + '! I love our town!" +5 coins'); save(); ui(); return; }
     toast(k.name + ': "Please build a ' + b.n.toLowerCase() + ' ' + b.e + ' for our town!" Press Build to make one.'); return;
+  }
+  if (job === 'mom' || job === 'dad') {
+    if (!k.need) { toast(k.name + ' is happy and playing. ❤️'); return; }
+    if (k.need === 'hungry') { if (!s.apple) { toast(k.name + ' is hungry! Pick apples 🍎 from your apple tree first.'); return; } s.apple--; toast('You gave ' + k.name + ' an apple. Yum! 🍎'); }
+    if (k.need === 'sleepy') toast('You tucked ' + k.name + ' into bed. Sweet dreams! 😴');
+    if (k.need === 'play') toast('You played catch with ' + k.name + '! ⚽');
+    if (k.need === 'hug') toast('Big hug for ' + k.name + '! 🤗');
+    k.need = null; k.next = Date.now() + 40000 + Math.random() * 40000; s.served++; s.coins += 2; save(); ui(); return;
   }
   if (job === 'judge') {
     const names = KID_N.filter(n => n !== k.name), other = names[(k.name.length * 7 + k.case) % names.length];
@@ -544,6 +560,7 @@ function updateFires() {
 }
 function updateKids(dt) {
   updateFires();
+  if (SAVE.job === 'mom' || SAVE.job === 'dad') G.kids.forEach(k => { if (!k.need && Date.now() > (k.next || 0)) k.need = Object.keys(NEEDS)[rnd(0, 3)]; });
   const now = Date.now(), school = mainB(); if (!school) return;
   G.kids.forEach(k => {
     if (k.away) {
@@ -685,6 +702,7 @@ function draw() {
     if (SAVE.job === 'banker') emoji('💵', sx + 16, sy - 18, 16);
     if (SAVE.job === 'police' || SAVE.job === 'lawyer') emoji('❓', sx + 16, sy - 18, 14);
     if (SAVE.job === 'judge') emoji('⚖️', sx + 16, sy - 18, 14);
+    if (SAVE.job === 'mom' || SAVE.job === 'dad') emoji(k.need ? NEEDS[k.need].e : '❤️', sx + 16, sy - 18, 15);
     if (SAVE.job === 'president' && k.want) emoji(hasB(k.want) ? '😊' : BUILD[k.want].e, sx + 16, sy - 18, 16); });
   // player
   const sx = G.px * T - camX, sy = G.py * T - camY;
@@ -718,6 +736,7 @@ function ui() {
   if (job === 'doctor') pills.push(['🌿', 'Herbs', s.herb || 0], ['😊', 'Patients helped', s.served || 0]);
   if (job === 'trader') { stocksInit(); pills.push(['📊', 'Shares', STOCKS.reduce((a, x) => a + G.stocks[x.id].own, 0)]); }
   if (job === 'president') pills.push(['😊', 'Happy people', s.served || 0]);
+  if (job === 'mom' || job === 'dad') pills.push(['🍎', 'Apples', s.apple || 0], ['❤️', 'Times you helped', s.served || 0], ['🧒', 'Kids', G.kids.length]);
   if (job === 'online') pills.push(['🧸', 'Teddy bears', s.toy || 0], ['⚽', 'Balls', s.ball || 0], ['📘', 'Books', s.book || 0], ['🛒', 'Orders', (G.orders || []).length], ['🚚', 'Shipped', s.served || 0]);
   if (job === 'judge') pills.push(['⚖️', 'Cases decided', s.served || 0]);
   if (job === 'lawyer') pills.push(['🏆', 'Cases won', s.served || 0], ['🤲', 'Carrying', s.carry ? s.carry.e : '–']);
@@ -733,6 +752,7 @@ function ui() {
   else if (job === 'doctor') goal = G.kids.length ? `<b>Help patients!</b> Grow herbs 🌿, then walk up to a sick person, press A and pick what they need.` : `<b>Your hospital is built!</b> Build an herb garden 🌿 and beds 🛏️. Each bed brings a patient.`;
   else if (job === 'trader') goal = `<b>Trade!</b> Walk to your office and press A to open the stock market. Buy shares when the price is low and sell when it goes up. Computers 💻 earn extra coins.`;
   else if (job === 'president') goal = G.kids.length ? `<b>Make your people happy!</b> Talk to people to hear their wish, build it (park 🌳, library 📚, fountain ⛲, pool 🏊), then talk to them again.` : `<b>Your town hall is built!</b> Build town benches 🪑. Each one brings a person with a wish for the town.`;
+  else if (job === 'mom' || job === 'dad') goal = G.kids.length ? `<b>Take care of your kids!</b> Look above each kid: 🍎 hungry, 😴 sleepy, ⚽ wants to play, 🤗 wants a hug. Walk up and press A. Pick apples from your apple tree for hungry kids.` : `<b>Your home is built!</b> Build a kid's bed 🛏️ (each one brings a kid) and an apple tree 🍎.`;
   else if (job === 'online') goal = `<b>Run your online shop!</b> Build a toy maker 🧸, ball maker ⚽ and book maker 📘. Pick up what they make, then press A at your warehouse to ship orders to customers.`;
   else if (job === 'judge') goal = G.kids.length ? `<b>Court is open!</b> Walk up to someone and press A to hear their case. Read the clues and pick what's fair.` : `<b>Your courthouse is built!</b> Build court benches 🪑. Each one brings a new case.`;
   else if (job === 'lawyer') goal = G.kids.length ? `<b>Help your clients!</b> Talk to a client, find the proof they need (pink dots on the little map), pick it up and bring it back to win the case.` : `<b>Your law office is built!</b> Build client chairs 🗃️. Each one brings a client who needs proof.`;
@@ -761,7 +781,7 @@ function loop(t) {
 
 /* ---------- job picker ---------- */
 $('jobs').innerHTML = Object.keys(JOBS).map(k => { const j = JOBS[k], w = SAVE.worlds[k];
-  return `<button class="job" type="button" data-job="${k}"${j.soon ? ' disabled' : ''}><span class="e">${j.e}</span><b>${j.n}</b><small>${j.blurb}${w ? '<br>Keep playing your saved world' : ''}</small></button>`; }).join('');
+  return `<button class="job" type="button" data-job="${k}"${j.soon ? ' disabled' : ''}><span class="e">${j.e}</span><b>${j.n}</b>${j.start ? '<small style="color:#2f9e57;font-weight:800">(You should start with this)</small>' : ''}<small>${j.blurb}${w ? '<br>Keep playing your saved world' : ''}</small></button>`; }).join('');
 $('jobs').addEventListener('click', e => { const k = e.target.closest('[data-job]')?.dataset.job; if (k && !JOBS[k].soon) { startJob(k); resize(); } });
 $('change').addEventListener('click', () => { save(); Object.keys(keys).forEach(k => keys[k] = 0); $('pick').hidden = false; });
 if (SAVE.job && SAVE.worlds[SAVE.job]) { G = SAVE.worlds[SAVE.job]; $('pick').hidden = true; ui(); }
