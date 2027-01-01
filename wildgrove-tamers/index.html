@@ -309,6 +309,11 @@ const LOCKERS = [
   {id:'L4', sp:'thundrake'}, {id:'L5', sp:'frostmaw'}, {id:'L6', sp:'nocturnix'}
 ];
 const LEGEND_LV = 500;
+/* Each team's main legendary. The 6 lockers hold the main legendaries of the other 6 teams. */
+const TEAM_LEGEND = {BLOOM: 'sylvanorm', SPARK: 'thundaros', EMBER: 'pyroclaw', TIDE: 'tidalord', DRAGON: 'drakonyx', GOLD: 'goldrion', SILVER: 'mercurex'};
+LOCKERS.forEach((lk, i) => { const first = lk.sp; delete lk.sp;
+  Object.defineProperty(lk, 'sp', {get: () => { const t = typeof S !== 'undefined' && S && S.team; if (!t || !TEAM_LEGEND[t]) return first;
+    return Object.keys(TEAM_LEGEND).filter(x => x !== t).map(x => TEAM_LEGEND[x])[i]; }}); });
 const SHOP_ITEMS = [
   {k:'orbs', n:'Capture Orb', price:20, d:'Catch wild creatures'},
   {k:'great', n:'Great Orb', price:60, d:'Much better catch chance'},
@@ -1350,6 +1355,8 @@ Object.assign(SP, {
 SP.electrogon = {n:'Electrogon',t:'SPARK',legend:1,gymOnly:1,b:[150,170,140,170],col:'#f2d22e',c2:'#3a2fb0',f:['wyrm','zigbolts','greatwings','mightyhorns','bolttail'],big:1,xp:500,learn:[[1,'thunderclap'],[1,'stormcrash'],[1,'dragonstorm'],[1,'megaslam']],
   where: 'Legendary · waits in the Electro Gym on Crystal Peak · beat it and Electrogon joins you · Lv 1000'};
 Object.values(SP).filter(v => v.legend).forEach(v => { v.b = v.b.map(x => Math.round(x*1.5)); v.sz = v.mythic ? 1.25 : 1.45; });
+/* Some legendaries have two types, so every type has at least 4 legendaries and mythicals */
+Object.entries({"solarion": "GOLD", "abyssalor": "DRAGON", "verdantus": "STONE", "thundrake": "DRAGON", "frostmaw": "STONE", "blizzaron": "GALE", "magmaroth": "EMBER", "nocturnix": "GALE", "tempestra": "TIDE", "cosmora": "SILVER", "infernagon": "DRAGON", "leviacor": "FROST", "voltara": "GOLD", "spectrion": "PLAIN", "bastionyx": "SILVER", "petalune": "PLAIN", "sylvanorm": "GALE", "thundaros": "PLAIN", "pyroclaw": "LAVA", "tidalord": "LAVA", "drakonyx": "SHADE", "goldrion": "EMBER", "mercurex": "SHADE", "electrogon": "SILVER"}).forEach(([k, t]) => { if (SP[k]) SP[k].t2 = t; });
 SP.tempestra.where = "Legendary \u00b7 on a glowing altar in the far corner of Breezy Bluffs \u00b7 Lv 500";
 SP.cosmora.where = "Legendary \u00b7 on a glowing altar in the far corner of Sunny Meadow \u00b7 Lv 500";
 SP.infernagon.where = "Legendary \u00b7 on a glowing altar at the far end of Lava Island \u00b7 Lv 500";
@@ -1439,6 +1446,7 @@ const DEX = (() => {
   Object.keys(SP).forEach(k => { if (SP[k].legend && !SP[k].megaOf) out.push(k); });
   return out;
 })();
+Object.keys(SP).filter(k => SP[k].megaOf && SP[SP[k].megaOf].t2).forEach(k => { SP[k].t2 = SP[SP[k].megaOf].t2; });   // Megas keep both types
 const TOTAL_SPECIES = DEX.length;
 DGYMS.forEach((gym, i) => {
   const sum = k => SP[k].b.reduce((a, b) => a + b, 0);
@@ -2374,7 +2382,9 @@ function infoBox(m, x, y, w, showNums) {
   ctx.font = '500 14px "Pixelify Sans", monospace'; ctx.textAlign = 'right'; ctx.fillText('Lv' + m.lv, x+w-10, y+8); ctx.textAlign = 'left';
   const ty = TYPES[SP[m.sp].t]; ctx.fillStyle = ty.c; rrect(ctx, x+10, y+27, 44, 13, 3); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.font = '700 9px "Atkinson Hyperlegible", sans-serif'; ctx.fillText(ty.n.toUpperCase(), x+14, y+29);
-  const bx = x+62, bw = w-72, frac = Math.min(1, Math.max(0, m.disp / st.hp));
+  const t2 = SP[m.sp].t2 && TYPES[SP[m.sp].t2];
+  if (t2) { ctx.fillStyle = t2.c; rrect(ctx, x+58, y+27, 44, 13, 3); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t2.n.toUpperCase(), x+62, y+29); }
+  const bx = x + (t2 ? 110 : 62), bw = w - (t2 ? 120 : 72), frac = Math.min(1, Math.max(0, m.disp / st.hp));
   ctx.fillStyle = '#d6cdbb'; rrect(ctx, bx, y+29, bw, 9, 4); ctx.fill();
   ctx.fillStyle = frac > .5 ? '#5fbf6a' : frac > .2 ? '#e8c23a' : '#d9534f';
   if (frac > 0) { rrect(ctx, bx, y+29, Math.max(6, bw*frac), 9, 4); ctx.fill(); }
@@ -2433,6 +2443,7 @@ function drawBattle(t) {
   const me = S.party[B.act];
   const GK = {d: [1.4, '232,40,90'], g: [1.5, '242,170,40'], e: [1.6, '150,40,200'], x: [1.6, '255,230,40'], t: [1.6, '255,90,30']}, gk = m => GK[m.maxKind || 'd'];
   const giant = (m, x, y, r) => { if (!m || !m.dmax) return; const c = gk(m)[1], g = ctx.createRadialGradient(x, y, r*0.3, x, y, r*2.4); g.addColorStop(0, `rgba(${c},.6)`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r*2.4, 0, Math.PI*2); ctx.fill(); };
+  if (B.helper) drawMon(ctx, B.helper, 150, 110 + Math.sin(t/200)*6, 22, 1, t);
   if (!B.hideFoe) giant(B.foe, 350, 120, 42*1.4);
   if (!B.hideFoe && !flashOn('foe')) drawMon(ctx, B.foe.sp, 350 + shake('foe'), B.foe.dmax ? 118 : 130, B.foe.dmax ? 42*gk(B.foe)[0]*(SP[B.foe.sp].legend ? 0.72 : 1) : 42, -1, t);
   if (B.orb) drawOrb(ctx, B.orb.x, B.orb.y, 11, B.orb.w || 0);
@@ -2587,6 +2598,7 @@ function setupRoamers() {
     const x = 2 + Math.floor(R()*(W - 4)), y = 2 + Math.floor(R()*(H - 4));
     if (!M[y] || ROAM_STOP.has(M[y][x]) || WALK_BLOCK.includes(M[y][x]) || (Math.abs(x - S.px) + Math.abs(y - S.py) < 6)) continue;
     const id = S.layer + (S.legendMode ? 'L' : '') + i, sp = pool[(day*7 + S.layer.length*3 + i*5) % pool.length]; i++;
+    if (Object.values(TEAM_LEGEND).includes(sp)) continue;   // team legendaries live in lockers or help you
     if (!done.includes(id)) roamers.push({id, sp, x, y, face: 1});
   }
 }
@@ -2796,8 +2808,9 @@ function whereFound0(k) {
   const z = [...ZONES, CAVE_ZONE, LAVA_ZONE, MAGMA_ZONE, ...MT_ZONES].filter(z => z.list.includes(k) || (z.rare && z.rare.includes(k))).map(z => z.n + (z.rare && z.rare.includes(k) && !z.list.includes(k) ? ' (rare)' : ''));
   if (z.length) return 'Found in ' + z.join(', ');
   const from = Object.keys(SP).find(b => SP[b].evo && SP[b].evo[0] === k);
+  if (LOCKERS.some(l => l.sp === k)) return 'Legendary · another team\'s main legendary, sealed in an underground locker · Lv 500';
   if (SP[k].where) return SP[k].where;
-  if (SP[k].legend) return 'Legendary · sealed in an underground locker · Lv 500';
+  if (SP[k].legend) return 'Legendary · walks around the world, and sometimes hides in the grass';
   return from ? `Evolves from ${SP[from].n} at Lv${SP[from].evo[1]}` : 'Your first partner';
 }
 const DEX_PAGE = 60; let dexPage = 0, dexMine = false;
@@ -2905,7 +2918,7 @@ function boxRow(m, i, inTeam) {
   row.className = 'boxrow' + (!inTeam && boxPick === i ? ' pick' : '');
   const c = document.createElement('canvas'); c.width = 104; c.height = 104; row.appendChild(c);
   const info = document.createElement('div');
-  info.innerHTML = `<b>${nm(m)}</b> <span class="chip" style="background:${ty.c}">${ty.n}</span>${m.maxForm ? ` <span class="chip" style="background:${{d: '#e8285a', g: '#d48a10', e: '#9628c8'}[m.maxForm]}">${MAX_WORD[m.maxForm]}</span>` : ''}<small>Lv${m.lv} · ${m.hp}/${st.hp} HP${inTeam && i === 0 ? ' · goes first' : ''}</small>${SP[m.sp].mega ? `<small>Mega Stone: ${stoneName(m.sp)} (${hasStone(m.sp) ? 'you have it!' : 'not found yet'})</small>` : ''}`;
+  info.innerHTML = `<b>${nm(m)}</b> <span class="chip" style="background:${ty.c}">${ty.n}</span>${SP[m.sp].t2 ? ` <span class="chip" style="background:${TYPES[SP[m.sp].t2].c}">${TYPES[SP[m.sp].t2].n}</span>` : ''}${m.maxForm ? ` <span class="chip" style="background:${{d: '#e8285a', g: '#d48a10', e: '#9628c8'}[m.maxForm]}">${MAX_WORD[m.maxForm]}</span>` : ''}<small>Lv${m.lv} · ${m.hp}/${st.hp} HP${inTeam && i === 0 ? ' · goes first' : ''}</small>${SP[m.sp].mega ? `<small>Mega Stone: ${stoneName(m.sp)} (${hasStone(m.sp) ? 'you have it!' : 'not found yet'})</small>` : ''}`;
   row.appendChild(info);
   const btns = document.createElement('div'); btns.className = 'boxbtns';
   const add = (label, fn, go) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (go) b.className = 'go'; b.addEventListener('click', fn); btns.appendChild(b); };
@@ -3302,17 +3315,29 @@ async function startBattle(foe, intro) {
   setMode('battle'); renderActions();
   await say(intro || `A wild ${nm(foe)} appeared!`, intro ? 1800 : 900);
   B.hideMe = false; await say(`Go, ${nm(S.party[B.act])}!`, 700);
+  await teamHelper();
   B.busy = false; renderActions();
+}
+/* your team's main legendary flies in to help you catch a legendary or mythical, then leaves */
+async function teamHelper() {
+  const hk = S.team && TEAM_LEGEND[S.team]; if (!hk || !B || B.trainer || !SP[B.foe.sp].legend || B.foe.sp === hk) return;
+  B.helper = hk; await say(`${SP[hk].n}, the legendary of ${TEAMS[S.team].n}, flew in! "I'm going to come help!"`, 1800);
+  const hit = Math.floor(B.foe.hp*0.35); B.foe.hp = Math.max(1, B.foe.hp - hit); B.helped = true; B.shake = {who: 'foe', until: performance.now() + 420};
+  await say(`${SP[hk].n} hit ${foeName(B.foe)} hard! Now it will be easier to catch.`, 1500);
+  await say(`${SP[hk].n} flew away. "Good luck!"`, 1200); B.helper = null;
 }
 function bestMove(att, def) {
   const opts = att.moves.map(k => MOVES[k]);
   if (Math.random() < (B && B.trainer && att === B.foe ? 0.12 : 0.4)) return opts[Math.floor(Math.random()*opts.length)];
-  return opts.reduce((a, b) => (b.p*eff(b.t, SP[def.sp].t)*(b.t === SP[att.sp].t ? 1.5 : 1)) > (a.p*eff(a.t, SP[def.sp].t)*(a.t === SP[att.sp].t ? 1.5 : 1)) ? b : a);
+  return opts.reduce((a, b) => (b.p*effOn(b.t, def.sp)*(stabOf(b.t, att.sp) ? 1.5 : 1)) > (a.p*effOn(a.t, def.sp)*(stabOf(a.t, att.sp) ? 1.5 : 1)) ? b : a);
 }
+/* how strong a move is against a creature, counting both of its types */
+const effOn = (mt, sp) => eff(mt, SP[sp].t) * (SP[sp].t2 ? eff(mt, SP[sp].t2) : 1);
+const stabOf = (mt, sp) => mt === SP[sp].t || mt === SP[sp].t2;
 function calcDmg(a, d, mv) {
   const sa = stats(a), sd = stats(d);
   const base = ((2*a.lv/5 + 2) * mv.p * sa.atk / sd.def) / 50 + 2;
-  const e = eff(mv.t, SP[d.sp].t), stab = mv.t === SP[a.sp].t ? 1.5 : 1, crit = Math.random() < 0.0625;
+  const e = effOn(mv.t, d.sp), stab = stabOf(mv.t, a.sp) ? 1.5 : 1, crit = Math.random() < 0.0625;
   const team = S.team && mv.t === S.team && S.party.includes(a) ? 1.25 : 1;   // team bonus
   return {dmg: Math.max(1, Math.floor(base * e * stab * team * (crit ? 1.5 : 1) * (0.85 + Math.random()*0.15))), e, crit};
 }
@@ -3519,6 +3544,7 @@ async function throwOrb(kind = 'orbs') {
   const st = stats(B.foe), ratio = B.foe.hp / st.hp;
   let chance = Math.min(0.97, 0.2 + 0.7*(1 - ratio) + (B.foe.lv <= S.party[B.act].lv ? 0.05 : 0) + (kind === 'great' ? 0.25 : 0));
   if (SP[B.foe.sp].legend) chance *= 0.5;
+  if (B.helped) chance *= 2;   // your team's legendary helped
   const caught = Math.random() < chance;
   const shakes = caught ? 3 : Math.floor(Math.random()*3);
   for (let i = 0; i < shakes; i++) {
@@ -3587,7 +3613,7 @@ function renderActions() {
     btn('Run', B.trainer ? "Can't run from a trainer" : 'Leave the battle', run, !!B.trainer);
     if ((B.trainer && B.trainer.gym) || B.raid || me.maxForm) btn(MAX_WORD[myMaxKind(me)], me.dmax ? `GIANT for ${me.dmax} more turn${me.dmax > 1 ? 's' : ''}` : B.dmaxUsed ? 'Already used in this battle' : 'Grow GIANT for 3 turns', dynamaxMe, !canDmax() || !!me.dmax, 'dmaxbtn');
   } else if (B.menu === 'fight') {
-    me.moves.forEach(k => { const mv = me.dmax ? maxMove(MOVES[k], me.maxKind) : MOVES[k], ty = TYPES[mv.t], e = eff(mv.t, SP[B.foe.sp].t);
+    me.moves.forEach(k => { const mv = me.dmax ? maxMove(MOVES[k], me.maxKind) : MOVES[k], ty = TYPES[mv.t], e = effOn(mv.t, B.foe.sp);
       const note = e > 1 ? ' · strong here' : e < 1 ? ' · weak here' : '';
       btn(mv.n, `<span class="chip" style="background:${ty.c}">${ty.n}</span> Power ${mv.p}${note}`, () => playerFight(k)); });
     btn('Back', '', () => { B.menu = 'main'; renderActions(); }, false, 'back');
@@ -4033,6 +4059,11 @@ TPL_SRC.unshift("^Whoa! The (legendary|mythical) (.+) was hiding here!$"); I18N.
 I18N.hant.exact["Legendary Mode is on! Lots of legendaries walk around, and every creature in the grass is a legendary."] = "傳說模式開啟了！很多傳說怪獸在到處走，草叢裡的每隻怪獸都是傳說怪獸。"; I18N.hans.exact["Legendary Mode is on! Lots of legendaries walk around, and every creature in the grass is a legendary."] = "传说模式开启了！很多传说怪兽在到处走，草丛里的每只怪兽都是传说怪兽。";
 I18N.hant.exact["Legendary Mode is off. Wild creatures are back to normal."] = "傳說模式關閉了。野生怪獸恢復正常。"; I18N.hans.exact["Legendary Mode is off. Wild creatures are back to normal."] = "传说模式关闭了。野生怪兽恢复正常。";
 TPL_SRC.unshift("^\ud83d\udc51 Legendary Mode: (On|Off)$"); I18N.hant.tpl.unshift("👑 傳說模式：$1"); I18N.hans.tpl.unshift("👑 传说模式：$1");
+I18N.hant.exact["Legendary \u00b7 another team's main legendary, sealed in an underground locker \u00b7 Lv 500"] = "傳說 · 其他隊伍的主要傳說怪獸，封在地下的置物櫃裡 · Lv 500"; I18N.hans.exact["Legendary \u00b7 another team's main legendary, sealed in an underground locker \u00b7 Lv 500"] = "传说 · 其他队伍的主要传说怪兽，封在地下的置物柜里 · Lv 500";
+I18N.hant.exact["Legendary \u00b7 walks around the world, and sometimes hides in the grass"] = "傳說 · 在世界各地走來走去，有時候躲在草叢裡"; I18N.hans.exact["Legendary \u00b7 walks around the world, and sometimes hides in the grass"] = "传说 · 在世界各地走来走去，有时候躲在草丛里";
+TPL_SRC.unshift("^(.+), the legendary of (.+), flew in! \"I'm going to come help!\"$"); I18N.hant.tpl.unshift("$2的傳說怪獸 $1 飛來了！「我來幫你！」"); I18N.hans.tpl.unshift("$2的传说怪兽 $1 飞来了！「我来帮你！」");
+TPL_SRC.unshift("^(.+) hit (.+) hard! Now it will be easier to catch\\.$"); I18N.hant.tpl.unshift("$1 狠狠地打了 $2！現在比較容易抓了。"); I18N.hans.tpl.unshift("$1 狠狠地打了 $2！现在比较容易抓了。");
+TPL_SRC.unshift("^(.+) flew away\\. \"Good luck!\"$"); I18N.hant.tpl.unshift("$1 飛走了。「祝你好運！」"); I18N.hans.tpl.unshift("$1 飞走了。「祝你好运！」");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
