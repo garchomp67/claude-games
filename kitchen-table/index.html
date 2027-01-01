@@ -452,6 +452,7 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .tk-card{border:3px solid #1971c2;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:#fff}.tk-card h3{margin:0}.tk-card .row.between{width:100%}.tk-card.redo{border-color:#f0b429;background:#fff9db}.tk-card p{margin:0;font-size:1.05rem}.tk-card textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line,#ccd)}
 .tk-badge{display:inline-block;min-width:20px;height:20px;border-radius:10px;background:#e03131;color:#fff;font-size:.8rem;line-height:20px;text-align:center;padding:0 5px}
 .ob-lang{display:flex;flex-direction:column;gap:8px;align-items:center;border:2px dashed var(--line,#dee2e6);border-radius:16px;padding:10px 12px;margin:6px 0}.ob-lang .row{justify-content:center}
+.cal-remind{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#e7f5ff;border:3px solid #4dabf7;border-radius:18px;padding:10px 14px;margin:10px 0}.cal-remind>div{flex:1 1 220px}.cal-remind.now{background:#fff4e6;border-color:#f76707;animation:micpulse 1.4s 3}.cal-check{display:flex;align-items:center;gap:6px;font-weight:700;align-self:flex-end;padding-bottom:8px}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -4154,7 +4155,7 @@ stampList = function (kidId) {
 };
 
 /* ---------- App language button: show the app in Spanish, French, Chinese or Japanese ---------- */
-const UI_LANGS = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['zh', '中文'], ['ja', '日本語']];
+const UI_LANGS = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['zh', '中文'], ['ja', '日本語'], ['pt', 'Português'], ['de', 'Deutsch'], ['it', 'Italiano'], ['ko', '한국어'], ['tw', '繁體中文 (台灣)']];
 const UI_TR = {
   '🌐 Which language should Kitchen Table be in?':['🌐 ¿En qué idioma quieres Kitchen Table?', '🌐 Dans quelle langue veux-tu Kitchen Table ?', '🌐 Kitchen Table 用哪种语言？', '🌐 なにごで つかいますか？'],
   'Learn, write, read and play':['Aprende, escribe, lee y juega', 'Apprends, écris, lis et joue', '学习、写作、阅读和玩耍', 'まなぶ・かく・よむ・あそぶ'],
@@ -4211,18 +4212,49 @@ const UI_PAT = [
   [/^Finish one Social Studies lesson today$/, ['Termina una lección de estudios sociales hoy', "Finis une leçon d'histoire-géo aujourd'hui", '今天完成一节社会课', 'きょう しゃかいのレッスンを1つおわらせよう']],
   [/^How do you say “(.+)” in (\w+)\?$/, ['¿Cómo se dice “$1”?', 'Comment dit-on « $1 » ?', '“$1”怎么说？', '「$1」はなんていう？']],
 ];
-const uiLangIdx = () => ({ es:0, fr:1, zh:2, ja:3 })[S.uiLang];
+const uiLangIdx = () => ({ es:0, fr:1, zh:2, ja:3 })[curLang()];
+// Everything on screen in the chosen language: built-in phrases first, then Claude translates the rest once and the app remembers it
+const TR_NAME = { es:'Spanish', fr:'French', zh:'Simplified Chinese', ja:'Japanese (easy words for young children: mostly hiragana and katakana, only very easy kanji)', pt:'Brazilian Portuguese', de:'German', it:'Italian', ko:'Korean', tw:'Traditional Chinese as used in Taiwan' };
+const BRAND = { es:['M', 'Mesa de Cocina'], fr:['T', 'Table de Cuisine'], zh:['厨', '厨房餐桌'], ja:['キ', 'キッチンテーブル'], pt:['M', 'Mesa da Cozinha'], de:['K', 'Küchentisch'], it:['T', 'Tavolo di Cucina'], ko:['키', '키친 테이블'], tw:['廚', '廚房餐桌'] };
+const TR_SKIP = '.lw,.sheet,pre,code,textarea,.tc-code,.tc-src,.cg-grid,.cg-prog,.cg-pad,.mp-col,.mp-word,.mk-board,.bt-row,.en-list,.dc-rows,[data-notr],#snap-root,.pg-num,.pg-badge';
+const TR = { mem:{}, pending:new Set(), busy:false, off:false, timer:0, out:new Set() };
+function trCache(l) { if (!TR.mem[l]) { try { TR.mem[l] = JSON.parse(localStorage.getItem('kt-tr-' + l) || '{}'); } catch (e) { TR.mem[l] = {}; } } return TR.mem[l]; }
+function trSave(l) { try { localStorage.setItem('kt-tr-' + l, JSON.stringify(TR.mem[l])); } catch (e) { const c = TR.mem[l], ks = Object.keys(c); ks.slice(0, ks.length >> 1).forEach(k => delete c[k]); try { localStorage.setItem('kt-tr-' + l, JSON.stringify(c)); } catch (e2) {} } }
+const curLang = () => (!S.setup && S.mode === 'grown' && S.uiLangG) ? S.uiLangG : (S.uiLang || 'en');
+function trFlush() {
+  const l = curLang(); if (TR.busy || TR.off || !TR_NAME[l] || !TR.pending.size) return;
+  const batch = [...TR.pending].slice(0, 45); batch.forEach(t => TR.pending.delete(t)); TR.busy = true;
+  getSample().then(sample => {
+    if (!sample) { TR.off = true; return; }
+    return sample.json(`Translate these phrases from a learning app for children ages 5 to 10 into ${TR_NAME[l]}. Keep emoji, numbers and symbols exactly where they are. Keep each phrase short and friendly, like the English. Names of people (like Maya or Leo) stay the same but may be written in the new language's letters. Return JSON {"t": [ ... ]} with exactly ${batch.length} strings, in the same order.
+${JSON.stringify(batch)}`, { modelTier:'quick' }).then(out => {
+      const arr = Array.isArray(out?.t) ? out.t : []; if (arr.length !== batch.length) return; const c = trCache(l);
+      batch.forEach((t, k) => { if (typeof arr[k] === 'string' && arr[k].trim()) { c[t] = arr[k]; TR.out.add(arr[k]); } }); trSave(l);
+    });
+  }).catch(e => { if (e?.code === 'not_granted') TR.off = true; }).finally(() => { TR.busy = false; if (curLang() === l) { uiTranslate(); if (TR.pending.size) setTimeout(trFlush, 200); } });
+}
 function uiTranslate() {
-  const i = uiLangIdx(); document.documentElement.lang = S.uiLang || 'en'; if (i === undefined) return;
-  const root = document.getElementById('app') || document.body, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())) { const raw = n.nodeValue, t = raw.trim(); if (!t || !/[A-Za-z]/.test(t)) continue;
-    let out = UI_TR[t]?.[i]; if (!out) for (const [re, tr] of UI_PAT) if (re.test(t)) { out = t.replace(re, tr[i]); break; }
-    if (out) n.nodeValue = raw.replace(t, out); }
+  const l = curLang(), i = uiLangIdx(); document.documentElement.lang = l === 'tw' ? 'zh-TW' : l; if (l === 'en' || !TR_NAME[l]) return;
+  const root = document.getElementById('app') || document.body, c = trCache(l), B = BRAND[l];
+  root.querySelectorAll('.brand-mark').forEach(e => { e.textContent = B[0]; });
+  document.title = B[1];
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const raw = n.nodeValue, t = raw.trim(); if (!t || !/[A-Za-z]/.test(t) || TR.out.has(t)) continue;
+    const el = n.parentElement; if (!el || el.closest(TR_SKIP) || el.closest('.brand-mark')) continue;
+    let out = t === 'Kitchen Table' ? B[1] : i !== undefined ? UI_TR[t]?.[i] : undefined;
+    if (!out && i !== undefined) for (const [re, tr] of UI_PAT) if (re.test(t)) { out = t.replace(re, tr[i]); break; }
+    if (!out) out = c[t];
+    if (out) { n.nodeValue = raw.replace(t, out); TR.out.add(out); }
+    else if (!TR.off && t.length < 600) TR.pending.add(t);
+  }
+  root.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(e => { if (e.closest(TR_SKIP.replace('textarea,', ''))) return; const t = e.getAttribute('placeholder'); if (!/[A-Za-z]/.test(t) || TR.out.has(t)) return; const o = c[t]; if (o) { e.setAttribute('placeholder', o); TR.out.add(o); } else if (!TR.off) TR.pending.add(t); });
+  if (TR.pending.size && !TR.busy) { clearTimeout(TR.timer); TR.timer = setTimeout(trFlush, 250); }
 }
 function uiLangButton() {
-  return `<label class="ui-lang" title="App language">🌐<select id="ui-lang" aria-label="App language">${UI_LANGS.map(([id, l]) => `<option value="${id}" ${(S.uiLang || 'en') === id ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  const g = !S.setup && S.mode === 'grown';
+  return `<label class="ui-lang" title="${g ? 'Grown-ups page language' : 'App language'}">🌐${g ? '<span class="small">Grown-ups</span>' : ''}<select id="ui-lang" aria-label="${g ? 'Grown-ups page language' : 'App language'}">${UI_LANGS.map(([id, l]) => `<option value="${id}" ${curLang() === id ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
 }
-document.addEventListener('change', e => { if (e.target.id === 'ui-lang') { S.uiLang = e.target.value; save(); render(); } });
+document.addEventListener('change', e => { if (e.target.id === 'ui-lang') { if (!S.setup && S.mode === 'grown') S.uiLangG = e.target.value; else S.uiLang = e.target.value; TR.out.clear(); TR.pending.clear(); save(); render(); } });
 
 /*LANG-END*/
 /*WRITE-START*/
@@ -5148,7 +5180,7 @@ const acts = {
   'coach-next': () => { const i = COACHES.findIndex(c => c.id === coachFor(ui.kid).id); S.kidCoach ||= {}; S.kidCoach[ui.kid] = COACHES[(i + 1) % COACHES.length].id; save(); },
   'coach-pick': id => { S.coach = id; save(); if (!S.setup) { ui.coachOpen = false; return; } ui.obSample = ui.obCoach === 'sample'; ui.obCoach = null; ui.ob = 1; ui.pin = newPin('make', 'setup'); },
   'ob-sample': () => { ui.obCoach = 'sample'; },
-  'ob-lang': id => { S.uiLang = id; save(); },
+  'ob-lang': id => { S.uiLang = id; S.uiLangG = id; TR.out.clear(); save(); },
   'ob-back': () => { if (ui.ob === 5) ui.ob = 4; else if (ui.ob === 4) ui.ob = 3; else if (ui.ob === 3) ui.ob = 2; else if (ui.ob === 2) { ui.ob = 1; ui.pin = newPin('make', 'setup'); } else { ui.ob = 0; ui.pin = null; ui.obCoach = ui.obSample ? 'sample' : 'real'; } },
   'ob-del-kid': id => { S.kids = S.kids.filter(k => k.id !== id); save(); },
   'ob-next': () => { if (!S.kids.length) return; ui.ob = 3; ui.as.kids = [S.kids[0].id]; ui.as.grade = S.kids[0].grade; ui.as.preview = []; },
@@ -6223,7 +6255,11 @@ const TECH_ACTS = {
 
 /* ---------- 📅 Calendar ---------- */
 const CAL_ICON = { math:'➕', write:'✏️', read:'📖', science:'🔬', social:'🌎', lang:'🗣️', art:'🎨', music:'🎵', tech:'💻' };
-const CAL_EMOJI = ['🎂', '🎉', '⚽', '🎹', '🏊', '✈️', '🦷', '🎒', '⭐', '❤️'];
+const CAL_EMOJI = ['🎂', '🎉', '🏊', '⚽', '🥋', '🩰', '🎹', '🎨', '📚', '🦷', '🩺', '✈️', '🎒', '⭐', '❤️'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const evOn = (e, iso) => e.date === iso || (e.rep === 'week' && iso > e.date && new Date(iso + 'T12:00').getDay() === new Date(e.date + 'T12:00').getDay()) || (e.rep === 'day' && iso > e.date);
+const fmtTime = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' }); };
+const evLine = e => `${e.emoji} ${esc(e.text)}${e.time ? ` · ${fmtTime(e.time)}` : ''}${e.rep === 'week' ? ` · every ${WEEKDAYS[new Date(e.date + 'T12:00').getDay()]}` : e.rep === 'day' ? ' · every day' : ''}${e.remind ? ' 🔔' : ''}`;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function calHolidays(y) {
   const z = n => String(n).padStart(2, '0'), fx = (m, d) => `${y}-${z(m)}-${z(d)}`;
@@ -6246,7 +6282,7 @@ const calEvents = kid => ((S.calEvents ||= {})[kid] ||= []);
 function calDayInfo(kid, iso, hol) {
   const did = {}; for (const e of S.log || []) if (e.kidId === kid && CAL_ICON[e.type] && new Date(e.t).toISOString().slice(0, 10) === iso) did[e.type] = (did[e.type] || 0) + 1;
   const st = S.streaks?.[kid], fire = st?.days?.includes(iso), shield = st?.shielded?.includes(iso);
-  const ev = [...calEvents(kid).filter(e => e.date === iso), ...(S.tasks || []).filter(t => t.kid === kid && t.due === iso && t.status !== 'done').map(t => ({ id:'', emoji:'📋', text:t.title + ' (due)', task:true }))], sp = (S.specials || []).filter(x => x.date === iso && (!x.kid || x.kid === kid)).map(x => { const t = SPECIALS.find(z => z.id === x.type); return `${t?.icon || '⭐'} ${t?.name || 'Project'}${x.forWho ? ' for ' + x.forWho : ''}`; });
+  const ev = [...calEvents(kid).filter(e => evOn(e, iso)).sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1), ...(S.tasks || []).filter(t => t.kid === kid && t.due === iso && t.status !== 'done').map(t => ({ id:'', emoji:'📋', text:t.title + ' (due)', task:true }))], sp = (S.specials || []).filter(x => x.date === iso && (!x.kid || x.kid === kid)).map(x => { const t = SPECIALS.find(z => z.id === x.type); return `${t?.icon || '⭐'} ${t?.name || 'Project'}${x.forWho ? ' for ' + x.forWho : ''}`; });
   return { did, fire, shield, ev, sp, hol:hol[iso] };
 }
 function calendarView(kid) {
@@ -6256,7 +6292,7 @@ function calendarView(kid) {
   for (let d = 1; d <= days; d++) { const iso = `${v.y}-${String(v.m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, I = calDayInfo(kid.id, iso, hol);
     cells.push(`<button class="cal-cell ${iso === today ? 'today' : ''} ${iso === v.sel ? 'sel' : ''} ${I.fire ? 'fire' : ''}" data-act="cal-day" data-id="${iso}"><b>${d}</b>
       <span class="cal-marks">${I.fire ? '🔥' : I.shield ? '🛡️' : ''}${Object.keys(I.did).slice(0, 3).map(t => CAL_ICON[t]).join('')}</span>
-      ${I.hol ? `<span class="cal-tag hol">${esc(I.hol)}</span>` : ''}${I.sp.map(x => `<span class="cal-tag sp">${esc(x)}</span>`).join('')}${I.ev.map(e => `<span class="cal-tag ev">${e.emoji} ${esc(e.text)}</span>`).join('')}</button>`); }
+      ${I.hol ? `<span class="cal-tag hol">${esc(I.hol)}</span>` : ''}${I.sp.map(x => `<span class="cal-tag sp">${esc(x)}</span>`).join('')}${I.ev.map(e => `<span class="cal-tag ev">${e.emoji} ${e.time ? fmtTime(e.time) + ' ' : ''}${esc(e.text)}</span>`).join('')}</button>`); }
   const S0 = calDayInfo(kid.id, v.sel, calHolidays(+v.sel.slice(0, 4))), selD = new Date(v.sel + 'T12:00');
   const doneList = Object.entries(S0.did).map(([t, n]) => `<li>${CAL_ICON[t]} ${esc({ math:'Math', write:'Writing', read:'Reading', science:'Science', social:'Social Studies', lang:'Languages', art:'Art', music:'Music', tech:'Tech' }[t])}${n > 1 ? ` ×${n}` : ''}</li>`).join('');
   return `<div class="row between"><h2>📅 ${esc(kid.name)}'s calendar</h2><button class="ghost" data-act="cal-today">Today</button></div>
@@ -6264,17 +6300,21 @@ function calendarView(kid) {
     <div class="cal-grid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="cal-dow">${d}</div>`).join('')}${cells.join('')}</div>
     <div class="cal-day"><h3>${selD.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' })}</h3>
       ${S0.hol ? `<p>${esc(S0.hol)}</p>` : ''}${S0.sp.map(x => `<p>⭐ Special project: ${esc(x)}</p>`).join('')}
-      ${S0.ev.map(e => `<div class="row between cal-ev"><span>${e.emoji} ${esc(e.text)}</span>${e.task ? `<button class="ghost small" data-act="tab" data-id="tasks">Open</button>` : `<button class="ghost small danger" data-act="cal-del" data-id="${e.id}">${ui.confirm === e.id ? 'Delete?' : '✕'}</button>`}</div>`).join('')}
+      ${S0.ev.map(e => `<div class="row between cal-ev"><span>${e.task ? `${e.emoji} ${esc(e.text)}` : evLine(e)}</span>${e.task ? `<button class="ghost small" data-act="tab" data-id="tasks">Open</button>` : `<button class="ghost small danger" data-act="cal-del" data-id="${e.id}">${ui.confirm === e.id ? 'Delete?' : '✕'}</button>`}</div>`).join('')}
       ${doneList ? `<b>What I did:</b><ul class="cal-did">${doneList}</ul>` : v.sel <= today ? '<p class="small muted">No learning saved on this day.</p>' : ''}
       <div class="cal-add"><b>Add something to this day</b><div class="row">${CAL_EMOJI.map(e => `<button class="ghost cal-emo ${(ui.calEmo || '🎉') === e ? 'on' : ''}" data-act="cal-emo" data-id="${e}">${e}</button>`).join('')}</div>
-        <div class="row"><input id="cal-text" maxlength="40" placeholder="e.g. Sam's birthday party"><button class="primary" data-act="cal-add">Add</button></div></div></div>`;
+        <div class="row"><input id="cal-text" maxlength="40" placeholder="e.g. Swim class"><label class="field">Time<input id="cal-time" type="time"></label></div>
+        <div class="row"><label class="field">Repeat<select id="cal-rep"><option value="none">Just this day</option><option value="week">Every ${WEEKDAYS[selD.getDay()]}</option><option value="day">Every day</option></select></label>
+          <label class="cal-check"><input type="checkbox" id="cal-remind" checked> 🔔 Remind me</label><button class="primary" data-act="cal-add">Add</button></div></div></div>`;
 }
 Object.assign(TECH_ACTS, {
   'cal-day': iso => { ui.cal.sel = iso; },
   'cal-mo': n => { const v = ui.cal; v.m += +n; if (v.m < 0) { v.m = 11; v.y--; } if (v.m > 11) { v.m = 0; v.y++; } },
   'cal-today': () => { const d = new Date(); ui.cal = { y:d.getFullYear(), m:d.getMonth(), sel:dayISO(0) }; },
   'cal-emo': e => { ui.calEmo = e; },
-  'cal-add': () => { const t = (document.getElementById('cal-text')?.value || '').trim(); if (!t) return; calEvents(ui.kid).push({ id:uid(), date:ui.cal.sel, text:t.slice(0, 40), emoji:ui.calEmo || '🎉' }); save(); },
+  'cal-add': () => { const g = id => document.getElementById(id); const t = (g('cal-text')?.value || '').trim(); if (!t) return;
+    calEvents(ui.kid).push({ id:uid(), date:ui.cal.sel, text:t.slice(0, 40), emoji:ui.calEmo || '🎉', time:g('cal-time')?.value || '', rep:g('cal-rep')?.value || 'none', remind:!!g('cal-remind')?.checked }); save(); },
+  'cal-seen': id => { const d = dayISO(0); ((S.calSeen ||= {})[ui.kid] ||= {})[d + ':' + id] = 1; save(); },
   'cal-del': id => { if (ui.confirm !== id) { ui.confirm = id; return; } ui.confirm = null; const L = calEvents(ui.kid), i = L.findIndex(e => e.id === id); if (i >= 0) L.splice(i, 1); save(); },
 });
 
@@ -6324,6 +6364,17 @@ Object.assign(TECH_ACTS, {
     ui.tkIdea = ''; ui.tkMsg = `Sent to ${who.map(k => kidById(k)?.name).join(' and ')}!`; save(); },
   'tk-del': id => { if (ui.confirm !== id) { ui.confirm = id; return; } ui.confirm = null; S.tasks = tasks().filter(t => t.id !== id); save(); },
 });
+function calReminders(kid) {
+  const d = dayISO(0), seen = S.calSeen?.[kid.id] || {}, now = new Date(), hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const L = calEvents(kid.id).filter(e => e.remind && evOn(e, d) && !seen[d + ':' + e.id]).sort((a, b) => (a.time || '') < (b.time || '') ? -1 : 1);
+  return L.map(e => { const soon = e.time && hm >= e.time; return `<div class="cal-remind ${soon ? 'now' : ''}" role="status"><span class="rv-big">${soon ? '⏰' : '🔔'}</span><div><b>${soon ? "It's time!" : 'Today:'}</b> ${evLine(e)}</div><button data-act="cal-seen" data-id="${e.id}">Got it ✓</button></div>`; }).join('');
+}
+const _rvBannerC = rvBanner;
+rvBanner = function (kid) { return calReminders(kid) + _rvBannerC(kid); };
+// ring once when a reminder's time comes, if the app is open
+setInterval(() => { try { const kid = ui.kid && kidById(ui.kid); if (!kid || S.mode !== 'kids') return; const d = dayISO(0), now = new Date(), hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const due = calEvents(kid.id).filter(e => e.remind && e.time && evOn(e, d) && hm >= e.time && !(S.calSeen?.[kid.id] || {})[d + ':' + e.id] && !(ui.calRang ||= {})[d + e.id]);
+  if (due.length) { due.forEach(e => ui.calRang[d + e.id] = 1); [72, 76, 79, 84].forEach((m, k) => setTimeout(() => playTone(m, .3), k * 180)); render(); } } catch (e) {} }, 30000);
 const _rvGoT = acts['rv-go'];
 const _rvRedoT = acts['rv-redo'];
 TECH_ACTS['rv-redo'] = id => { _rvRedoT(id); const r = rvList().find(x => x.id === id), t = r?.ref?.task && tasks().find(x => x.id === r.ref.task); if (t && r.st === 'redo') { t.status = 'todo'; save(); } };
