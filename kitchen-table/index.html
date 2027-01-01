@@ -6781,6 +6781,39 @@ acts['dress-item'] = id => { const c = closet(ui.kid), had = c.own.includes(id);
 const _tkSendS = acts['tk-send'];
 acts['tk-send'] = id => { _tkSendS(id); setTimeout(() => sayLine('tasks-done'), 100); };
 /*SAY-END*/
+/*TELL-START*/
+/* ---------- 💬 Tell your parents something ---------- */
+const kidMsgs = () => (S.kidMsgs ||= []);
+const _funHeaderT = funHeader;
+funHeader = function (kid, earned) {
+  const h = _funHeaderT(kid, earned);
+  return h.replace('<div class="fun-top">', `<div class="fun-top"><button class="book-btn" data-act="tell-open">💬 Tell your parents something</button>`);
+};
+const _rvBannerT = rvBanner;
+rvBanner = function (kid) {
+  const box = ui.tell ? `<div class="banner tell-box"><b>💬 Tell your parents something</b>
+    <span class="small muted">(You can only send it if you write something.)</span>
+    <textarea id="tell-text" rows="3" maxlength="500" placeholder="Write your message here…" style="width:100%">${esc(ui.tellText || '')}</textarea>
+    <div class="row"><button class="primary" id="tell-send" data-act="tell-send" ${(ui.tellText || '').trim() ? '' : 'disabled'}>📨 Send</button><button class="ghost" data-act="tell-close">Cancel</button></div></div>`
+    : ui.tellSent ? `<div class="fb ok">📨 Sent! Your parents will see it.</div>` : '';
+  ui.tellSent = false;
+  return box + _rvBannerT(kid);
+};
+document.addEventListener('input', e => { if (e.target.id === 'tell-text') { ui.tellText = e.target.value; const b = document.getElementById('tell-send'); if (b) b.disabled = !e.target.value.trim(); } });
+const _grownViewT = grownView;
+grownView = function () {
+  const ms = kidMsgs().filter(m => !m.seen);
+  const box = ms.length ? `<div class="banner"><b>💬 Messages from your kids</b>${ms.map(m => `<div class="row between" style="margin-top:6px"><span><b>${esc(kidById(m.kid)?.name || 'Kid')}:</b> ${esc(m.text)} <span class="small muted">${new Date(m.t).toLocaleString()}</span></span><button class="ghost" data-act="tell-seen" data-id="${m.id}">✓ Got it</button></div>`).join('')}</div>` : '';
+  return box + _grownViewT();
+};
+Object.assign(acts, {
+  'tell-open': () => { ui.tell = true; ui.tellText = ''; setTimeout(() => document.getElementById('tell-text')?.focus(), 30); },
+  'tell-close': () => { ui.tell = false; },
+  'tell-send': () => { const t = (document.getElementById('tell-text')?.value || ui.tellText || '').trim(); if (!t) return; kidMsgs().push({ id:uid(), kid:ui.kid, text:t, t:Date.now() }); save(); ui.tell = false; ui.tellText = ''; ui.tellSent = true; },
+  'tell-seen': id => { const m = kidMsgs().find(x => x.id === id); if (m) { m.seen = true; save(); } }
+});
+/*TELL-END*/
+
 
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
