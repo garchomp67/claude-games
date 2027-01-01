@@ -152,9 +152,12 @@ const JOBS = {
   police: { e: '👮', n: 'Police', blurb: 'Build a police station and find the things people lost.', main: 'station' },
   firefighter: { e: '🧑‍🚒', n: 'Firefighter', blurb: 'Build a fire station and put out fires with water.', main: 'firehouse' },
   trader: { e: '🧑‍💻', n: 'Stock trader', blurb: 'Build a trading office. Buy shares when prices are low, sell when they go up.', main: 'office' },
+  government: { e: '🤵‍♂️', n: 'Government', note: '(Same thing as Governor, just a boy)', blurb: 'Build a capitol and build what the people ask for.', main: 'townhall' },
+  governor: { e: '👩‍💼', n: 'Governor', note: '(Same thing as Government, just a girl)', blurb: 'Build a capitol and build what the people ask for.', main: 'townhall' },
   president: { e: '🤵', n: 'President', blurb: 'Build a town hall and build what your people ask for.', main: 'townhall' },
   judge: { e: '👩‍⚖️', n: 'Judge', blurb: 'Build a courthouse, listen to both sides and decide what is fair.', main: 'court' },
   lawyer: { e: '👨‍💼', n: 'Lawyer', blurb: 'Build a law office and find the proof your clients need.', main: 'lawoffice' },
+  mail: { e: '🧔', n: 'Mail carrier', blurb: 'Build a post office and mailboxes, then deliver letters to the right houses.', main: 'postoffice' },
   online: { e: '🧑‍🏭', n: 'Online market', blurb: 'Run an online shop. Make toys, balls and books and ship orders to customers.', main: 'warehouse' },
   banker: { e: '🧑‍💼', n: 'Banker', blurb: 'Build a bank, help customers count money and keep coins in the vault.', main: 'bank' }
 };
@@ -182,16 +185,18 @@ const BUILD = {
   hydrant: { job: 'firefighter', e: '🧯', n: 'Water hydrant', w: 1, h: 1, wood: 2, brick: 1, needs: 'firehouse', d: 'Fill up your water here. You can also fill up at any pond.' },
   office: { job: 'trader', e: '📈', n: 'Trading office', w: 4, h: 3, wood: 10, brick: 8, color: '#dfe7ef', roof: '#34495e', d: 'Your office! Press A here to buy and sell shares. You get 20 coins to start.' },
   computer: { job: 'trader', e: '💻', n: 'Computer', w: 1, h: 1, wood: 3, brick: 1, needs: 'office', earn: true, d: 'Does extra work for you: 1 coin every 2 minutes.' },
-  townhall: { job: 'president', e: '🏛️', n: 'Town hall', w: 4, h: 3, wood: 12, brick: 12, color: '#f3efe6', roof: '#8d8778', d: 'Your town hall! People come with wishes for the town.' },
-  bench: { job: 'president', e: '🪑', n: 'Town bench', w: 1, h: 1, wood: 2, brick: 0, needs: 'townhall', seat: true, d: 'Each bench brings one more person with a wish.' },
-  park: { job: 'president', e: '🌳', n: 'Park', w: 2, h: 2, wood: 4, brick: 0, needs: 'townhall', color: '#a8e283', roof: '#5aa34a', wish: true, d: 'People love parks!' },
-  library: { job: 'president', e: '📚', n: 'Library', w: 2, h: 2, wood: 6, brick: 3, needs: 'townhall', color: '#f1e1c6', roof: '#8e5b3a', wish: true, d: 'A place to read books.' },
-  fountain: { job: 'president', e: '⛲', n: 'Fountain', w: 2, h: 2, wood: 2, brick: 5, needs: 'townhall', color: '#d8eefc', roof: '#7fb8e0', wish: true, d: 'A pretty fountain for the town.' },
-  pool: { job: 'president', e: '🏊', n: 'Swimming pool', w: 2, h: 2, wood: 4, brick: 6, needs: 'townhall', color: '#bfe6ff', roof: '#3b8fe0', wish: true, d: 'Splash! Perfect for summer.' },
+  townhall: { job: ['president', 'government', 'governor'], e: '🏛️', n: 'Capitol building', w: 4, h: 3, wood: 12, brick: 12, color: '#f3efe6', roof: '#8d8778', d: 'Your capitol! People come with wishes for the town.' },
+  bench: { job: ['president', 'government', 'governor'], e: '🪑', n: 'Town bench', w: 1, h: 1, wood: 2, brick: 0, needs: 'townhall', seat: true, d: 'Each bench brings one more person with a wish.' },
+  park: { job: ['president', 'government', 'governor'], e: '🌳', n: 'Park', w: 2, h: 2, wood: 4, brick: 0, needs: 'townhall', color: '#a8e283', roof: '#5aa34a', wish: true, d: 'People love parks!' },
+  library: { job: ['president', 'government', 'governor'], e: '📚', n: 'Library', w: 2, h: 2, wood: 6, brick: 3, needs: 'townhall', color: '#f1e1c6', roof: '#8e5b3a', wish: true, d: 'A place to read books.' },
+  fountain: { job: ['president', 'government', 'governor'], e: '⛲', n: 'Fountain', w: 2, h: 2, wood: 2, brick: 5, needs: 'townhall', color: '#d8eefc', roof: '#7fb8e0', wish: true, d: 'A pretty fountain for the town.' },
+  pool: { job: ['president', 'government', 'governor'], e: '🏊', n: 'Swimming pool', w: 2, h: 2, wood: 4, brick: 6, needs: 'townhall', color: '#bfe6ff', roof: '#3b8fe0', wish: true, d: 'Splash! Perfect for summer.' },
   court: { job: 'judge', e: '⚖️', n: 'Courthouse', w: 4, h: 3, wood: 12, brick: 10, color: '#efe9dc', roof: '#6d5b45', d: 'Your courthouse! People bring their problems here.' },
   jury: { job: 'judge', e: '🪑', n: 'Court bench', w: 1, h: 1, wood: 3, brick: 0, needs: 'court', seat: true, d: 'Each bench brings one more case to decide.' },
   lawoffice: { job: 'lawyer', e: '📜', n: 'Law office', w: 4, h: 3, wood: 10, brick: 8, color: '#eae3f5', roof: '#5b3f8c', d: 'Your law office! Clients come here for help.' },
   lawdesk: { job: 'lawyer', e: '🗃️', n: 'Client chair', w: 1, h: 1, wood: 3, brick: 0, needs: 'lawoffice', seat: true, d: 'Each chair brings one more client who needs proof.' },
+  postoffice: { job: 'mail', e: '📮', n: 'Post office', w: 4, h: 3, wood: 10, brick: 8, color: '#e3ecff', roof: '#c0392b', d: 'Your post office! Letters to deliver show up here.' },
+  mailbox: { job: 'mail', e: '📫', n: 'House mailbox', w: 1, h: 1, wood: 2, brick: 1, needs: 'postoffice', d: 'A house that gets mail. Build them far apart for longer walks!' },
   warehouse: { job: 'online', e: '📦', n: 'Warehouse', w: 4, h: 3, wood: 10, brick: 8, color: '#f0dcb8', roof: '#b5651d', d: 'Your online shop! Press A here to see orders and ship them.' },
   toyshelf: { job: 'online', e: '🧸', n: 'Toy maker', w: 1, h: 1, wood: 3, brick: 1, needs: 'warehouse', makes: 'toy', d: 'Makes a teddy bear every 2 minutes.' },
   ballshelf: { job: 'online', e: '⚽', n: 'Ball maker', w: 1, h: 1, wood: 3, brick: 1, needs: 'warehouse', makes: 'ball', d: 'Makes a ball every 2 minutes.' },
@@ -229,9 +234,10 @@ function misspell(w) { const out = new Set(); const i = rnd(1, w.length - 2);
   out.delete(w); return [...out].slice(0, 2); }
 const GOODS = { toy: { e: '🧸', n: 'teddy bear' }, ball: { e: '⚽', n: 'ball' }, book: { e: '📘', n: 'book' } }, MAKE = 2 * MIN, ORDER_EVERY = MIN;
 const SHOPPERS = ['Grandma Rose', 'Mr. Lee', 'Ms. Patel', 'Coach Tom', 'Aunt Jo', 'Dr. Kim', 'Uncle Ray', 'Mrs. Diaz'];
+const isLeader = j => j === 'president' || j === 'government' || j === 'governor';
 const WISHES = ['park', 'library', 'fountain', 'pool'];
 const NEEDS = { hungry: { e: '🍎', say: 'is hungry' }, sleepy: { e: '😴', say: 'is sleepy' }, play: { e: '⚽', say: 'wants to play' }, hug: { e: '🤗', say: 'wants a hug' } };
-const PEOPLE_E = { mom: ['🧒', '👧', '👦', '👶'], dad: ['🧒', '👧', '👦', '👶'], online: ['🧑'], judge: ['🧑', '👩', '👦', '👧'], lawyer: ['🧑', '👩', '👴', '👵'], trader: ['🧑'], president: ['🧑', '👩', '👴', '👧', '👨'], police: ['🧑', '👩', '👦', '👵'], teacher: ['🧒', '👧', '👦'], chef: ['🧑', '👩', '👨', '👵'], doctor: ['🤒', '🤧', '🤕'], banker: ['🧔', '👵', '👩', '👴'] };
+const PEOPLE_E = { mail: ['🧑'], government: ['🧑', '👩', '👴', '👧', '👨'], governor: ['🧑', '👩', '👴', '👧', '👨'], mom: ['🧒', '👧', '👦', '👶'], dad: ['🧒', '👧', '👦', '👶'], online: ['🧑'], judge: ['🧑', '👩', '👦', '👧'], lawyer: ['🧑', '👩', '👴', '👵'], trader: ['🧑'], president: ['🧑', '👩', '👴', '👧', '👨'], police: ['🧑', '👩', '👦', '👵'], teacher: ['🧒', '👧', '👦'], chef: ['🧑', '👩', '👨', '👵'], doctor: ['🤒', '🤧', '🤕'], banker: ['🧔', '👵', '👩', '👴'] };
 const DISHES = [{ e: '🥗', n: 'salad', need: 1 }, { e: '🍝', n: 'pasta', need: 2 }, { e: '🍕', n: 'pizza', need: 3 }];
 const SICK = { '🤒': { n: 'a fever', cure: '💊 Medicine' }, '🤧': { n: 'the sniffles', cure: '🧻 Tissues' }, '🤕': { n: 'a bumped head', cure: '🩹 Bandage' } };
 const KID_E = ['🧒', '👧', '👦'], KID_N = ['Mia', 'Leo', 'Ava', 'Max', 'Zoe', 'Sam', 'Lily', 'Ben', 'Ruby', 'Finn', 'Nora', 'Jack', 'Ivy', 'Theo', 'Ella', 'Omar'];
@@ -345,16 +351,18 @@ function nearby() {
       const cr = BUILD[b.t].crop;
       if (cr) consider(d - .05, { kind: 'field', b, say: !b.at ? 'Plant ' + cr + ' seeds 🌱' : now - b.at >= GROW ? 'Pick the ' + cr + ' ' + CROP[cr] : 'Growing… ' + Math.ceil((GROW - (now - b.at)) / 1000) + 's' });
       if (BUILD[b.t].makes) { const g = GOODS[BUILD[b.t].makes]; consider(d, { kind: 'maker', b, say: now - b.at >= MAKE ? 'Pick up the ' + g.n + ' ' + g.e : 'Making a ' + g.n + '… ' + Math.ceil((MAKE - (now - b.at)) / 1000) + 's' }); }
+      if (b.t === 'mailbox') consider(d, { kind: 'mailbox', b, say: (G.s.bag || []).includes(b.num) ? 'Deliver the letter to house #' + b.num + ' 📬' : 'House #' + b.num + ' mailbox' });
       if (b.t === 'hydrant') consider(d, { kind: 'fill', say: 'Fill up with water 💧' });
       if (BUILD[b.t].earn) consider(d + .2, { kind: 'vault', b, say: now - b.at >= VAULT ? 'Collect your coin 💰' : 'Interest in ' + Math.ceil((VAULT - (now - b.at)) / 1000) + 's' });
-      if (b.t === JOBS[SAVE.job].main && b.t !== 'barn') consider(d + .3, { kind: 'school', b, say: SAVE.job === 'trader' ? 'Buy and sell shares 📈' : SAVE.job === 'online' ? 'See your orders 🛒 (' + (G.orders || []).length + ')' : 'Your ' + BUILD[b.t].n.toLowerCase() + ' ' + BUILD[b.t].e });
+      if (b.t === JOBS[SAVE.job].main && b.t !== 'barn') consider(d + .3, { kind: 'school', b, say: SAVE.job === 'mail' ? 'Pick up letters ✉️ (' + (G.mail || []).length + ' waiting)' : SAVE.job === 'trader' ? 'Buy and sell shares 📈' : SAVE.job === 'online' ? 'See your orders 🛒 (' + (G.orders || []).length + ')' : 'Your ' + BUILD[b.t].n.toLowerCase() + ' ' + BUILD[b.t].e });
       if (b.t === 'barn') consider(d + .2, { kind: 'barn', b, say: (G.s.corn || G.s.egg) ? 'Sell your crops and eggs 💰' : 'Your farm barn' });
       if (b.t === 'coop') consider(d + .2, { kind: 'coop', b, say: now - b.at >= EGG ? 'Collect an egg 🥚' : 'Egg in ' + Math.ceil((EGG - (now - b.at)) / 1000) + 's' });
     }
   }
   if (SAVE.job === 'firefighter') for (let y = py - 1; y <= py + 1; y++) for (let x = px - 1; x <= px + 1; x++) if (G.ground[y] && G.ground[y][x] === 1) consider(Math.hypot(x + .5 - G.px, y + .5 - G.py) + .2, { kind: 'fill', say: 'Fill up with pond water 💧' });
   const parent = k => k.need ? k.name + ' ' + NEEDS[k.need].say + ' ' + NEEDS[k.need].e : k.name + ' is happy ❤️';
-  const verb = { mom: parent, dad: parent, judge: k => 'Hear ' + k.name + "'s case ⚖️", lawyer: k => (G.s.carry && G.s.carry.pid === k.id ? 'Show the ' + k.lost + ' to ' + k.name : 'Talk to ' + k.name), president: k => 'Talk to ' + k.name + ' ' + BUILD[k.want].e, trader: k => '', police: k => (G.s.carry && G.s.carry.pid === k.id ? 'Give back the ' + k.lost : 'Talk to ' + k.name), firefighter: k => '', teacher: k => 'Teach ' + k.name + ' ' + '⭐'.repeat(k.stars), chef: k => 'Serve ' + k.name + ' ' + DISHES[k.order || 0].e, doctor: k => 'Help ' + k.name + ' ' + k.e, banker: k => 'Help ' + k.name + ' 💵' }[SAVE.job];
+  const leader = k => 'Talk to ' + k.name + ' ' + BUILD[k.want].e;
+  const verb = { government: leader, governor: leader, mail: k => '', mom: parent, dad: parent, judge: k => 'Hear ' + k.name + "'s case ⚖️", lawyer: k => (G.s.carry && G.s.carry.pid === k.id ? 'Show the ' + k.lost + ' to ' + k.name : 'Talk to ' + k.name), president: k => 'Talk to ' + k.name + ' ' + BUILD[k.want].e, trader: k => '', police: k => (G.s.carry && G.s.carry.pid === k.id ? 'Give back the ' + k.lost : 'Talk to ' + k.name), firefighter: k => '', teacher: k => 'Teach ' + k.name + ' ' + '⭐'.repeat(k.stars), chef: k => 'Serve ' + k.name + ' ' + DISHES[k.order || 0].e, doctor: k => 'Help ' + k.name + ' ' + k.e, banker: k => 'Help ' + k.name + ' 💵' }[SAVE.job];
   G.kids.forEach(k => { if (!k.away) consider(Math.hypot(k.x - G.px, k.y - G.py) - .3, { kind: 'kid', k, say: verb(k) }); });
   return bd < 1.6 ? best : null;
 }
@@ -391,7 +399,18 @@ function act() {
   if (n.kind === 'vault') { if (now - n.b.at >= VAULT) { n.b.at = now; s.coins += 1; toast('+1 coin of interest 💰'); } else { toast('The vault is still growing your money.'); return; } }
   if (n.kind === 'school' && SAVE.job === 'trader') { openMarket(); return; }
   if (n.kind === 'school' && SAVE.job === 'online') { openOrders(); return; }
-  if (n.kind === 'school') { const seat = Object.keys(BUILD).find(k => [].concat(BUILD[k].job).includes(SAVE.job) && BUILD[k].seat); toast(G.kids.length ? 'Walk up to a person and press A to help them.' : 'Build a ' + BUILD[seat].n.toLowerCase() + ' so people come.'); return; }
+  if (n.kind === 'school' && SAVE.job === 'mail') {
+    G.mail = G.mail || []; s.bag = s.bag || [];
+    if (!G.mail.length) { toast(G.buildings.some(q => q.t === 'mailbox') ? 'No letters yet. New mail comes every 40 seconds.' : 'Build house mailboxes 📫 so people can get mail.'); return; }
+    const room = 5 - s.bag.length; if (room <= 0) { toast('Your mail bag is full! Deliver some letters first.'); return; }
+    const got = G.mail.splice(0, room); s.bag.push(...got); toast('You picked up ' + got.length + ' letter' + (got.length > 1 ? 's' : '') + ' for house ' + got.map(n => '#' + n).join(', ') + ' ✉️');
+  }
+  if (n.kind === 'mailbox') {
+    s.bag = s.bag || []; const i = s.bag.indexOf(n.b.num);
+    if (i < 0) { toast(s.bag.length ? 'No letter for house #' + n.b.num + '. Your letters are for ' + s.bag.map(q => '#' + q).join(', ') + '.' : 'Pick up letters at the post office first.'); return; }
+    s.bag.splice(i, 1); s.coins += 3; s.served++; toast('Delivered to house #' + n.b.num + '! 📬 +3 coins');
+  }
+  if (n.kind === 'school' && SAVE.job !== 'mail') { const seat = Object.keys(BUILD).find(k => [].concat(BUILD[k].job).includes(SAVE.job) && BUILD[k].seat); toast(G.kids.length ? 'Walk up to a person and press A to help them.' : 'Build a ' + BUILD[seat].n.toLowerCase() + ' so people come.'); return; }
   if (n.kind === 'kid') { openTeach(n.k); return; }
   save(); ui();
 }
@@ -423,7 +442,7 @@ $('buildlist').addEventListener('click', e => {
   }
   for (let j = y; j < y + b.h; j++) for (let i = x; i < x + b.w; i++) delete G.things[i + ',' + j];
   s.wood -= b.wood; s.brick -= b.brick;
-  G.buildings.push({ t: k, x, y, at: (k === 'coop' || b.earn || b.makes) ? Date.now() : 0 });
+  G.buildings.push({ t: k, x, y, at: (k === 'coop' || b.earn || b.makes) ? Date.now() : 0, num: k === 'mailbox' ? G.buildings.filter(q => q.t === 'mailbox').length + 1 : undefined });
   if (k === 'office') s.coins += 20;
   if (b.seat) addKid();
   $('buildmenu').hidden = true;
@@ -439,7 +458,7 @@ function freshPerson(k) {
   const list = PEOPLE_E[SAVE.job];
   Object.assign(k, { name: KID_N.find(n => !used.includes(n)) || 'Pat', e: list[rnd(0, list.length - 1)], stars: 0, away: 0, order: rnd(0, 2), x: m.x + 2, y: m.y + 3.6, tx: 0 });
   if (SAVE.job === 'mom' || SAVE.job === 'dad') { k.need = 'hungry'; k.next = 0; }
-  if (SAVE.job === 'president') k.want = WISHES[rnd(0, WISHES.length - 1)];
+  if (isLeader(SAVE.job)) k.want = WISHES[rnd(0, WISHES.length - 1)];
   if (SAVE.job === 'judge') k.case = rnd(0, CASES.length - 1);
   if (SAVE.job === 'lawyer') k.plea = rnd(0, LAW_CASE.length - 1);
   if (SAVE.job === 'police' || SAVE.job === 'lawyer') {
@@ -457,7 +476,7 @@ let teachKid = null, teachAns = 0;
 let teachMode = 'math';
 function openTeach(k) {
   teachKid = k; const job = SAVE.job, s = G.s;
-  if (job === 'president') {
+  if (isLeader(job)) {
     const b = BUILD[k.want];
     if (hasB(k.want)) { s.coins += 5; s.served++; k.away = Date.now() + KID_BACK; toast(k.name + ': "Thank you for the ' + b.n.toLowerCase() + ' ' + b.e + '! I love our town!" +5 coins'); save(); ui(); return; }
     toast(k.name + ': "Please build a ' + b.n.toLowerCase() + ' ' + b.e + ' for our town!" Press Build to make one.'); return;
@@ -595,6 +614,12 @@ function renderMarket() {
     return `<div class="row"><span class="e">${x.e}</span><span class="t">${x.n}<small>${up ? '▲' : '▼'} 🪙${st.p} a share · you own ${st.own}</small></span>${spark(st.h, st.p)}<button class="btn" type="button" data-buy="${x.id}"${s.coins < st.p ? ' disabled' : ''}>Buy</button><button class="btn ghost" type="button" data-sell="${x.id}"${st.own ? '' : ' disabled'}>Sell</button></div>`; }).join('');
 }
 function openMarket() { marketMode = 'stocks'; stocksInit(); stocksTick(); renderMarket(); $('market').hidden = false; }
+function mailTick() {
+  if (SAVE.job !== 'mail' || !mainB()) return;
+  const boxes = G.buildings.filter(b => b.t === 'mailbox'); if (!boxes.length) return;
+  G.mail = G.mail || []; const now = Date.now(); if (!G.mailAt) G.mailAt = now - 40000;
+  if (now - G.mailAt >= 40000 && G.mail.length + (G.s.bag || []).length < 8) { G.mailAt = now; G.mail.push(boxes[rnd(0, boxes.length - 1)].num); toast('✉️ New mail at the post office!'); ui(); }
+}
 function ordersTick() {
   if (SAVE.job !== 'online' || !mainB()) return;
   if (!G.orders) { G.orders = []; G.orderAt = Date.now() - ORDER_EVERY; }
@@ -633,7 +658,7 @@ $('market-list').addEventListener('click', e => {
   if (se) { const st = G.stocks[se]; if (st.own) { st.own--; s.coins += st.p; s.served++; } }
   save(); ui(); renderMarket();
 });
-setInterval(() => { if (G) { stocksTick(); ordersTick(); } }, 2000);
+setInterval(() => { if (G) { stocksTick(); ordersTick(); mailTick(); } }, 2000);
 
 /* ---------- drawing ---------- */
 const cv = $('world'), ctx = cv.getContext('2d'), mini = $('mini'), mctx = mini.getContext('2d');
@@ -683,6 +708,9 @@ function draw() {
       if (b.at) emoji(now - b.at >= GROW ? CROP[d.crop] : '🌱', sx + w / 2, sy + h / 2, 26);
       return;
     }
+    if (b.t === 'mailbox') { ctx.fillStyle = '#7a5030'; ctx.fillRect(sx + w / 2 - 3, sy + h / 2, 6, h / 2 - 2); emoji('📫', sx + w / 2, sy + h / 2 - 4, 24);
+      ctx.fillStyle = '#fff'; ctx.font = '700 12px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('#' + b.num, sx + w / 2, sy + h - 2);
+      if ((G.s.bag || []).includes(b.num)) emoji('✉️', sx + w / 2, sy - 6 + Math.sin(now / 200) * 3, 18); return; }
     if (d.makes) { ctx.fillStyle = '#c99a63'; ctx.fillRect(sx + 4, sy + 6, w - 8, h - 10); emoji(d.e, sx + w / 2, sy + h / 2, 22); if (now - b.at >= MAKE) emoji('✨', sx + w - 6, sy + 6, 14); return; }
     if (b.t === 'computer') { ctx.fillStyle = '#5b6b7a'; ctx.fillRect(sx + 5, sy + 8, w - 10, h - 14); emoji('💻', sx + w / 2, sy + h / 2, 24); if (now - b.at >= VAULT) emoji('💰', sx + w - 6, sy + 6, 14); return; }
     if (d.seat && b.t !== 'desk') { ctx.fillStyle = b.t === 'bed' ? '#ffffff' : '#b07a46'; ctx.fillRect(sx + 5, sy + 6, w - 10, h - 12); emoji(d.e, sx + w / 2, sy + h / 2, 22); return; }
@@ -703,7 +731,7 @@ function draw() {
     if (SAVE.job === 'police' || SAVE.job === 'lawyer') emoji('❓', sx + 16, sy - 18, 14);
     if (SAVE.job === 'judge') emoji('⚖️', sx + 16, sy - 18, 14);
     if (SAVE.job === 'mom' || SAVE.job === 'dad') emoji(k.need ? NEEDS[k.need].e : '❤️', sx + 16, sy - 18, 15);
-    if (SAVE.job === 'president' && k.want) emoji(hasB(k.want) ? '😊' : BUILD[k.want].e, sx + 16, sy - 18, 16); });
+    if (isLeader(SAVE.job) && k.want) emoji(hasB(k.want) ? '😊' : BUILD[k.want].e, sx + 16, sy - 18, 16); });
   // player
   const sx = G.px * T - camX, sy = G.py * T - camY;
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(sx, sy + 14, 13, 5, 0, 0, 7); ctx.fill();
@@ -720,6 +748,7 @@ function draw() {
   }
   mctx.imageSmoothingEnabled = false; mctx.drawImage(draw.mini, 0, 0, mw, mh);
   mctx.strokeStyle = '#fff'; mctx.lineWidth = 2; mctx.strokeRect(camX / T * mw / W, camY / T * mh / H, vw / T * mw / W, vh / T * mh / H);
+  if (SAVE.job === 'mail') G.buildings.forEach(b => { if (b.t === 'mailbox' && (G.s.bag || []).includes(b.num)) { mctx.fillStyle = '#ff3bd4'; mctx.beginPath(); mctx.arc((b.x + .5) * mw / W, (b.y + .5) * mh / H, 3.5, 0, 7); mctx.fill(); } });
   for (const key in G.things) { const th = G.things[key]; if ((th.k === 'tree' && th.fire) || th.k === 'lost') { const [x, y] = key.split(',').map(Number); mctx.fillStyle = th.fire ? '#ff5a1f' : '#ff3bd4'; mctx.beginPath(); mctx.arc((x + .5) * mw / W, (y + .5) * mh / H, 3.5, 0, 7); mctx.fill(); } }
   mctx.fillStyle = '#ffd84a'; mctx.beginPath(); mctx.arc(G.px * mw / W, G.py * mh / H, 4, 0, 7); mctx.fill();
 }
@@ -735,8 +764,9 @@ function ui() {
   if (job === 'chef') pills.push(['🍅', 'Tomatoes', s.tomato || 0], ['🍽️', 'Meals served', s.served || 0]);
   if (job === 'doctor') pills.push(['🌿', 'Herbs', s.herb || 0], ['😊', 'Patients helped', s.served || 0]);
   if (job === 'trader') { stocksInit(); pills.push(['📊', 'Shares', STOCKS.reduce((a, x) => a + G.stocks[x.id].own, 0)]); }
-  if (job === 'president') pills.push(['😊', 'Happy people', s.served || 0]);
+  if (isLeader(job)) pills.push(['😊', 'Happy people', s.served || 0]);
   if (job === 'mom' || job === 'dad') pills.push(['🍎', 'Apples', s.apple || 0], ['❤️', 'Times you helped', s.served || 0], ['🧒', 'Kids', G.kids.length]);
+  if (job === 'mail') pills.push(['✉️', 'Letters waiting', (G.mail || []).length], ['👜', 'In your bag', (s.bag || []).length ? (s.bag || []).map(q => '#' + q).join(' ') : 0], ['📬', 'Delivered', s.served || 0]);
   if (job === 'online') pills.push(['🧸', 'Teddy bears', s.toy || 0], ['⚽', 'Balls', s.ball || 0], ['📘', 'Books', s.book || 0], ['🛒', 'Orders', (G.orders || []).length], ['🚚', 'Shipped', s.served || 0]);
   if (job === 'judge') pills.push(['⚖️', 'Cases decided', s.served || 0]);
   if (job === 'lawyer') pills.push(['🏆', 'Cases won', s.served || 0], ['🤲', 'Carrying', s.carry ? s.carry.e : '–']);
@@ -751,8 +781,9 @@ function ui() {
   else if (job === 'chef') goal = G.kids.length ? `<b>Cook!</b> Grow tomatoes 🍅 in your gardens, then walk up to a customer and press A to serve what they want. 🥗 needs 1 tomato, 🍝 2, 🍕 3.` : `<b>Your restaurant is built!</b> Build a tomato garden 🍅 and tables 🪑. Each table brings a hungry customer.`;
   else if (job === 'doctor') goal = G.kids.length ? `<b>Help patients!</b> Grow herbs 🌿, then walk up to a sick person, press A and pick what they need.` : `<b>Your hospital is built!</b> Build an herb garden 🌿 and beds 🛏️. Each bed brings a patient.`;
   else if (job === 'trader') goal = `<b>Trade!</b> Walk to your office and press A to open the stock market. Buy shares when the price is low and sell when it goes up. Computers 💻 earn extra coins.`;
-  else if (job === 'president') goal = G.kids.length ? `<b>Make your people happy!</b> Talk to people to hear their wish, build it (park 🌳, library 📚, fountain ⛲, pool 🏊), then talk to them again.` : `<b>Your town hall is built!</b> Build town benches 🪑. Each one brings a person with a wish for the town.`;
+  else if (isLeader(job)) goal = G.kids.length ? `<b>Make your people happy!</b> Talk to people to hear their wish, build it (park 🌳, library 📚, fountain ⛲, pool 🏊), then talk to them again.` : `<b>Your town hall is built!</b> Build town benches 🪑. Each one brings a person with a wish for the town.`;
   else if (job === 'mom' || job === 'dad') goal = G.kids.length ? `<b>Take care of your kids!</b> Look above each kid: 🍎 hungry, 😴 sleepy, ⚽ wants to play, 🤗 wants a hug. Walk up and press A. Pick apples from your apple tree for hungry kids.` : `<b>Your home is built!</b> Build a kid's bed 🛏️ (each one brings a kid) and an apple tree 🍎.`;
+  else if (job === 'mail') goal = `<b>Deliver the mail!</b> Build house mailboxes 📫 around the world. Pick up letters at the post office, then walk to the right house number and press A. Pink dots on the little map show where your letters go.`;
   else if (job === 'online') goal = `<b>Run your online shop!</b> Build a toy maker 🧸, ball maker ⚽ and book maker 📘. Pick up what they make, then press A at your warehouse to ship orders to customers.`;
   else if (job === 'judge') goal = G.kids.length ? `<b>Court is open!</b> Walk up to someone and press A to hear their case. Read the clues and pick what's fair.` : `<b>Your courthouse is built!</b> Build court benches 🪑. Each one brings a new case.`;
   else if (job === 'lawyer') goal = G.kids.length ? `<b>Help your clients!</b> Talk to a client, find the proof they need (pink dots on the little map), pick it up and bring it back to win the case.` : `<b>Your law office is built!</b> Build client chairs 🗃️. Each one brings a client who needs proof.`;
@@ -781,7 +812,7 @@ function loop(t) {
 
 /* ---------- job picker ---------- */
 $('jobs').innerHTML = Object.keys(JOBS).map(k => { const j = JOBS[k], w = SAVE.worlds[k];
-  return `<button class="job" type="button" data-job="${k}"${j.soon ? ' disabled' : ''}><span class="e">${j.e}</span><b>${j.n}</b>${j.start ? '<small style="color:#2f9e57;font-weight:800">(You should start with this)</small>' : ''}<small>${j.blurb}${w ? '<br>Keep playing your saved world' : ''}</small></button>`; }).join('');
+  return `<button class="job" type="button" data-job="${k}"${j.soon ? ' disabled' : ''}><span class="e">${j.e}</span><b>${j.n}</b>${j.start ? '<small style="color:#2f9e57;font-weight:800">(You should start with this)</small>' : ''}${j.note ? '<small style="color:#2f9e57;font-weight:800">' + j.note + '</small>' : ''}<small>${j.blurb}${w ? '<br>Keep playing your saved world' : ''}</small></button>`; }).join('');
 $('jobs').addEventListener('click', e => { const k = e.target.closest('[data-job]')?.dataset.job; if (k && !JOBS[k].soon) { startJob(k); resize(); } });
 $('change').addEventListener('click', () => { save(); Object.keys(keys).forEach(k => keys[k] = 0); $('pick').hidden = false; });
 if (SAVE.job && SAVE.worlds[SAVE.job]) { G = SAVE.worlds[SAVE.job]; $('pick').hidden = true; ui(); }
