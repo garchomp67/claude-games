@@ -6484,11 +6484,12 @@ Object.assign(acts, TECH_ACTS);
 /*TECH-END*/
 /*VOICE-START*/
 /* ---------- 🎙️ My voice: record yourself once, and math talks in your voice ---------- */
-const MV_CHEERS = [['go', "Let's do math!"], ['right', 'Great job!'], ['right2', "That's right!"], ['wrong', 'Oops, try again!'], ['done', 'You finished all your math!'], ['perfect', 'All correct! So good!'], ['yes', 'Right!'], ['no', 'Wrong!']];
+const MV_CHEERS = [['go', "Let's do math!"], ['right', 'Great job!'], ['right2', "That's right!"], ['wrong', 'Oops, try again!'], ['done', 'You finished all your math!'], ['perfect', 'All correct! So good!'], ['yes', 'Right!'], ['no', 'Wrong!'], ['allwrong', 'Try better next time!']];
 const MV_NUMS = [...Array(145).keys()].map(n => [String(n), String(n)]).concat([200, 300, 400, 500, 600, 700, 800, 900, 1000].map(n => [String(n), String(n)]));
 const MV_WORDS = [['plus', 'plus'], ['minus', 'minus'], ['times', 'times'], ['divided', 'divided by'], ['equals', 'equals']];
 const MV_LIST = [...MV_CHEERS, ...MV_WORDS, ...MV_NUMS];
 const MV_TR = {   // the cheers in every app language (the person voice says these when the app is not in English)
+  allwrong:{ es:'¡La próxima vez lo harás mejor!', fr:'Tu feras mieux la prochaine fois !', zh:'下次加油！', ja:'つぎは もっと がんばろう！', pt:'Da próxima vez você vai melhor!', de:'Nächstes Mal klappt es besser!', it:'La prossima volta andrà meglio!', ko:'다음엔 더 잘하자!', tw:'下次加油！' },
   yes:{ es:'¡Correcto!', fr:'Juste !', zh:'对！', ja:'せいかい！', pt:'Certo!', de:'Richtig!', it:'Giusto!', ko:'맞아!', tw:'對！' },
   no:{ es:'¡Incorrecto!', fr:'Faux !', zh:'错！', ja:'ちがうよ！', pt:'Errado!', de:'Falsch!', it:'Sbagliato!', ko:'틀렸어!', tw:'錯！' },
   go:{ es:'¡Vamos a hacer mate!', fr:'Allez, on fait des maths !', zh:'我们来做数学吧！', ja:'さんすうを しよう！', pt:'Vamos fazer mate!', de:'Los geht’s mit Mathe!', it:'Facciamo mate!', ko:'수학 하자!', tw:'我們來做數學吧！' },
@@ -6577,7 +6578,7 @@ document.addEventListener('submit', e => {
   if (e.target.id !== 'answer-form') return;
   setTimeout(() => { const a = S.assignments.find(x => x.id === ui.work); if (!a || !ui.fb) return; const ok = a.results[ui.fb.i];
     const rw = ok ? 'yes' : 'no', keys = [mvHas(rw) || curLang() !== 'en' ? rw : ok ? 'right' : 'wrong'];   // just "Right!" or "Wrong!"
-    if (a.results.length === a.problems.length) keys.push(a.results.every(Boolean) ? 'perfect' : 'done');
+    if (a.results.length === a.problems.length) keys.push(a.results.every(Boolean) ? 'perfect' : !a.results.some(Boolean) && (mvHas('allwrong') || curLang() !== 'en') ? 'allwrong' : 'done');
     mvSay(keys); }, 30);
 }, true);
 document.addEventListener('click', e => { if (e.target.closest('[data-act="open-work"]')) setTimeout(() => mvSay(['go']), 100); }, true);
@@ -6727,7 +6728,7 @@ rvBanner = function (kid) { return (ui.free ? freeView() : ui.rec ? recView() : 
 /*SAY-START*/
 /* ---------- 🎙️ What I need to say: every section shows the words to record, and then plays my voice there ---------- */
 const SAY = {
-  math:['Math', [['yes', 'Right!'], ['no', 'Wrong!']]],
+  math:['Math', [['yes', 'Right!'], ['no', 'Wrong!'], ['allwrong', 'Try better next time!']]],
   choice:['Choice Time', [['choice-hi', "It's Choice Time! Pick something fun."], ['choice-play', "Let's play!"], ['choice-bye', 'Great playing!']]],
   grown:['Grown-ups', [['grown-hi', 'Hi grown-ups! Here is how we are doing.'], ['grown-sent', 'Sent! Thank you.'], ['grown-redo', 'Please do it again.']]],
   tasks:['Assignments', [['tasks-hi', 'Here are my assignments.'], ['tasks-done', 'I finished my assignment!'], ['tasks-redo', 'I need to redo this one.']]],
