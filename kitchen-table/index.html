@@ -383,7 +383,7 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .mu-mine{border:3px dashed #5f3dc4;border-radius:20px;padding:14px;margin:12px 0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.mu-mine h2{margin:0}.mu-mine .list{width:100%}
 .mu-add{width:100%;display:flex;flex-direction:column;gap:10px}.mu-add textarea{font:inherit;font-size:1.1rem;padding:10px;border-radius:12px;border:2px solid var(--line,#ccd);width:100%;box-sizing:border-box}
 .mp-stage{display:flex;flex-direction:column;gap:12px;align-items:stretch}
-.mp-robot{display:flex;gap:12px;align-items:center}.mp-bot{font-size:3.4rem}.mp-bot.sing{animation:botbob .5s ease-in-out infinite alternate}@keyframes botbob{to{transform:translateY(-6px) rotate(6deg)}}
+.mp-robot{display:flex;gap:12px;align-items:center}.mp-bot{position:relative}.mp-mic{position:absolute;right:-14px;bottom:-4px;font-size:2rem;transform:rotate(-25deg)}.mp-bot.mic.sing .mp-mic{animation:micbob .3s ease-in-out infinite alternate}@keyframes micbob{to{transform:rotate(-10deg) translateY(-4px)}}.mp-bot{font-size:3.4rem}.mp-bot.sing{animation:botbob .5s ease-in-out infinite alternate}@keyframes botbob{to{transform:translateY(-6px) rotate(6deg)}}
 .mp-next{align-self:center;width:96px;height:96px;border-radius:50%;background:var(--k);color:#fff;font:700 3rem var(--f-display,system-ui);display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.2)}
 .mp-strip{display:flex;gap:4px;overflow-x:auto;padding:4px}.mp-strip span{flex:none;min-width:30px;text-align:center;border-radius:8px;padding:4px 6px;border:2px solid var(--k);color:var(--k);font-weight:700}
 .mp-strip span.ok{background:var(--k);color:#fff;opacity:.55}.mp-strip span.cur{background:var(--k);color:#fff;transform:scale(1.2)}
@@ -427,6 +427,19 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .bt-sum{text-align:center;font:700 2rem ui-monospace,monospace;margin:10px 0}.dc-rows{display:flex;flex-direction:column;gap:10px}.dc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dc-row select{font:inherit;font-size:1.1rem;padding:6px}
 .en-list{display:flex;flex-direction:column;gap:6px}.en-row{display:grid;grid-template-columns:40px 50px 1fr;gap:8px;align-items:center;font-size:1.2rem}.en-row code{font-size:1.2rem;letter-spacing:2px;color:#5f3dc4}
 .tl-choices{display:flex;flex-direction:column;gap:8px;max-width:520px}.tl-choices .right{background:#d3f9d8;border-color:#2f9e44}.tl-choices .wrong{background:#ffe3e3;border-color:#e03131}
+
+.pg-wrap{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;justify-content:center}.pg-wrap .mp-sheet{flex:1 1 320px}
+.pg-side{display:flex;flex-direction:column;gap:8px;align-items:center;width:120px}
+.pg-strip{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;padding:4px}
+.pg-thumb{position:relative;width:104px;border:3px solid #dee2e6;border-radius:10px;background:#fff;line-height:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.pg-thumb img{width:100%;border-radius:7px;pointer-events:none}.pg-thumb.sel{border-color:#7048e8;box-shadow:0 0 0 3px rgba(112,72,232,.25)}
+.pg-thumb.pg-over{border-color:#f08c00;border-style:dashed}.pg-thumb.pg-lift{opacity:.35}
+.pg-num,.pg-badge{position:absolute;top:-8px;left:-8px;min-width:26px;height:26px;border-radius:50%;background:#7048e8;color:#fff;font:700 14px/26px system-ui;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.25);pointer-events:none}
+.pg-badge{top:6px;left:6px;min-width:34px;height:34px;font-size:18px;line-height:34px}
+.pg-x{position:absolute;top:-8px;right:-8px;width:26px;height:26px;min-width:0;padding:0;border-radius:50%;font-size:12px;line-height:22px;background:#fff}
+.pg-ghost{position:fixed;z-index:90;pointer-events:none;opacity:.9;transform:rotate(-3deg) scale(1.05);box-shadow:0 10px 22px rgba(0,0,0,.3)}
+.pg-add{width:104px;border:3px dashed #7048e8;border-radius:10px;padding:10px 4px;color:#5f3dc4;background:#f3f0ff;font-weight:700;line-height:1.3}
+@media (max-width:700px){.pg-side{width:100%}.pg-strip{flex-direction:row;max-height:none;overflow-x:auto}.pg-thumb,.pg-add{width:84px;flex:none}}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -5485,7 +5498,7 @@ const INSTRUMENTS = [
   { id:'ukulele', name:'Ukulele', icon:'🎸', tip:'Pluck each note the robot shows.' },
   { id:'guitar', name:'Guitar', icon:'🎸', tip:'Pluck each note the robot shows.' },
   { id:'violin', name:'Violin', icon:'🎻', tip:'Play each note the robot shows. Nice long bows!' },
-  { id:'singing', name:'Singing', icon:'🎤', tip:'Listen to the robot, then sing each note.' },
+  { id:'singing', name:'Singing', icon:'🎤', tip:'Robo sings each note, "da!" Listen, then sing it back.' },
 ];
 const BAND_SONGS = [
   { id:'jingle', name:'Jingle Bells', n:'E E Eh E E Eh E G Cd De Ew F F Fd Fe F E E Ee Ee E D D E Dh Gh E E Eh E E Eh E G Cd De Ew F F Fd Fe F E E Ee Ee G G F D Cw' },
@@ -5531,8 +5544,22 @@ function keyboardHtml(hi) {
   return `<div class="mk-board">${whites.map(m => `<button class="mk-w ${m === hi ? 'hi' : ''}" data-act="mk" data-id="${m}" style="--k:${NOTE_COL[m % 12]}"><span>${noteName(m)}</span></button>`).join('')}
     ${blacks.map(m => { const left = whites.indexOf(m - 1) * W + W * .68; return `<button class="mk-b ${m === hi ? 'hi' : ''}" data-act="mk" data-id="${m}" style="left:${left}%;width:${W * .64}%"></button>`; }).join('')}</div>`;
 }
-function songById(kid, src, id) { if (src === 'mine') { const s = (S.mySongs?.[kid] || []).find(x => x.id === id); return s && { id:s.id, name:s.name, n:s.notes, mine:true, img:s.img, marks:s.marks }; } return BAND_SONGS.find(s => s.id === id); }
+const songPages = s => s.pages?.length ? s.pages : s.img ? [{ img:s.img, marks:s.marks || [] }] : [];
+function songById(kid, src, id) { if (src === 'mine') { const s = (S.mySongs?.[kid] || []).find(x => x.id === id); if (!s) return null; const pages = songPages(s);
+  return { id:s.id, name:s.name, n:s.notes, mine:true, pages, img:pages.length ? pages[0].img : '', marks:pages.length ? pages.flatMap((pg, pi) => (pg.marks || []).map(m => [m[0], m[1], pi])) : null }; } return BAND_SONGS.find(s => s.id === id); }
 
+// Robo's singing voice: a buzzy robot "da" shaped like an "ah" sound
+function singTone(midi, secs = .5) {
+  const c = musCtx(); if (!c) return; const t = c.currentTime, f = 440 * Math.pow(2, (midi - 69) / 12), d = Math.max(.22, secs);
+  const o = c.createOscillator(), sq = c.createOscillator(), vib = c.createOscillator(), vg = c.createGain(), mix = c.createGain(), out = c.createGain();
+  o.type = 'sawtooth'; sq.type = 'square'; o.frequency.value = f; sq.frequency.value = f; vib.frequency.value = 5.5; vg.gain.value = f * .012;
+  vib.connect(vg); vg.connect(o.frequency); vg.connect(sq.frequency);
+  const sqg = c.createGain(); sqg.gain.value = .35; o.connect(mix); sq.connect(sqg).connect(mix);
+  [[750, 6, 1], [1150, 8, .6], [2600, 10, .25]].forEach(([fr, q, g]) => { const bp = c.createBiquadFilter(), bg = c.createGain(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(fr * .55, t); bp.frequency.linearRampToValueAtTime(fr, t + .05); bp.Q.value = q; bg.gain.value = g; mix.connect(bp).connect(bg).connect(out); });
+  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.55, t + .02); out.gain.setValueAtTime(.55, t + d * .75); out.gain.exponentialRampToValueAtTime(.001, t + d);
+  out.connect(c.destination); [o, sq, vib].forEach(x => { x.start(t); x.stop(t + d + .05); });
+}
+const mpTone = (midi, secs) => (ui.mp?.inst === 'singing' ? singTone : playTone)(midi, secs);
 let mpTimer = null;
 function mpStop() { clearTimeout(mpTimer); mpTimer = null; if (ui.mp) ui.mp.listening = false; }
 const songLen = song => song.marks?.length || parseNotes(song.n).filter(n => !n.rest).length;
@@ -5541,11 +5568,12 @@ function mpView(kid) {
   const mp = ui.mp, song = songById(kid.id, mp.src, mp.song), inst = instById(mp.inst) || INSTRUMENTS[0];
   if (!song || !songLen(song)) { ui.mp = null; return musicHome(kid); }
   const len = songLen(song), notes = parseNotes(song.n).filter(n => !n.rest), i = Math.min(mp.i, len), cur = notes[i], done = i >= len, sound = notes.length > 0;
-  const mk = song.marks?.[Math.min(i, len - 1)];
-  const sheet = song.img ? `<div class="mp-sheet"><img src="${song.img}" alt="My playing sheet"><span id="mp-ring" class="mp-ring" style="left:${mk ? mk[0] : 0}%;top:${mk ? mk[1] : 0}%;${done || !mk ? 'display:none' : ''}"></span></div>` : '';
+  const mk = song.marks?.[Math.min(i, len - 1)], pg = mk ? mk[2] || 0 : 0, pages = song.pages || [];
+  const sheet = song.img ? `<div class="pg-wrap"><div class="mp-sheet"><img id="mp-img" src="${pages[pg]?.img || song.img}" alt="My playing sheet"><span id="mp-ring" class="mp-ring" style="left:${mk ? mk[0] : 0}%;top:${mk ? mk[1] : 0}%;${done || !mk ? 'display:none' : ''}"></span></div>
+      ${pages.length > 1 ? `<div class="pg-strip">${pages.map((p, k) => `<div class="pg-thumb ${k === pg ? 'sel' : ''}"><img src="${p.img}" alt=""><span class="pg-num">${k + 1}</span></div>`).join('')}</div>` : ''}</div>` : '';
   return `<div class="row between"><button class="ghost" data-act="mp-close">← Music</button><span class="small muted">${inst.icon} ${esc(inst.name)}</span></div>
     <div class="mp-stage">
-      <div class="mp-robot"><div class="mp-bot ${mp.listening ? 'sing' : ''}">🤖</div><div class="bubble"><b>${esc(song.name)}</b><br>
+      <div class="mp-robot"><div class="mp-bot ${mp.listening ? 'sing' : ''} ${mp.inst === 'singing' ? 'mic' : ''}">🤖${mp.inst === 'singing' ? '<span class="mp-mic">🎤</span>' : ''}</div><div class="bubble"><b>${esc(song.name)}</b><br>
         <span id="mp-say">${done ? `🎉 You played the whole song${mp.miss ? ` with ${mp.miss} oops` : ''}! ${mp.counted ? 'Practice counted for today.' : ''}` : mp.listening ? 'Listen to me play it first…' : song.img ? `Play the note in the <b style="color:#7048e8">purple circle</b>, then tap <b>Next note</b>. Note ${i + 1} of ${len}.` : i === 0 ? `${esc(inst.tip)} Tap <b>Listen</b> to hear it, or start with the first note.` : 'Next note! You can do it.'}</span></div></div>
       ${sheet}
       ${done || !cur ? '' : `<div class="mp-next" id="mp-next" style="--k:${NOTE_COL[cur.midi % 12]}">${noteName(cur.midi)}</div>`}
@@ -5555,7 +5583,7 @@ function mpView(kid) {
       <div class="row" style="justify-content:center">
         ${sound ? `<button data-act="mp-listen">${mp.listening ? '⏹ Stop' : '🔊 Listen'}</button>` : ''}
         ${!done && i > 0 && song.img ? `<button data-act="mp-back">◀ Back</button>` : ''}
-        ${done ? `<button class="primary big" data-act="mp-again">🔁 Play it again</button>` : `<button class="primary big" data-act="mp-real">${song.img ? 'Next note ▶' : `🤖 I played it on my ${esc(inst.name.toLowerCase())}, next note`}</button>`}
+        ${done ? `<button class="primary big" data-act="mp-again">🔁 Play it again</button>` : `<button class="primary big" data-act="mp-real">${song.img ? 'Next note ▶' : (mp.inst === 'singing' ? '🎤 I sang it, next note' : `🤖 I played it on my ${esc(inst.name.toLowerCase())}, next note`)}</button>`}
       </div></div>`;
 }
 function mpFinish(kid) {
@@ -5579,10 +5607,12 @@ function mpListen(kid) {
   const step = () => {
     if (!ui.mp || !ui.mp.listening) return; if (k >= all.length) { mpStop(); render(); return; }
     const n = all[k++];
-    if (!n.rest) { playTone(n.midi, n.b * beat * .95); document.querySelectorAll('.mk-board .hi').forEach(x => x.classList.remove('hi'));
+    if (!n.rest) { mpTone(n.midi, n.b * beat * .95); const say = document.getElementById('mp-say'); if (say && ui.mp?.inst === 'singing') say.textContent = '🎵 ' + Array(Math.min(shown + 1, 8)).fill('da').join(' ') + '…'; document.querySelectorAll('.mk-board .hi').forEach(x => x.classList.remove('hi'));
       const key = document.querySelector(`.mk-board [data-id="${n.midi}"]`); key?.classList.add('hi');
       const chips = document.querySelectorAll('#mp-strip span'); chips.forEach((c, j) => c.classList.toggle('cur', j === shown)); chips[shown]?.scrollIntoView({ block:'nearest', inline:'center' });
-      const ring = document.getElementById('mp-ring'), m = song.marks?.[shown]; if (ring && m) { ring.style.display = ''; ring.style.left = m[0] + '%'; ring.style.top = m[1] + '%'; }
+      const ring = document.getElementById('mp-ring'), m = song.marks?.[shown]; if (ring && m) { ring.style.display = ''; ring.style.left = m[0] + '%'; ring.style.top = m[1] + '%';
+        const im = document.getElementById('mp-img'), pgi = song.pages?.[m[2] || 0]; if (im && pgi && im.getAttribute('src') !== pgi.img) im.src = pgi.img;
+        document.querySelectorAll('.pg-strip .pg-thumb').forEach((t, k) => t.classList.toggle('sel', k === (m[2] || 0))); }
       shown++; }
     mpTimer = setTimeout(step, n.b * beat * 1000);
   };
@@ -5600,23 +5630,25 @@ function musicHome(kid) {
       ${p.sec >= BAND_SONGS.length ? `<div class="fb ok">🏆 You finished all ${BAND_SONGS.length} sections on ${esc(inst.name)}!</div>` : ''}</div>
     </div>`; }).join('');
   const mySongs = `<section class="mu-mine"><h2>📄 My own songs</h2><p class="small muted">Got a song you love that is not here? Put in your own playing sheet and the robot will help you play it.</p>
-      ${mine.length ? `<div class="list">${mine.map(s => `<div class="item">${s.img ? `<img class="mu-thumb" src="${s.img}" alt="">` : ''}<div class="item-main"><h3>${esc(s.name)}</h3><span class="small muted">${s.marks?.length || parseNotes(s.notes).filter(n => !n.rest).length} notes</span></div>
-        <div class="row">${(insts.length ? insts : ['piano']).map(id => `<button class="primary" data-act="mp-open" data-id="mine:${id}:${s.id}">${instById(id).icon} Play</button>`).join('')}<button class="ghost danger" data-act="my-del" data-id="${s.id}">${ui.confirm === s.id ? 'Delete?' : '✕'}</button></div></div>`).join('')}</div>` : ''}
+      ${mine.length ? `<div class="list">${mine.map(s => { const pgs = songPages(s), nm = pgs.reduce((t, p) => t + (p.marks || []).length, 0); return `<div class="item">${pgs.length ? `<img class="mu-thumb" src="${pgs[0].img}" alt="">` : ''}<div class="item-main"><h3>${esc(s.name)}</h3><span class="small muted">${nm || parseNotes(s.notes).filter(n => !n.rest).length} notes${pgs.length > 1 ? ` · ${pgs.length} pages` : ''}</span></div>
+        <div class="row">${(insts.length ? insts : ['piano']).map(id => `<button class="primary" data-act="mp-open" data-id="mine:${id}:${s.id}">${instById(id).icon} Play</button>`).join('')}<button class="ghost danger" data-act="my-del" data-id="${s.id}">${ui.confirm === s.id ? 'Delete?' : '✕'}</button></div></div>`; }).join('')}</div>` : ''}
       ${ui.addSong ? addSongView() : `<button class="primary big" data-act="add-song">➕ Put in my own playing sheet</button>`}</section>`;
   return `${insts.length ? `<p class="muted">Practice ${insts.length > 1 ? 'each instrument' : 'your instrument'} every day to open Choice Time. 🤖 Robo will help you!</p>${instHtml}`
     : `<div class="empty">🎵 Ask a grown-up to pick your instruments in <b>Grown-ups</b>. Until then you can play your own songs on the piano below.</div>`}${mySongs}`;
 }
 function addSongView() {
-  const a = ui.addSong;
+  const a = ui.addSong, pages = a.pages || [], cur = Math.min(a.cur || 0, pages.length - 1), P = pages[cur], total = pages.reduce((t, p) => t + p.marks.length, 0);
   return `<div class="mu-add"><label class="field">Song name<input id="as-name" maxlength="40" placeholder="e.g. Hello Hello" value="${esc(a.name || '')}"></label>
-    ${a.img ? `<b>👆 Tap each note on your sheet, in order. (${(a.marks || []).length} so far)</b>
-      <div class="mp-sheet mark" id="as-sheet"><img src="${a.img}" alt="My playing sheet" draggable="false">${(a.marks || []).map((m, k) => `<span class="mp-dot" style="left:${m[0]}%;top:${m[1]}%">${k + 1}</span>`).join('')}</div>
-      <div class="row"><button data-act="as-undo" ${(a.marks || []).length ? '' : 'disabled'}>↩ Undo</button><button class="ghost" data-act="as-clear">Clear dots</button><button class="ghost" data-act="scan-sheet">📷 New picture</button></div>
+    ${pages.length ? `<b>👆 Page ${cur + 1}: tap each note, in order. (${P.marks.length} on this page, ${total} in all)</b>
+      <div class="pg-wrap"><div class="mp-sheet mark" id="as-sheet"><img src="${P.img}" alt="My playing sheet" draggable="false">${P.marks.map((m, k) => `<span class="mp-dot" style="left:${m[0]}%;top:${m[1]}%">${k + 1}</span>`).join('')}<span class="pg-badge">${cur + 1}</span></div>
+        <div class="pg-side"><div class="pg-strip" id="pg-strip">${pages.map((p, k) => `<div class="pg-thumb ${k === cur ? 'sel' : ''}" data-pg="${k}"><img src="${p.img}" alt="Page ${k + 1}" draggable="false"><span class="pg-num">${k + 1}</span><button class="pg-x" data-act="as-del-page" data-id="${k}" aria-label="Remove page ${k + 1}">✕</button></div>`).join('')}</div>
+          <button class="pg-add" data-act="scan-sheet">📷 ➕<br>Add a page</button>
+          ${pages.length > 1 ? '<span class="small muted">Wrong order? Drag the pages to move them.</span>' : ''}</div></div>
+      <div class="row"><button data-act="as-undo" ${P.marks.length ? '' : 'disabled'}>↩ Undo</button><button class="ghost" data-act="as-clear">Clear dots on this page</button></div>
       <div class="row">${a.canRead ? `<button data-act="read-sheet" ${a.busy ? 'disabled' : ''}>🤖 Robo, read the notes so you can play the sounds</button>` : ''}<span class="small muted">${a.busy ? 'Robo is reading your sheet…' : a.notes ? `🔊 Robo knows ${parseNotes(a.notes).filter(n => !n.rest).length} notes and will play them.` : a.canRead ? 'Optional. Without it there is no sound, but the purple circle still shows where you are.' : ''}</span></div>`
     : `<div class="row"><button class="primary big" data-act="scan-sheet">📷 Take a picture of my sheet</button></div>`}
-    <input type="file" id="as-file" accept="image/*" capture="environment" hidden>
     ${a.msg ? `<div class="fb ${a.err ? 'bad' : 'ok'}">${esc(a.msg)}</div>` : ''}
-    <details ${a.img ? '' : ''}><summary class="small">No picture? Type the letters instead</summary>
+    <details><summary class="small">No picture? Type the letters instead</summary>
       <textarea id="as-notes" rows="3" placeholder="Like: E D C D E E E">${esc(a.notes || '')}</textarea>
       <p class="small muted">Letters A to G with spaces. Add # for sharp, a number for high or low (C5 is high C), h for a long note, e for a quick one.</p></details>
     <div class="row"><button class="primary" data-act="save-song">Save my song</button><button class="ghost" data-act="add-song-x">Cancel</button></div></div>`;
@@ -5625,33 +5657,56 @@ const keepSongForm = () => { if (!ui.addSong) return; const n = document.getElem
 let sampleP = null; const getSample = () => sampleP ||= (window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null));
 function shrinkPhoto(file) {   // keep the picture small so it fits in the app's memory
   return new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image();
-    im.onload = () => { const k = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .62)); };
+    im.onload = () => { const k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .6)); };
     im.onerror = () => { URL.revokeObjectURL(u); no(new Error('img')); }; im.src = u; });
+}
+// one file picker that lives outside the page, so redrawing the page can't throw the picture away
+function sheetPicker() {
+  let f = document.getElementById('as-file-keep'); if (f) return f;
+  f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'as-file-keep'; f.multiple = true; f.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+  f.addEventListener('change', async () => { const files = [...(f.files || [])]; f.value = ''; if (!files.length || !ui.addSong) return; keepSongForm(); for (const file of files) await gotPhoto(file); });
+  document.body.appendChild(f); return f;
 }
 async function gotPhoto(file) {
   const a = ui.addSong; if (!a || !file) return;
-  try { a.img = await shrinkPhoto(file); a.marks = []; a.msg = 'Got it! Now tap each note on your sheet, in order.'; a.err = false; } catch (e) { a.err = true; a.msg = 'That picture did not work. Try again.'; }
+  try { const img = await shrinkPhoto(file); (a.pages ||= []).push({ img, marks:[] }); a.cur = a.pages.length - 1;
+    a.msg = a.pages.length === 1 ? 'Got it! Now tap each note on your sheet, in order.' : `Page ${a.pages.length} added! Tap its notes, in order.`; a.err = false; }
+  catch (e) { a.err = true; a.msg = 'That picture did not work. Try again.'; }
   a.canRead = !!(await getSample()); render();
 }
 async function readSheet() {
-  const a = ui.addSong; if (!a?.img) return; a.busy = true; a.msg = ''; a.err = false; render();
+  const a = ui.addSong; if (!a?.pages?.length) return; a.busy = true; a.msg = ''; a.err = false; render();
   try {
     const sample = await getSample(); if (!sample) throw new Error('none');
-    const blob = await (await fetch(a.img)).blob();
-    const out = await sample.json(`A child took this photo of a music sheet (or a hand-written song) to practice it. Read the melody notes in order.
-Return JSON {"title": string, "notes": string}. "notes" is the melody as space-separated tokens: a letter A-G, then # or b if needed, then the octave number (middle C is C4), then a length letter: w (whole), h (half), q (quarter), e (eighth), d (dotted quarter). Do not include rests. Example: "E4q D4q C4h". Only the main melody, at most 120 notes. If you cannot read any notes, return {"title":"","notes":""}.`, { images:[blob], modelTier:'default' });
+    const blobs = await Promise.all(a.pages.map(async p => (await fetch(p.img)).blob()));
+    const out = await sample.json(`A child took ${blobs.length > 1 ? `${blobs.length} photos (pages in order)` : 'this photo'} of a music sheet (or a hand-written song) to practice it. Read the melody notes in order${blobs.length > 1 ? ', page 1 first' : ''}.
+Return JSON {"title": string, "notes": string}. "notes" is the melody as space-separated tokens: a letter A-G, then # or b if needed, then the octave number (middle C is C4), then a length letter: w (whole), h (half), q (quarter), e (eighth), d (dotted quarter). Do not include rests. Example: "E4q D4q C4h". Only the main melody, at most 200 notes. If you cannot read any notes, return {"title":"","notes":""}.`, { images:blobs, modelTier:'default' });
     const notes = String(out?.notes || '').replace(/\bR\S*/g, '').replace(/([A-G][#b]?)4([whqed])/g, '$1$2').replace(/([A-G][#b]?)4(?=\s|$)/g, '$1').replace(/\s+/g, ' ').trim();
     if (!parseNotes(notes).length) throw new Error('empty');
     a.notes = notes; if (!a.name && out.title) a.name = String(out.title).slice(0, 40);
-    const n = parseNotes(notes).length, m = (a.marks || []).length;
+    const n = parseNotes(notes).length, m = a.pages.reduce((t, p) => t + p.marks.length, 0);
     a.msg = m && m !== n ? `Robo found ${n} notes but you tapped ${m}. That's okay, the sounds might not match every dot.` : `Robo read ${n} notes!`;
   } catch (e) { a.err = true; a.msg = e?.message === 'empty' ? 'Robo could not read notes in that picture. You can still practice with the purple circle.' : 'Robo could not read it right now. You can still practice with the purple circle.'; }
   a.busy = false; render();
 }
-document.addEventListener('click', e => { const sh = e.target.closest('#as-sheet'); if (!sh || !ui.addSong) return; keepSongForm();
-  const r = sh.getBoundingClientRect(); (ui.addSong.marks ||= []).push([+((e.clientX - r.left) / r.width * 100).toFixed(1), +((e.clientY - r.top) / r.height * 100).toFixed(1)]); ui.addSong.msg = ''; render(); });
-document.addEventListener('change', e => { if (e.target.id === 'as-file' && e.target.files?.[0]) { keepSongForm(); gotPhoto(e.target.files[0]); e.target.value = ''; } });
+document.addEventListener('click', e => { const sh = e.target.closest('#as-sheet'); if (!sh || !ui.addSong?.pages?.length) return; keepSongForm();
+  const a = ui.addSong, P = a.pages[Math.min(a.cur || 0, a.pages.length - 1)], r = sh.getBoundingClientRect();
+  P.marks.push([+((e.clientX - r.left) / r.width * 100).toFixed(1), +((e.clientY - r.top) / r.height * 100).toFixed(1)]); a.msg = ''; render(); });
+// drag pages to change their order (tap a page to work on it)
+let pgDrag = null;
+document.addEventListener('pointerdown', e => { const t = e.target.closest('#pg-strip .pg-thumb'); if (!t || e.target.closest('.pg-x') || !ui.addSong) return;
+  e.preventDefault(); keepSongForm(); const r = t.getBoundingClientRect(), ghost = t.cloneNode(true); ghost.classList.add('pg-ghost'); ghost.style.width = r.width + 'px'; ghost.style.left = r.left + 'px'; ghost.style.top = r.top + 'px'; document.body.appendChild(ghost);
+  pgDrag = { from:+t.dataset.pg, x:e.clientX, y:e.clientY, dx:e.clientX - r.left, dy:e.clientY - r.top, ghost, moved:false, to:+t.dataset.pg }; t.classList.add('pg-lift'); });
+document.addEventListener('pointermove', e => { if (!pgDrag) return; const d = pgDrag; if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) d.moved = true; if (!d.moved) return; e.preventDefault();
+  d.ghost.style.left = (e.clientX - d.dx) + 'px'; d.ghost.style.top = (e.clientY - d.dy) + 'px'; d.ghost.style.display = 'none';
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('#pg-strip .pg-thumb'); d.ghost.style.display = '';
+  document.querySelectorAll('#pg-strip .pg-thumb').forEach(x => x.classList.toggle('pg-over', x === over && +x.dataset.pg !== d.from)); if (over) d.to = +over.dataset.pg; }, { passive:false });
+const pgEnd = () => { if (!pgDrag) return; const d = pgDrag, a = ui.addSong; pgDrag = null; d.ghost.remove(); if (!a) return;
+  if (d.moved && d.to !== d.from) { const [pg] = a.pages.splice(d.from, 1); a.pages.splice(d.to, 0, pg); a.cur = d.to; a.msg = `Moved! That page is now page ${d.to + 1}.`; a.err = false; }
+  else if (!d.moved) { a.cur = d.from; a.msg = ''; }
+  render(); };
+document.addEventListener('pointerup', pgEnd); document.addEventListener('pointercancel', pgEnd);
 
 const AM_ACTS = {
   'cr-step': key => { const kid = ui.kid, c = craftByKey(key); if (!c) return; const p = craftProg(kid, key), today = dayISO(0);
@@ -5663,22 +5718,24 @@ const AM_ACTS = {
   'mp-close': () => { mpStop(); ui.mp = null; },
   'mp-listen': () => mpListen(ui.kid),
   'mp-again': () => { mpStop(); Object.assign(ui.mp, { i:0, miss:0, counted:false, passed:false }); },
-  'mp-real': () => { const mp = ui.mp; mpStop(); const n = songNote(songById(ui.kid, mp.src, mp.song), mp.i); if (n) playTone(n.midi, .45); mpAdvance(ui.kid); },
+  'mp-real': () => { const mp = ui.mp; mpStop(); const n = songNote(songById(ui.kid, mp.src, mp.song), mp.i); if (n) mpTone(n.midi, .5); mpAdvance(ui.kid); },
   'mp-back': () => { const mp = ui.mp; mpStop(); if (mp.i > 0) mp.i--; },
   'read-sheet': () => { keepSongForm(); readSheet(); },
-  'as-undo': () => { keepSongForm(); ui.addSong?.marks?.pop(); },
-  'as-clear': () => { keepSongForm(); if (ui.addSong) ui.addSong.marks = []; },
-  mk: m => { m = +m; playTone(m, .5); const mp = ui.mp; if (!mp || mp.listening) return; const n = parseNotes(songById(ui.kid, mp.src, mp.song).n).filter(x => !x.rest)[mp.i];
+  'as-undo': () => { keepSongForm(); const a = ui.addSong; a?.pages?.[a.cur || 0]?.marks.pop(); },
+  'as-clear': () => { keepSongForm(); const a = ui.addSong; const P = a?.pages?.[a.cur || 0]; if (P) P.marks = []; },
+  'as-del-page': k => { keepSongForm(); const a = ui.addSong; if (ui.confirm !== 'pg' + k) { ui.confirm = 'pg' + k; a.msg = `Tap ✕ again to remove page ${+k + 1}.`; a.err = false; return; } ui.confirm = null; a.pages.splice(+k, 1); a.cur = Math.max(0, Math.min(a.cur || 0, a.pages.length - 1)); a.msg = ''; },
+  mk: m => { m = +m; mpTone(m, .5); const mp = ui.mp; if (!mp || mp.listening) return; const n = parseNotes(songById(ui.kid, mp.src, mp.song).n).filter(x => !x.rest)[mp.i];
     if (!n) return; if (n.midi % 12 === m % 12) mpAdvance(ui.kid); else mp.miss++; },
   'add-song': () => { ui.addSong = { name:'', notes:'' }; },
   'add-song-x': () => { ui.addSong = null; },
-  'scan-sheet': () => { keepSongForm(); document.getElementById('as-file')?.click(); },
+  'scan-sheet': () => { keepSongForm(); sheetPicker().click(); },
   'save-song': () => { keepSongForm(); const a = ui.addSong; if (!a) return;
-    const hasPic = a.img && (a.marks || []).length, hasNotes = parseNotes(a.notes).filter(n => !n.rest).length;
-    if (!hasPic && !hasNotes) { a.err = true; a.msg = a.img ? 'Tap at least one note on your sheet first.' : 'Take a picture of your sheet first.'; return; }
-    const L = ((S.mySongs ||= {})[ui.kid] ||= []), song = { id:uid(), name:(a.name || '').trim() || 'My song', notes:(a.notes || '').trim(), img:hasPic ? a.img : '', marks:hasPic ? a.marks : null };
-    L.push(song); ui.addSong = null; logEvt(ui.kid, 'music', `Added my own song “${song.name}”`);
-    try { save(); localStorage.setItem('kitchen-table-v2', JSON.stringify(S)); } catch (e) { L.pop(); if (song.img) { song.img = ''; song.marks = null; } ui.addSong = Object.assign(a, { err:true, msg:'The picture is too big to keep. Try a closer picture of just the song.' }); }
+    const pages = (a.pages || []).filter(p => p.marks.length), hasNotes = parseNotes(a.notes).filter(n => !n.rest).length;
+    if (!pages.length && !hasNotes) { a.err = true; a.msg = a.pages?.length ? 'Tap at least one note on your sheet first.' : 'Take a picture of your sheet first.'; return; }
+    const L = ((S.mySongs ||= {})[ui.kid] ||= []), song = { id:uid(), name:(a.name || '').trim() || 'My song', notes:(a.notes || '').trim(), pages };
+    L.push(song); logEvt(ui.kid, 'music', `Added my own song “${song.name}”`);
+    try { localStorage.setItem('kitchen-table-v2', JSON.stringify(S)); ui.addSong = null; save(); }
+    catch (e) { L.pop(); a.err = true; a.msg = pages.length > 1 ? 'Those pictures are too big to keep all together. Try fewer pages, or closer pictures of just the music.' : 'The picture is too big to keep. Try a closer picture of just the song.'; }
   },
   'my-del': id => { if (ui.confirm !== id) { ui.confirm = id; return; } ui.confirm = null; const L = S.mySongs?.[ui.kid] || []; const i = L.findIndex(s => s.id === id); if (i >= 0) L.splice(i, 1); save(); },
   // grown-ups
