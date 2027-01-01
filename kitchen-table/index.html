@@ -6494,6 +6494,9 @@ mvLoad().then(() => { try { if (!window.claude?.use) return; window.claude.use('
   const snap = await db.collection('voice').get(); let got = 0;
   snap.docs.forEach(d => { const v = d.data(); if (v?.b64 && (!MV.clips[d.id] || (v.at || 0) > (MV.at?.[d.id] || 0))) { const blob = unb64(v.b64, v.type || 'audio/wav'); MV.clips[d.id] = blob; if (MV.urls[d.id]) { URL.revokeObjectURL(MV.urls[d.id]); delete MV.urls[d.id]; } got++; mvDB().then(idb => idb.transaction('clips', 'readwrite').objectStore('clips').put(blob, d.id)).catch(() => {}); } });
   if (got) render();
+  // clips saved on this device before sharing was on (or before the store was ready) go up too, one at a time
+  const inDb = new Set(snap.docs.map(d => d.id));
+  for (const k of Object.keys(MV.clips)) { if (inDb.has(k)) continue; try { const blob = MV.clips[k]; await MVDB.doc('voice/' + k).set({ b64:await b64(blob), type:blob.type || 'audio/wav', at:MV.at?.[k] || Date.now() }); } catch (e) {} }
 }).catch(() => {}); } catch (e) {} });
 const _mvPutLocal = mvPut;
 mvPut = function (key, blob) { const r = _mvPutLocal(key, blob); (MV.at ||= {})[key] = Date.now(); if (MVDB) b64(blob).then(str => MVDB.doc('voice/' + key).set({ b64:str, type:blob.type || 'audio/wav', at:Date.now() })).catch(() => {}); return r; };
