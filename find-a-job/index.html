@@ -70,6 +70,7 @@ canvas#mini { position: absolute; right: 8px; top: 8px; width: 120px; height: 93
 .courtroom .spot { display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 12px; padding: 6px 4px; font-weight: 800; font-size: .8rem; color: #4a3520; }
 .courtroom .spot .f { font-size: 2.2rem; line-height: 1.1; }
 .courtroom .bench { grid-column: 2; background: #8e5b3a; color: #fff; }
+.courtroom .cell2 { grid-column: 1 !important; grid-row: 1 !important; }
 .courtroom .cell { grid-column: 1; grid-row: 2; background: repeating-linear-gradient(90deg, #555 0 4px, transparent 4px 18px), #cfd3da; }
 .courtroom .pros { grid-column: 3; grid-row: 2; background: #d8e3f0; }
 .courtroom .you { grid-column: 2; grid-row: 2; background: #f6efe0; }
@@ -269,7 +270,7 @@ function sentence(months, age) { if (age && age <= 12 && months > 16) return { m
 const sentText = (x, age) => x.m + ' month' + (x.m === 1 ? '' : 's') + ' in jail' + (x.capped ? ' (the most for someone age 12 and under)' : '');
 const GOLD = { e: '🪙', n: '300 pounds of gold', big: true };
 const STOLEN = [{ e: '👛', n: 'purse', big: true }, { e: '🚲', n: 'bike', big: true }, { e: '🍫', n: 'candy bar', big: false }, { e: '🍎', n: 'apple', big: false }];
-const LAW_CASE = ['"A thief stole 300 pounds of gold 🪙 from the bank, and now they say it was me! I did not do it! Find proof so I don\'t go to jail."', '"Someone copied my game 🎮 and says they made it! Find proof that I made it first."', '"A store is selling T-shirts with my drawing 🎨 on them, and they never asked me! Help me prove the drawing is mine."', '"The police say I stole a purse, but I did not do it! Find proof so I don\'t go to jail."', '"This guy stole my purse! I need proof so the judge believes me."', '"Someone took my bike, and I know who did it! Help me prove it."', '"People say I broke the window, but I did not! Please find the proof."', '"Someone says I took their bike. I need proof that it is mine!"', '"They say I was late, but I was on time! Help me prove it."'];
+const LAW_CASE = ['"A thief stole 300 pounds of gold 🪙 from the bank, and now they say it was me! I did not do it! Find proof so I don\'t go to jail."', '"Someone copied my game 🎮 and says they made it! Find proof that I made it first."', '"A store is selling T-shirts with my drawing 🎨 on them, and they never asked me! Help me prove the drawing is mine."', '"The police say I stole a purse, but I did not do it! Find proof so I don\'t go to jail."', '"This guy stole my purse! I need proof so the judge believes me."', '"Someone took my bike, and I know who did it! Help me prove it."', '"People say I broke the window, but I did not! Please find the proof."', '"Someone says I took their bike. I need proof that it is mine!"', '"They say I was late, but I was on time! Help me prove it."', '"Someone took a baby 👶 from the park. The police think it was me or another person, and we both say we didn\'t do it! Find proof!"', '"Two of us were at the store when a TV 📺 went missing, and one was me. I didn\'t do it! Find proof!"', '"Someone took my baby 👶 from the park! She is safe now, but I need proof of who did it."'];
 const CASES = [
   (a, b) => ({ q: `${a} and ${b} both say the ball ⚽ is theirs. The ball has the name "${b}" written on it.`, ask: 'Whose ball is it?', opts: [a, b], ans: b }),
   (a, b) => ({ q: `Someone ate the last cookie 🍪. ${a} has cookie crumbs on their shirt. ${b} was outside playing the whole time.`, ask: 'Who ate the cookie?', opts: [a, b], ans: a }),
@@ -280,6 +281,7 @@ const CASES = [
   (a, b) => ({ q: `${b} used ${a}'s song 🎵 in a video without asking. ${a} wrote the song and has the notes in a notebook.`, ask: 'Who owns the song?', opts: [a, b], ans: a }),
   (a, b) => ({ q: `${a} and ${b} both say they made the same game 🎮. ${b} has the computer files from a month ago. ${a} only has a copy from this morning.`, ask: 'Who made the game?', opts: [a, b], ans: b }),
   (a, b) => ({ q: `${a} wrote a story 📖. ${b} put their own name on it and read it to the class.`, ask: 'Whose story is it?', opts: [a, b], ans: a }),
+  (a, b) => ({ q: `The cookie jar is empty 🍪. ${a} says "I didn't do it!" ${b} says "I didn't do it!" But ${b} has chocolate on their fingers.`, ask: 'Who took the cookies?', opts: [a, b], ans: b }),
   (a, b) => ({ q: `${a} and ${b} both want the last slice of pizza 🍕. ${a} already had 3 slices. ${b} has not had any.`, ask: 'Who should get the last slice?', opts: [a, b], ans: b })
 ];
 const SUBJECTS = { math: '➗ Math', spelling: '🔤 Spelling', science: '🔬 Science', music: '🎵 Music', tech: '💻 Technology', art: '🎨 Art', sports: '🏅 Sports', camp: '⛺ Camp' };
@@ -612,8 +614,12 @@ const TRIALS = [
   { accused: false, crime: "taking {c}'s bike 🚲", months: 10, cell: 'I bought this bike at a garage sale!', robot: '{o} has the bike, so it must be theirs.', proof: 'shows {c} riding that bike last summer!', answer: 'It has a blue bell and my sticker on it!' },
   { accused: true, crime: 'breaking a window 🪟', months: 6, cell: "It wasn't me! I was inside reading!", robot: 'A ball was found by the window, and {c} likes soccer!', proof: 'shows the window broke in a big storm!', answer: 'I was reading in my room the whole time!' },
   { accused: true, crime: "taking someone's bike 🚲", months: 10, cell: "That's MY bike!", robot: 'Another kid says the bike is theirs.', proof: 'shows {c} got the bike for their birthday!', answer: 'I got it for my birthday!' },
-  { accused: true, crime: 'being late for work ⏰', months: 0, cell: 'I was on time!', robot: 'The clock says {c} came in late.', proof: 'shows the clock was broken and {c} was on time!', answer: 'I got there at 8 o\'clock sharp!' }
+  { accused: true, crime: 'being late for work ⏰', months: 0, cell: 'I was on time!', robot: 'The clock says {c} came in late.', proof: 'shows the clock was broken and {c} was on time!', answer: 'I got there at 8 o\'clock sharp!' },
+  { accused: true, two: true, crime: 'taking a baby 👶 from the park (the baby was found safe and sound)', months: 60, cell: "I didn't do it!", cell2: "I didn't do it either!", robot: 'One of them took the baby. We just don\'t know which one!', proof: 'shows {o} pushing the baby stroller away, and {c} at the library the whole time!', answer: 'I was at the library returning books!' },
+  { accused: true, two: true, crime: 'stealing a TV 📺 from the store', months: 18, cell: "I didn't do it!", cell2: "I didn't do it! It was {c}!", robot: 'Both of them were in the store that day.', proof: 'shows {o} carrying the TV out the back door!', answer: 'I was just buying milk, not a TV!' },
+  { accused: false, crime: "taking {c}'s baby 👶 from the park (the baby was found safe)", months: 60, cell: 'I was just holding the baby to keep it safe!', robot: 'There is no proof that {o} took the baby.', proof: 'shows {o} walking away with the stroller while {c} was looking everywhere!', answer: 'I only looked away for one second!' }
 ];
+const ageFace = a => a <= 12 ? '🧒' : a >= 60 ? '🧓' : '🧑';
 let trial = null;
 function openTrial(k) {
   const t = TRIALS[k.plea || 0] || TRIALS[0];
@@ -625,19 +631,20 @@ function openTrial(k) {
 function fill(str) { return str.replaceAll('{c}', trial.k.name).replaceAll('{o}', trial.o.name); }
 function renderTrial() {
   const { k, t, o, step } = trial, s = G.s;
-  const inCell = t.accused ? { e: k.e, name: k.name, age: k.age } : { e: '🦹', name: o.name, age: o.age };
-  const speaker = ['judge', 'cell', 'pros', 'you'][Math.min(step, 3)];
+  const inCell = t.accused ? { e: k.e, name: k.name, age: k.age } : { e: ageFace(o.age), name: o.name, age: o.age };
+  const lines = [
+    ['judge', 'Robot judge 🤖: "' + esc(t.two ? inCell.name + ' and ' + o.name : inCell.name + ', age ' + inCell.age + ',') + (t.two ? ' are' : ' is') + ' blamed for ' + esc(fill(t.crime)) + (t.two ? ' and have' : ' and has') + ' been waiting in jail for ' + trial.wait + '. Now the trial begins!"'],
+    ['cell', esc(inCell.name) + ' (from jail): "' + esc(fill(t.cell)) + '"']];
+  if (t.two) lines.push(['cell2', esc(o.name) + ' (from jail): "' + esc(fill(t.cell2)) + '"']);
+  lines.push(['pros', 'Robot lawyer 🤖: "' + esc(fill(t.robot)) + '"']);
+  const speaker = step < lines.length ? lines[step][0] : 'you';
   $('court-scene').innerHTML = `<div class="spot bench${speaker === 'judge' ? ' talk' : ''}"><span class="f">🤖</span>Robot judge ⚖️</div>
     <div class="spot cell${speaker === 'cell' ? ' talk' : ''}"><span class="f">${inCell.e}</span><span style="background:#fffaf0;border-radius:6px;padding:1px 6px">${esc(inCell.name)}, age ${inCell.age}<br>in jail</span></div>
-    <div class="spot you${step >= 3 ? ' talk' : ''}"><span class="f">👨‍💼</span>You (lawyer)${t.accused ? '' : '<br>for ' + esc(k.name)}</div>
+    ${t.two ? `<div class="spot cell cell2${speaker === 'cell2' ? ' talk' : ''}"><span class="f">${ageFace(o.age)}</span><span style="background:#fffaf0;border-radius:6px;padding:1px 6px">${esc(o.name)}, age ${o.age}<br>in jail</span></div>` : ''}
+    <div class="spot you${speaker === 'you' ? ' talk' : ''}"><span class="f">👨‍💼</span>You (lawyer)${t.accused ? '' : '<br>for ' + esc(k.name)}</div>
     <div class="spot pros${speaker === 'pros' ? ' talk' : ''}"><span class="f">🤖</span>Robot lawyer<br>(other side)</div>`;
   const has = s.carry && s.carry.pid === k.id;
-  const lines = [
-    'Robot judge 🤖: "' + esc(inCell.name) + ', age ' + inCell.age + ', is blamed for ' + esc(fill(t.crime)) + ' and has been waiting in jail for ' + trial.wait + '. Now the trial begins!"',
-    esc(inCell.name) + ' (from jail): "' + esc(fill(t.cell)) + '"',
-    'Robot lawyer 🤖: "' + esc(fill(t.robot)) + '"'
-  ];
-  if (step < 3) { $('court-say').innerHTML = lines[step]; $('court-opts').innerHTML = '<button class="btn" type="button" data-tr="next">Next ▶</button>'; return; }
+  if (step < lines.length) { $('court-say').innerHTML = lines[step][1]; $('court-opts').innerHTML = '<button class="btn" type="button" data-tr="next">Next ▶</button>'; return; }
   $('court-say').innerHTML = trial.msg || 'Your turn! What do you do?';
   $('court-opts').innerHTML = [
     `<button class="btn" type="button" data-tr="proof"${has ? '' : ' disabled'}>🔍 Show the ${esc(k.lost || 'proof')}${has ? ' ' + s.carry.e : ' (you need to find it first)'}</button>`,
@@ -655,7 +662,8 @@ $('court-opts').addEventListener('click', e => {
   if (a === 'proof') {
     const ev = s.carry; s.carry = null; s.coins += 8; s.served++; k.away = Date.now() + KID_BACK;
     let end = 'You show the ' + ev.n + ' ' + ev.e + '. It ' + fill(t.proof) + ' Robot judge 🤖: ';
-    if (t.accused) end += '"Not guilty! ' + k.name + ', you are free to go home!" 🎉';
+    if (t.accused && t.two) end += '"Not guilty! ' + k.name + ', you are free to go home! But ' + o.name + ' is guilty. ' + o.name + ' is ' + o.age + ', so: ' + sentText(sentence(t.months, o.age), o.age) + '." 🎉';
+    else if (t.accused) end += '"Not guilty! ' + k.name + ', you are free to go home!" 🎉';
     else if (t.fine || !t.months) end += '"' + o.name + ' must stop right now and say sorry to ' + k.name + '!" 🎉';
     else end += '"Guilty! ' + o.name + ' is ' + o.age + ', so: ' + sentText(sentence(t.months, o.age), o.age) + '. The ' + trial.wait + ' already waited in jail counts too." ⛓️';
     $('court-say').innerHTML = esc(end) + ' <b>You won the case! +8 coins</b>';
@@ -677,9 +685,11 @@ function freshPerson(k) {
   const used = G.kids.filter(x => x !== k).map(x => x.name), m = mainB();
   const list = PEOPLE_E[SAVE.job];
   delete k.wait;
+  const AGE_JOBS = ['police', 'lawyer', 'judge'];
   Object.assign(k, { age: rnd(6, 70), name: KID_N.find(n => !used.includes(n)) || 'Pat', e: list[rnd(0, list.length - 1)], stars: 0, away: 0, order: rnd(0, 2), x: m.x + 2, y: m.y + 3.6, tx: 0 });
   if (SAVE.job === 'mom' || SAVE.job === 'dad') { k.need = 'hungry'; k.next = 0; }
   if (isLeader(SAVE.job)) k.want = WISHES[rnd(0, WISHES.length - 1)];
+  if (AGE_JOBS.includes(SAVE.job)) k.e = ageFace(k.age);
   if (SAVE.job === 'judge') k.case = rnd(0, CASES.length - 1);
   if (SAVE.job === 'librarian') { const sh = G.buildings.filter(b => b.t === 'libshelf'); k.want = sh.length ? sh[rnd(0, sh.length - 1)].genre : 0; }
   if (SAVE.job === 'lawyer') k.plea = rnd(0, LAW_CASE.length - 1);
