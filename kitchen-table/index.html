@@ -6816,6 +6816,36 @@ Object.assign(acts, {
   'tell-seen': id => { const m = kidMsgs().find(x => x.id === id); if (m) { m.seen = true; save(); } }
 });
 /*TELL-END*/
+/*MIC-START*/
+/* ---------- 🎤 a microphone button next to every place you type: talk and it types for you ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const MIC_LANG = { en:'en-US', es:'es-ES', fr:'fr-FR', zh:'zh-CN', ja:'ja-JP', pt:'pt-BR', de:'de-DE', it:'it-IT', ko:'ko-KR', tw:'zh-TW' };
+let micRec = null, micBtn = null;
+function micStop() { try { micRec?.stop(); } catch (e) {} micRec = null; if (micBtn) { micBtn.classList.remove('on'); micBtn.textContent = '🎤'; } micBtn = null; }
+function micStart(el, btn) {
+  if (micRec) { const same = micBtn === btn; micStop(); if (same) return; }
+  if (!SR) { btn.title = 'Voice typing does not work in this browser'; btn.textContent = '🚫'; setTimeout(() => btn.textContent = '🎤', 1500); return; }
+  const r = new SR(); r.lang = MIC_LANG[curLang()] || 'en-US'; r.interimResults = false; r.continuous = el.tagName === 'TEXTAREA';
+  const base = el.value;
+  r.onresult = e => { if (!el.isConnected && el.id) el = document.getElementById(el.id) || el; let t = ''; for (let k = 0; k < e.results.length; k++) if (e.results[k].isFinal) t += e.results[k][0].transcript;
+    if (!t) return; if (el.type === 'text' && el.id === 'answer') t = t.replace(/[^\d./ -]/g, '').trim();
+    el.value = (base && !/\s$/.test(base) ? base + ' ' : base) + t; el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true })); };
+  r.onend = () => micStop(); r.onerror = () => micStop();
+  try { r.start(); micRec = r; micBtn = btn; btn.classList.add('on'); btn.textContent = '⏺'; } catch (e) { micStop(); }
+}
+function micAfterRender() {
+  document.querySelectorAll('#app textarea, #app input:not([type]), #app input[type="text"], #app input[type="search"]').forEach(el => {
+    if (el.readOnly || el.disabled || el.dataset.nomic || el.nextElementSibling?.classList?.contains('mic-btn')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mic-btn'; b.textContent = '🎤'; b.title = 'Talk to type'; b.setAttribute('aria-label', 'Talk to type');
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); micStart(el, b); });
+    el.insertAdjacentElement('afterend', b);
+  });
+}
+const _renderMic = render;
+render = function () { _renderMic(); try { micAfterRender(); } catch (e) {} };
+(() => { const st = document.createElement('style'); st.textContent = '.mic-btn{border:0;background:#eef2ff;border-radius:999px;width:34px;height:34px;min-width:34px;padding:0;font-size:17px;cursor:pointer;margin:2px 4px;vertical-align:middle;flex:0 0 auto}.mic-btn.on{background:#ffe3e3;animation:micPulse 1s infinite}@keyframes micPulse{50%{transform:scale(1.12)}}'; document.head.appendChild(st); })();
+/*MIC-END*/
+
 
 
 app.addEventListener('click', e => {
