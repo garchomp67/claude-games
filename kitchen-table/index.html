@@ -6792,24 +6792,27 @@ funHeader = function (kid, earned) {
 const _rvBannerT = rvBanner;
 rvBanner = function (kid) {
   const box = ui.tell ? `<div class="banner tell-box"><b>💬 Tell your parents something</b>
-    <span class="small muted">(You can only send it if you write something.)</span>
     <textarea id="tell-text" rows="3" maxlength="500" placeholder="Write your message here…" style="width:100%">${esc(ui.tellText || '')}</textarea>
     <div class="row"><button class="primary" id="tell-send" data-act="tell-send" ${(ui.tellText || '').trim() ? '' : 'disabled'}>📨 Send</button><button class="ghost" data-act="tell-close">Cancel</button></div></div>`
     : ui.tellSent ? `<div class="fb ok">📨 Sent! Your parents will see it.</div>` : '';
   ui.tellSent = false;
-  return box + _rvBannerT(kid);
+  const back = kidMsgs().filter(m => m.kid === kid.id && m.reply && !m.replySeen);
+  const replies = back.length ? `<div class="banner"><b>💬 Your parents wrote back</b>${back.map(m => `<div class="row between" style="margin-top:6px"><span><span class="small muted">You: ${esc(m.text)}</span><br><b>${esc(m.reply)}</b></span><button class="ghost" data-act="tell-read" data-id="${m.id}">✓ Got it</button></div>`).join('')}</div>` : '';
+  return replies + box + _rvBannerT(kid);
 };
 document.addEventListener('input', e => { if (e.target.id === 'tell-text') { ui.tellText = e.target.value; const b = document.getElementById('tell-send'); if (b) b.disabled = !e.target.value.trim(); } });
 const _grownViewT = grownView;
 grownView = function () {
   const ms = kidMsgs().filter(m => !m.seen);
-  const box = ms.length ? `<div class="banner"><b>💬 Messages from your kids</b>${ms.map(m => `<div class="row between" style="margin-top:6px"><span><b>${esc(kidById(m.kid)?.name || 'Kid')}:</b> ${esc(m.text)} <span class="small muted">${new Date(m.t).toLocaleString()}</span></span><button class="ghost" data-act="tell-seen" data-id="${m.id}">✓ Got it</button></div>`).join('')}</div>` : '';
+  const box = ms.length ? `<div class="banner"><b>💬 Messages from your kids</b>${ms.map(m => `<div class="row between" style="margin-top:6px"><span><b>${esc(kidById(m.kid)?.name || 'Kid')}:</b> ${esc(m.text)} <span class="small muted">${new Date(m.t).toLocaleString()}</span></span><span class="row"><input id="reply-${m.id}" class="tell-reply" placeholder="Write back…" maxlength="500" style="min-width:180px"><button class="primary" data-act="tell-reply" data-id="${m.id}">↩ Send</button><button class="ghost" data-act="tell-seen" data-id="${m.id}">✓ Got it</button></span></div>`).join('')}</div>` : '';
   return box + _grownViewT();
 };
 Object.assign(acts, {
   'tell-open': () => { ui.tell = true; ui.tellText = ''; setTimeout(() => document.getElementById('tell-text')?.focus(), 30); },
   'tell-close': () => { ui.tell = false; },
   'tell-send': () => { const t = (document.getElementById('tell-text')?.value || ui.tellText || '').trim(); if (!t) return; kidMsgs().push({ id:uid(), kid:ui.kid, text:t, t:Date.now() }); save(); ui.tell = false; ui.tellText = ''; ui.tellSent = true; },
+  'tell-reply': id => { const m = kidMsgs().find(x => x.id === id), t = (document.getElementById('reply-' + id)?.value || '').trim(); if (!m || !t) return; m.reply = t; m.replyT = Date.now(); m.replySeen = false; m.seen = true; save(); },
+  'tell-read': id => { const m = kidMsgs().find(x => x.id === id); if (m) { m.replySeen = true; save(); } },
   'tell-seen': id => { const m = kidMsgs().find(x => x.id === id); if (m) { m.seen = true; save(); } }
 });
 /*TELL-END*/
