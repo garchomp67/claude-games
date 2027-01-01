@@ -16,6 +16,7 @@ Listed in the **Other** section at the bottom of the main page, and not counted 
 | Project | Folder |
 |---|---|
 | Kitchen Table | [`kitchen-table/`](kitchen-table/) |
+| Video Maker | [`video-maker/`](video-maker/) |
 
 ## How the site is laid out
 
