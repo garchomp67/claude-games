@@ -6513,7 +6513,7 @@ function mvDel(key) { delete MV.clips[key]; return mvDB().then(db => new Promise
 let MVDB = null;
 const b64 = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.readAsDataURL(blob); });
 const unb64 = (str, type) => { const bin = atob(str), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); return new Blob([u], { type }); };
-mvLoad().then(() => { try { if (!window.claude?.use) return; window.claude.use('db').then(async db => { if (!db) return; MVDB = db;
+mvLoad().then(() => { try { if (!MY_VOICE || !window.claude?.use) return; window.claude.use('db').then(async db => { if (!db) return; MVDB = db;
   const snap = await db.collection('voice').get(); let got = 0;
   snap.docs.forEach(d => { const v = d.data(); if (v?.b64 && (!MV.clips[d.id] || (v.at || 0) > (MV.at?.[d.id] || 0))) { const blob = unb64(v.b64, v.type || 'audio/wav'); MV.clips[d.id] = blob; if (MV.urls[d.id]) { URL.revokeObjectURL(MV.urls[d.id]); delete MV.urls[d.id]; } got++; mvDB().then(idb => idb.transaction('clips', 'readwrite').objectStore('clips').put(blob, d.id)).catch(() => {}); } });
   if (got) render();
@@ -6522,7 +6522,7 @@ mvLoad().then(() => { try { if (!window.claude?.use) return; window.claude.use('
   for (const k of Object.keys(MV.clips)) { if (inDb.has(k)) continue; try { const blob = MV.clips[k]; await MVDB.doc('voice/' + k).set({ b64:await b64(blob), type:blob.type || 'audio/wav', at:MV.at?.[k] || Date.now() }); } catch (e) {} }
 }).catch(() => {}); } catch (e) {} });
 const _mvPutLocal = mvPut;
-mvPut = function (key, blob) { const r = _mvPutLocal(key, blob); (MV.at ||= {})[key] = Date.now(); if (MVDB) b64(blob).then(str => MVDB.doc('voice/' + key).set({ b64:str, type:blob.type || 'audio/wav', at:Date.now() })).catch(() => {}); return r; };
+mvPut = function (key, blob) { const r = _mvPutLocal(key, blob); (MV.at ||= {})[key] = Date.now(); if (MY_VOICE && MVDB) b64(blob).then(str => MVDB.doc('voice/' + key).set({ b64:str, type:blob.type || 'audio/wav', at:Date.now() })).catch(() => {}); return r; };
 const _mvDelLocal = mvDel;
 mvDel = function (key) { if (MVDB) MVDB.doc('voice/' + key).delete().catch(() => {}); return _mvDelLocal(key); };
 const mvUrl = k => MV.clips[k] ? (MV.urls[k] ||= URL.createObjectURL(MV.clips[k])) : null;
@@ -6544,11 +6544,12 @@ function mvMixAfter(items) {   // my voice where I recorded it, the person voice
 function mvStopPlay() { mvQueue = []; try { mvAudio?.pause(); } catch (e) {} mvAudio = null; }
 function sayIn(text, lang) { try { if (S.voiceOff || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = utter(text); u.lang = TTS_CODE(lang); u.rate = .95; speechSynthesis.speak(u); } catch (e) {} }
 const mvBad = k => /^\d+$/.test(k) && MV.clips[k]?.size > 44 + 32000 * 2.6;   // a number clip this long has several numbers in it: say it again
-const mvHas = k => !!MV.clips[k] && !mvBad(k);
+const MY_VOICE = false;   // a grown-up asked: no recordings of the kid's own voice; the Claude voice talks instead
+const mvHas = k => MY_VOICE && !!MV.clips[k] && !mvBad(k);
 const mvCount = list => list.filter(([k]) => mvHas(k)).length;
 function mvSay(keys) {   // cheers: my voice in English, the person voice in other languages
   const l = curLang(); if (S.voiceOff) return;
-  if (l === 'en') { const mine = keys.filter(mvHas); if (mine.length) mvPlay(mine); return; }
+  if (l === 'en') { const mine = keys.filter(mvHas); if (mine.length) { mvPlay(mine); return; } sayIn(keys.map(k => (MV_CHEERS.find(c => c[0] === k) || [])[1] || '').filter(Boolean).join(' '), 'en'); return; }
   sayIn(keys.map(k => MV_TR[k]?.[l] || '').filter(Boolean).join(' '), l);
 }
 function numKeys(n) {   // 63 → my "63"; 263 → "200" + "63"; 150 → "100" + "50"
@@ -6565,8 +6566,7 @@ function mvReadProblem(q) {   // "7 + 5" → my clips "7" "plus" "5" "equals"; o
   const m = /^\s*(\d+)\s*([+−×÷-])\s*(\d+)\s*$/.exec(q), op = m && { '+':'plus', '−':'minus', '-':'minus', '×':'times', '÷':'divided' }[m[2]];
   if (l === 'en' && m) { const ks = [...(numKeys(+m[1]) || ['x']), op, ...(numKeys(+m[3]) || ['x']), 'equals']; if (ks.every(mvHas)) { mvPlayAfter(ks); return; }
     if (ks.some(mvHas)) { mvMixAfter(ks.map(k => mvHas(k) ? k : { say:k === 'x' ? '' : k })); return; } }
-  if (l === 'en' && !mvCount(MV_NUMS)) return;   // math only talks after you record your voice
-  const go = () => sayIn(q.replace(/−/g, '-').replace(/×/g, ' × ').replace(/÷/g, ' ÷ ') + ' = ?', l);
+  const go = () => sayIn(l === 'en' ? q.replace(/<[^>]+>/g, ' ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/ − | - /g, ' minus ').replace(/\+/g, ' plus ').replace(/\s+/g, ' ').trim() + (/[=?]/.test(q) ? '' : ' equals') : q.replace(/−/g, '-').replace(/×/g, ' × ').replace(/÷/g, ' ÷ ') + ' = ?', l);
   if (mvAudio && !mvAudio.paused && !mvAudio.ended) { const t = setInterval(() => { if (!mvAudio || mvAudio.paused || mvAudio.ended) { clearInterval(t); go(); } }, 150); } else go();
 }
 // math hooks: cheer after each answer, read each new problem
@@ -6580,8 +6580,8 @@ function mvMathAfterRender() {
 document.addEventListener('submit', e => {
   if (e.target.id !== 'answer-form') return;
   setTimeout(() => { const a = S.assignments.find(x => x.id === ui.work); if (!a || !ui.fb) return; const ok = a.results[ui.fb.i];
-    const rw = ok ? 'yes' : 'no', keys = [mvHas(rw) || curLang() !== 'en' ? rw : ok ? 'right' : 'wrong'];   // just "Right!" or "Wrong!"
-    if (a.results.length === a.problems.length) keys.push(a.results.every(Boolean) ? 'perfect' : !a.results.some(Boolean) && (mvHas('allwrong') || curLang() !== 'en') ? 'allwrong' : 'done');
+    const rw = ok ? 'yes' : 'no', keys = [!MY_VOICE || mvHas(rw) || curLang() !== 'en' ? rw : ok ? 'right' : 'wrong'];   // just "Right!" or "Wrong!"
+    if (a.results.length === a.problems.length) keys.push(a.results.every(Boolean) ? 'perfect' : !a.results.some(Boolean) && (!MY_VOICE || mvHas('allwrong') || curLang() !== 'en') ? 'allwrong' : 'done');
     mvSay(keys); }, 30);
 }, true);
 document.addEventListener('click', e => { if (e.target.closest('[data-act="open-work"]')) setTimeout(() => mvSay(['go']), 100); }, true);
@@ -6719,7 +6719,7 @@ Object.assign(VOICE_ACTS, {
 function mvMathBanner() {
   const c = mvCount(MV_CHEERS), n = mvCount(MV_NUMS) + mvCount(MV_WORDS);
   const fl = ui.flashMv; ui.flashMv = '';
-  return `${fl ? `<div class="fb ok">${esc(fl)}</div>` : ''}<div class="row" style="justify-content:flex-end"><button class="ghost" data-act="rec-open">🎙️ My voice</button><button class="ghost" data-act="say-all">🗣️ All my words</button></div>`;
+  return `${fl ? `<div class="fb ok">${esc(fl)}</div>` : ''}${MY_VOICE ? '<div class="row" style="justify-content:flex-end"><button class="ghost" data-act="rec-open">🎙️ My voice</button><button class="ghost" data-act="say-all">🗣️ All my words</button></div>' : ''}`;
 }
 
 Object.assign(acts, VOICE_ACTS);
@@ -6754,7 +6754,7 @@ const SAY_PLAY = ['games', 'videos', 'puzzle', 'comic', 'blocks', 'dance', 'colo
 const secOf = () => (!S.setup && S.mode === 'grown') ? 'grown' : ui.tab === 'craft' ? 'art' : ui.tab === 'band' ? 'music' : SAY_PLAY.includes(ui.tab) ? 'choice' : ui.tab;
 const sayText = k => { for (const s in SAY) for (const [x, t] of SAY[s][1]) if (x === k) return t; return ''; };
 function sayLine(k) {   // my voice in English; the person voice in other languages
-  if (S.voiceOff) return; if (curLang() === 'en') { if (mvHas(k)) mvPlay([k]); return; }
+  if (S.voiceOff) return; if (curLang() === 'en' && mvHas(k)) { mvPlay([k]); return; }
   const t = sayText(k); if (t) speak(t);
 }
 function sayBar(sec) {
