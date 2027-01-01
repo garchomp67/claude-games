@@ -6484,11 +6484,13 @@ Object.assign(acts, TECH_ACTS);
 /*TECH-END*/
 /*VOICE-START*/
 /* ---------- 🎙️ My voice: record yourself once, and math talks in your voice ---------- */
-const MV_CHEERS = [['go', "Let's do math!"], ['right', 'Great job!'], ['right2', "That's right!"], ['wrong', 'Oops, try again!'], ['done', 'You finished all your math!'], ['perfect', 'All correct! So good!']];
+const MV_CHEERS = [['go', "Let's do math!"], ['right', 'Great job!'], ['right2', "That's right!"], ['wrong', 'Oops, try again!'], ['done', 'You finished all your math!'], ['perfect', 'All correct! So good!'], ['yes', 'Right!'], ['no', 'Wrong!']];
 const MV_NUMS = [...Array(145).keys()].map(n => [String(n), String(n)]).concat([200, 300, 400, 500, 600, 700, 800, 900, 1000].map(n => [String(n), String(n)]));
 const MV_WORDS = [['plus', 'plus'], ['minus', 'minus'], ['times', 'times'], ['divided', 'divided by'], ['equals', 'equals']];
 const MV_LIST = [...MV_CHEERS, ...MV_WORDS, ...MV_NUMS];
 const MV_TR = {   // the cheers in every app language (the person voice says these when the app is not in English)
+  yes:{ es:'¡Correcto!', fr:'Juste !', zh:'对！', ja:'せいかい！', pt:'Certo!', de:'Richtig!', it:'Giusto!', ko:'맞아!', tw:'對！' },
+  no:{ es:'¡Incorrecto!', fr:'Faux !', zh:'错！', ja:'ちがうよ！', pt:'Errado!', de:'Falsch!', it:'Sbagliato!', ko:'틀렸어!', tw:'錯！' },
   go:{ es:'¡Vamos a hacer mate!', fr:'Allez, on fait des maths !', zh:'我们来做数学吧！', ja:'さんすうを しよう！', pt:'Vamos fazer mate!', de:'Los geht’s mit Mathe!', it:'Facciamo mate!', ko:'수학 하자!', tw:'我們來做數學吧！' },
   right:{ es:'¡Muy bien!', fr:'Bravo !', zh:'真棒！', ja:'すごいね！', pt:'Muito bem!', de:'Super gemacht!', it:'Bravissimo!', ko:'잘했어!', tw:'真棒！' },
   right2:{ es:'¡Correcto!', fr:'C’est juste !', zh:'对了！', ja:'せいかい！', pt:'Certo!', de:'Richtig!', it:'Giusto!', ko:'맞았어!', tw:'對了！' },
@@ -6555,17 +6557,16 @@ function mvReadProblem(q) {   // "7 + 5" → my clips "7" "plus" "5" "equals"; o
 let mvLastProb = '';
 const _mvAfter = typeof funAfterRender === 'function' ? funAfterRender : null;
 function mvMathAfterRender() {
-  if (!S.mvRead || S.mode !== 'kids' || ui.tab !== 'math' || !ui.work || ui.fb) { if (!ui.work) mvLastProb = ''; return; }
+  if (S.mvRead === false || S.mode !== 'kids' || ui.tab !== 'math' || !ui.work || ui.fb) { if (!ui.work) mvLastProb = ''; return; }
   const a = S.assignments.find(x => x.id === ui.work); if (!a) return; const i = a.results.length, p = a.problems[i]; if (!p) return;
   const key = a.id + ':' + i; if (key === mvLastProb) return; mvLastProb = key; setTimeout(() => mvReadProblem(p.q), 250);
 }
 document.addEventListener('submit', e => {
   if (e.target.id !== 'answer-form') return;
   setTimeout(() => { const a = S.assignments.find(x => x.id === ui.work); if (!a || !ui.fb) return; const ok = a.results[ui.fb.i];
-    const keys = [ok ? (Math.random() < .5 ? 'right' : 'right2') : 'wrong'];
+    const rw = ok ? 'yes' : 'no', keys = [mvHas(rw) || curLang() !== 'en' ? rw : ok ? 'right' : 'wrong'];   // just "Right!" or "Wrong!"
     if (a.results.length === a.problems.length) keys.push(a.results.every(Boolean) ? 'perfect' : 'done');
-    const p = a.problems[ui.fb.i], eq = ok && S.mvRead && curLang() === 'en' ? mvEqKeys(p.q, p.a) : null;
-    if (eq) mvPlay([...eq, ...keys.filter(mvHas)]); else mvSay(keys); }, 30);
+    mvSay(keys); }, 30);
 }, true);
 document.addEventListener('click', e => { if (e.target.closest('[data-act="open-work"]')) setTimeout(() => mvSay(['go']), 100); }, true);
 
@@ -6584,7 +6585,7 @@ function recView() {
       <button data-act="rec-back" ${v.i ? '' : 'disabled'}>↩ Redo last</button><button class="ghost" data-act="rec-skip">Skip ⏭</button>
       ${mvHas(item[0]) ? `<button class="ghost" data-act="rec-play" data-id="${esc(item[0])}">▶ Hear it</button>` : ''}</div>`}
     <div class="rec-list">${L.map(([k, t], j) => `<button class="rec-chip ${mvHas(k) ? 'got' : ''} ${j === v.i ? 'cur' : ''}" data-act="rec-jump" data-id="${j}">${esc(t)}</button>`).join('')}</div>
-    <label class="cal-check"><input type="checkbox" id="mv-read" ${S.mvRead ? 'checked' : ''}> 🔊 Read each math problem out loud</label></div>`;
+    <label class="cal-check"><input type="checkbox" id="mv-read" ${S.mvRead !== false ? 'checked' : ''}> 🔊 Read each math problem out loud</label></div>`;
 }
 function recSaveClip(samples, rate) {   // trim, shrink to 16 kHz and save as a small WAV
   const ratio = rate / 16000, n = Math.floor(samples.length / ratio), out = new Int16Array(n);
@@ -6714,6 +6715,7 @@ rvBanner = function (kid) { return (ui.free ? freeView() : ui.rec ? recView() : 
 /*SAY-START*/
 /* ---------- 🎙️ What I need to say: every section shows the words to record, and then plays my voice there ---------- */
 const SAY = {
+  math:['Math', [['yes', 'Right!'], ['no', 'Wrong!']]],
   choice:['Choice Time', [['choice-hi', "It's Choice Time! Pick something fun."], ['choice-play', "Let's play!"], ['choice-bye', 'Great playing!']]],
   grown:['Grown-ups', [['grown-hi', 'Hi grown-ups! Here is how we are doing.'], ['grown-sent', 'Sent! Thank you.'], ['grown-redo', 'Please do it again.']]],
   tasks:['Assignments', [['tasks-hi', 'Here are my assignments.'], ['tasks-done', 'I finished my assignment!'], ['tasks-redo', 'I need to redo this one.']]],
