@@ -189,7 +189,7 @@ const BUILD = {
   counter:{ job: 'banker', e: '🪙', n: 'Counter', w: 1, h: 1, wood: 3, brick: 0, needs: 'bank', seat: true, d: 'Each counter brings one more customer.' },
   vault:  { job: 'banker', e: '🔐', n: 'Vault', w: 2, h: 2, wood: 6, brick: 6, needs: 'bank', earn: true, color: '#9aa0ab', roof: '#555b66', d: 'Makes 1 coin of interest every 2 minutes.' },
   station: { job: 'police', e: '🚓', n: 'Police station', w: 4, h: 3, wood: 10, brick: 10, color: '#dbe6ff', roof: '#2a4f9c', d: 'Your police station! People come for help.' },
-  robotcourt: { job: 'police', e: '⚖️', n: 'Robot court', w: 3, h: 2, wood: 6, brick: 4, needs: 'station', color: '#efe9dc', roof: '#6d5b45', d: 'A robot judge 🤖 and a robot lawyer 🤖 decide what happens to thieves you catch.' },
+  robotcourt: { job: 'police', e: '⛓️', n: 'Jail', w: 3, h: 2, wood: 6, brick: 4, needs: 'station', color: '#c9ccd3', roof: '#5b6070', d: 'Where thieves go when you catch them.' },
   helpdesk: { job: 'police', e: '🗂️', n: 'Help desk', w: 1, h: 1, wood: 3, brick: 0, needs: 'station', seat: true, d: 'Each help desk brings one more person who lost something.' },
   firehouse: { job: 'firefighter', e: '🚒', n: 'Fire station', w: 4, h: 3, wood: 10, brick: 10, color: '#ffd9d2', roof: '#c0392b', d: 'Your fire station! Fires start in the trees around it.' },
   hydrant: { job: 'firefighter', e: '🧯', n: 'Water hydrant', w: 1, h: 1, wood: 2, brick: 1, needs: 'firehouse', d: 'Fill up your water here. You can also fill up at any pond.' },
@@ -441,7 +441,7 @@ function nearby() {
       if (cr) consider(d - .05, { kind: 'field', b, say: !b.at ? 'Plant ' + cr + ' seeds 🌱' : now - b.at >= GROW ? 'Pick the ' + cr + ' ' + CROP[cr] : 'Growing… ' + Math.ceil((GROW - (now - b.at)) / 1000) + 's' });
       if (BUILD[b.t].makes) { const g = GOODS[BUILD[b.t].makes]; consider(d, { kind: 'maker', b, say: now - b.at >= MAKE ? 'Pick up the ' + g.n + ' ' + g.e : 'Making a ' + g.n + '… ' + Math.ceil((MAKE - (now - b.at)) / 1000) + 's' }); }
       if (b.t === 'mailbox' || b.t === 'house') consider(d, { kind: 'mailbox', b, say: (G.s.bag || []).includes(b.num) ? (b.t === 'house' ? 'Deliver the food to house #' + b.num + ' 🛍️' : 'Deliver the letter to house #' + b.num + ' 📬') : 'House #' + b.num });
-      if (b.t === 'robotcourt') consider(d, { kind: 'court', b, say: G.s.thief ? 'Bring the thief to the robot judge ⚖️' : 'Robot court 🤖⚖️' });
+      if (b.t === 'robotcourt') consider(d, { kind: 'court', b, say: G.s.thief ? 'Put the thief in jail ⛓️' : 'Jail ⛓️' });
       if (b.t === 'libshelf') consider(d, { kind: 'shelf', b, say: 'Take a book about ' + GENRES[b.genre].n + ' ' + GENRES[b.genre].e });
       if (b.t === 'hydrant') consider(d, { kind: 'fill', say: 'Fill up with water 💧' });
       if (BUILD[b.t].earn) consider(d + .2, { kind: 'vault', b, say: now - b.at >= VAULT ? 'Collect your coin 💰' : 'Interest in ' + Math.ceil((VAULT - (now - b.at)) / 1000) + 's' });
@@ -465,12 +465,12 @@ function act() {
   const n = nearby(), now = Date.now(), s = G.s;
   if (!n) { toast('Walk up to something to use it. Look for trees, wood and sparkles ✨'); return; }
   if (n.kind === 'maker') { const m = BUILD[n.b.t].makes; if (now - n.b.at >= MAKE) { n.b.at = now; s[m] = (s[m] || 0) + 1; toast('+1 ' + GOODS[m].n + ' ' + GOODS[m].e); } else { toast('Still making it. Almost done!'); return; } }
-  if (n.kind === 'robber') { if (s.thief) { toast('You already caught a thief. Take them to the robot court first!'); return; } s.thief = n.r.pid; toast('You caught the thief! 🦹 Now take them to the robot court ⚖️.'); }
+  if (n.kind === 'robber') { if (s.thief) { toast('You already caught a thief. Take them to jail first!'); return; } s.thief = n.r.pid; toast('You caught the thief! 🦹 Now take them to jail ⛓️.'); }
   if (n.kind === 'court') {
-    if (!s.thief) { toast('Robot judge 🤖: "Beep. Bring me a thief and I will decide what happens."'); return; }
+    if (!s.thief) { toast('The jail is empty. Catch a thief 🦹 and bring them here.'); return; }
     const k = G.kids.find(q => q.id === s.thief); G.robbers = (G.robbers || []).filter(r => r.pid !== s.thief); s.thief = null;
     s.coins += 6; s.served++; if (k) k.away = Date.now() + KID_BACK;
-    toast('Robot lawyer 🤖: "The thief took the purse." Robot judge 🤖: "Guilty! Give it back and say sorry." ' + (k ? k.name + ' gets the purse back! ' : '') + '+6 coins');
+    toast('The thief is in jail! ⛓️ ' + (k ? k.name + ' gets the purse back! 👛 ' : '') + '+6 coins');
   }
   if (n.kind === 'cat') { const k = G.kids.find(q => q.id === n.th.cat); delete n.th.cat; s.coins += 4; s.served++; if (k) k.away = Date.now() + KID_BACK; toast('You helped the cat down! 🐱 ' + (k ? k.name + ' gives it a big hug. ' : '') + '+4 coins'); }
   if (n.kind === 'shelf') { const g = GENRES[n.b.genre]; s.carry = { genre: n.b.genre, e: g.e, n: 'book about ' + g.n }; toast('You took a book about ' + g.n + ' ' + g.e); }
@@ -655,7 +655,7 @@ function openTeach(k) {
   }
   if (job === 'police' && k.sit === 'stolen') {
     const r = (G.robbers || []).find(q => q.pid === k.id);
-    if (s.thief === k.id) { toast(k.name + ': "You caught the thief! Take them to the robot court ⚖️."'); return; }
+    if (s.thief === k.id) { toast(k.name + ': "You caught the thief! Take them to jail ⛓️."'); return; }
     if (!r) { freshPerson(k); return; }
     toast(k.name + ': "Help! Someone stole my purse 👛! The thief 🦹 ran ' + dirTo(k, r.x, r.y) + '." Look for the pink dot on the little map.'); return;
   }
@@ -942,7 +942,7 @@ function draw() {
     ctx.fillStyle = d.roof; ctx.beginPath(); ctx.moveTo(sx - 2, sy + h * .4); ctx.lineTo(sx + w / 2, sy + 2); ctx.lineTo(sx + w + 2, sy + h * .4); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#5a3a1e'; ctx.fillRect(sx + w / 2 - 9, sy + h - 26, 18, 24);
     emoji(d.e, sx + w / 2, sy + h * .6, Math.min(40, h * .4));
-    if (b.t === 'robotcourt') { emoji('🤖', sx + 14, sy + h - 14, 20); emoji('🤖', sx + w - 14, sy + h - 14, 20); }
+    if (b.t === 'robotcourt') { ctx.strokeStyle = '#333'; ctx.lineWidth = 3; for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(sx + i * w / 6, sy + h * .45); ctx.lineTo(sx + i * w / 6, sy + h - 4); ctx.stroke(); } }
     if (b.t === 'coop' && now - b.at >= EGG) emoji('🥚', sx + w - 8, sy + 6, 18);
     if (d.earn && now - b.at >= VAULT) emoji('💰', sx + w - 8, sy + 6, 18);
   });
@@ -1036,7 +1036,7 @@ function ui() {
   else if (job === 'online') goal = `<b>Run your online shop!</b> Build a toy maker 🧸, ball maker ⚽ and book maker 📘. Pick up what they make, then press A at your warehouse to ship orders to customers.`;
   else if (job === 'judge') goal = G.kids.length ? `<b>Court is open!</b> Walk up to someone and press A to hear their case. Read the clues and pick what's fair.` : `<b>Your courthouse is built!</b> Build court benches 🪑. Each one brings a new case.`;
   else if (job === 'lawyer') goal = G.kids.length ? `<b>Help your clients!</b> Talk to a client, find the proof they need (pink dots on the little map), pick it up and bring it back to win the case.` : `<b>Your law office is built!</b> Build client chairs 🗃️. Each one brings a client who needs proof.`;
-  else if (job === 'police') goal = G.kids.length ? `<b>Help people!</b> Talk to someone to hear what happened: something lost, a stolen purse 🦹, a cat stuck in a tree 🐱 or a lost little brother 🧒. Pink dots on the little map show where to go. Catch thieves and take them to the robot court ⚖️ (build one first).` : `<b>Your police station is built!</b> Build help desks 🗂️. Each one brings someone who lost something.`;
+  else if (job === 'police') goal = G.kids.length ? `<b>Help people!</b> Talk to someone to hear what happened: something lost, a stolen purse 🦹, a cat stuck in a tree 🐱 or a lost little brother 🧒. Pink dots on the little map show where to go. Catch thieves and take them to jail ⛓️ (build one first).` : `<b>Your police station is built!</b> Build help desks 🗂️. Each one brings someone who lost something.`;
   else if (job === 'firefighter') goal = `<b>Put out fires!</b> Fires 🔥 start in the trees near your station (orange dots on the little map). Fill up with water at a pond or a hydrant 🧯, then walk to the fire and press A. Hurry, or the tree burns down!`;
   else if (job === 'banker') goal = G.kids.length ? `<b>Help customers!</b> Walk up to a customer and press A to help count their money. Build a vault 🔐 for interest.` : `<b>Your bank is built!</b> Build counters 🪙. Each counter brings a customer.`;
   else goal = G.kids.length ? `<b>Teach!</b> Walk up to a kid and press A. Get 3 ⭐ and they graduate 🎓. Build more desks 🪑 for more kids.` : `<b>Your school is built!</b> Now build desks 🪑. Each desk brings a kid to teach.`;
