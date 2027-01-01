@@ -66,6 +66,15 @@ canvas#mini { position: absolute; right: 8px; top: 8px; width: 120px; height: 93
 .q { font-family: var(--display); font-size: 2.2rem; text-align: center; margin: 4px 0; }
 .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .opts .btn { font-family: var(--display); font-size: 1.4rem; padding: 12px 4px; }
+.courtroom { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto auto; gap: 8px; background: #e9dcc3; border: 3px solid #8e5b3a; border-radius: 14px; padding: 10px; text-align: center; }
+.courtroom .spot { display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 12px; padding: 6px 4px; font-weight: 800; font-size: .8rem; color: #4a3520; }
+.courtroom .spot .f { font-size: 2.2rem; line-height: 1.1; }
+.courtroom .bench { grid-column: 2; background: #8e5b3a; color: #fff; }
+.courtroom .cell { grid-column: 1; grid-row: 2; background: repeating-linear-gradient(90deg, #555 0 4px, transparent 4px 18px), #cfd3da; }
+.courtroom .pros { grid-column: 3; grid-row: 2; background: #d8e3f0; }
+.courtroom .you { grid-column: 2; grid-row: 2; background: #f6efe0; }
+.courtroom .talk { outline: 4px solid #ffc531; }
+.say-box { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; font-weight: 700; min-height: 3.2em; line-height: 1.4; }
 .toast { position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 40; background: var(--panel); color: var(--ink); font-weight: 800; padding: 9px 16px; border-radius: 14px; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
 @media (max-width: 480px) { .dpad { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); } .abtn { width: 74px; height: 74px; } .abtn.b { width: 58px; height: 58px; } canvas#mini { width: 90px; height: 70px; } }
 </style>
@@ -130,6 +139,14 @@ canvas#mini { position: absolute; right: 8px; top: 8px; width: 120px; height: 93
     <p id="market-sub"></p>
     <div class="list" id="market-list"></div>
     <button class="btn ghost" data-close type="button">Close</button>
+  </div>
+</div>
+<div class="veil" id="court" hidden>
+  <div class="card">
+    <h2>⚖️ Courtroom</h2>
+    <div class="courtroom" id="court-scene"></div>
+    <div class="say-box" id="court-say"></div>
+    <div class="list" id="court-opts"></div>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -248,6 +265,8 @@ const LOST = [{ e: '🐶', n: 'dog' }, { e: '🐱', n: 'cat' }, { e: '🎈', n: 
 const FIRE_EVERY = MIN, FIRE_BURN = 3 * MIN;
 const STOCKS = [{ id: 'apple', e: '🍎', n: 'Apple Farm' }, { id: 'rocket', e: '🚀', n: 'Rocket Co' }, { id: 'pizza', e: '🍕', n: 'Pizza Inc' }, { id: 'robot', e: '🤖', n: 'Robot Toys' }];
 const EVIDENCE = [{ e: '📷', n: 'photo' }, { e: '📄', n: 'letter' }, { e: '👣', n: 'footprints' }, { e: '🧾', n: 'receipt' }, { e: '🔍', n: 'clue' }];
+function sentence(months, age) { if (age && age <= 12 && months > 16) return { m: 16, capped: true }; return { m: months, capped: false }; }
+const sentText = (x, age) => x.m + ' month' + (x.m === 1 ? '' : 's') + ' in jail' + (x.capped ? ' (the most for someone age 12 and under)' : '');
 const GOLD = { e: '🪙', n: '300 pounds of gold', big: true };
 const STOLEN = [{ e: '👛', n: 'purse', big: true }, { e: '🚲', n: 'bike', big: true }, { e: '🍫', n: 'candy bar', big: false }, { e: '🍎', n: 'apple', big: false }];
 const LAW_CASE = ['"A thief stole 300 pounds of gold 🪙 from the bank, and now they say it was me! I did not do it! Find proof so I don\'t go to jail."', '"Someone copied my game 🎮 and says they made it! Find proof that I made it first."', '"A store is selling T-shirts with my drawing 🎨 on them, and they never asked me! Help me prove the drawing is mine."', '"The police say I stole a purse, but I did not do it! Find proof so I don\'t go to jail."', '"This guy stole my purse! I need proof so the judge believes me."', '"Someone took my bike, and I know who did it! Help me prove it."', '"People say I broke the window, but I did not! Please find the proof."', '"Someone says I took their bike. I need proof that it is mine!"', '"They say I was late, but I was on time! Help me prove it."'];
@@ -395,7 +414,7 @@ const keys = { up: 0, down: 0, left: 0, right: 0 };
 let face = { x: 0, y: 1 };
 const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 addEventListener('keydown', e => {
-  if (!G || !$('pick').hidden || !$('buildmenu').hidden || !$('teach').hidden || !$('market').hidden) return;
+  if (!G || !$('pick').hidden || !$('buildmenu').hidden || !$('teach').hidden || !$('market').hidden || !$('court').hidden) return;
   if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = 1; e.preventDefault(); }
   if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') { act(); e.preventDefault(); }
   if (e.code === 'KeyB') openBuild();
@@ -449,6 +468,7 @@ function nearby() {
       if (cr) consider(d - .05, { kind: 'field', b, say: !b.at ? 'Plant ' + cr + ' seeds 🌱' : now - b.at >= GROW ? 'Pick the ' + cr + ' ' + CROP[cr] : 'Growing… ' + Math.ceil((GROW - (now - b.at)) / 1000) + 's' });
       if (BUILD[b.t].makes) { const g = GOODS[BUILD[b.t].makes]; consider(d, { kind: 'maker', b, say: now - b.at >= MAKE ? 'Pick up the ' + g.n + ' ' + g.e : 'Making a ' + g.n + '… ' + Math.ceil((MAKE - (now - b.at)) / 1000) + 's' }); }
       if (b.t === 'mailbox' || b.t === 'house') consider(d, { kind: 'mailbox', b, say: (G.s.bag || []).includes(b.num) ? (b.t === 'house' ? 'Deliver the food to house #' + b.num + ' 🛍️' : 'Deliver the letter to house #' + b.num + ' 📬') : 'House #' + b.num });
+      if (b.t === 'lawcourt') consider(d, { kind: 'lawcourt', b, say: 'Go into court ⚖️' });
       if (b.t === 'robotcourt') consider(d, { kind: 'court', b, say: G.s.thief ? 'Take the thief to court ⚖️' : 'Court and jail ⚖️' });
       if (b.t === 'libshelf') consider(d, { kind: 'shelf', b, say: 'Take a book about ' + GENRES[b.genre].n + ' ' + GENRES[b.genre].e });
       if (b.t === 'hydrant') consider(d, { kind: 'fill', say: 'Fill up with water 💧' });
@@ -473,15 +493,16 @@ function act() {
   const n = nearby(), now = Date.now(), s = G.s;
   if (!n) { toast('Walk up to something to use it. Look for trees, wood and sparkles ✨'); return; }
   if (n.kind === 'maker') { const m = BUILD[n.b.t].makes; if (now - n.b.at >= MAKE) { n.b.at = now; s[m] = (s[m] || 0) + 1; toast('+1 ' + GOODS[m].n + ' ' + GOODS[m].e); } else { toast('Still making it. Almost done!'); return; } }
+  if (n.kind === 'lawcourt') { const k = (s.carry && G.kids.find(q => q.id === s.carry.pid && !q.away)) || G.kids.find(q => !q.away); if (!k) { toast('No cases today. Build client chairs 🗃️ so clients come.'); return; } openTrial(k); return; }
   if (n.kind === 'robber') { if (s.thief) { toast('You already caught a thief. Take them to court first!'); return; } s.thief = n.r.pid; toast('You caught the thief! 🦹 Now take them to court ⚖️.'); }
   if (n.kind === 'court') {
     if (!s.thief) { toast('Robot judge 🤖: "Beep. Bring me someone you caught and we will decide what happens."'); return; }
-    const k = G.kids.find(q => q.id === s.thief); G.robbers = (G.robbers || []).filter(r => r.pid !== s.thief); s.thief = null;
+    const k = G.kids.find(q => q.id === s.thief), robRef = (G.robbers || []).find(r => r.pid === s.thief) || {}; G.robbers = (G.robbers || []).filter(r => r.pid !== s.thief); s.thief = null;
     s.coins += 6; s.served++; if (k) k.away = Date.now() + KID_BACK;
-    const it = (k && k.loot) || STOLEN[0], who = k ? k.name : 'the owner';
+    const it = (k && k.loot) || STOLEN[0], who = k ? k.name : 'the owner', age = robRef.age || 30;
     if (Math.random() < .25) toast('Robot lawyer 🤖: "He did not do it! The ' + it.n + ' was just lost." Robot judge 🤖: "Not guilty. You can go home." ' + who + ' still gets the ' + it.n + ' back ' + it.e + '. +6 coins');
-    else if (it.big) { G.jail = (G.jail || []).concat([Date.now() + 5 * MIN]); toast('Robot judge 🤖: "Guilty! Stealing ' + (/^\d/.test(it.n) ? '' : 'a ') + it.n + ' is a big deal. Jail for a long time!" ⛓️ ' + who + ' gets the ' + it.n + ' back ' + it.e + '. +6 coins'); }
-    else { G.jail = (G.jail || []).concat([Date.now() + MIN]); toast('Robot judge 🤖: "Guilty, but a ' + it.n + ' is small. Just a short time in jail, and say sorry!" ⛓️ ' + who + ' gets the ' + it.n + ' back ' + it.e + '. +6 coins'); }
+    else if (it.big) { const x = sentence(it === GOLD ? 48 : rnd(12, 30), age); G.jail = (G.jail || []).concat([Date.now() + 5 * MIN]); toast('Robot judge 🤖: "Guilty! Stealing ' + (/^\d/.test(it.n) ? '' : 'a ') + it.n + ' is a big deal. The thief is ' + age + ', so: ' + sentText(x, age) + '!" ⛓️ ' + who + ' gets the ' + it.n + ' back ' + it.e + '. +6 coins'); }
+    else { const x = sentence(rnd(1, 3), age); G.jail = (G.jail || []).concat([Date.now() + MIN]); toast('Robot judge 🤖: "Guilty, but a ' + it.n + ' is small. Just ' + sentText(x, age) + ', and say sorry!" ⛓️ ' + who + ' gets the ' + it.n + ' back ' + it.e + '. +6 coins'); }
   }
   if (n.kind === 'cat') { const k = G.kids.find(q => q.id === n.th.cat); delete n.th.cat; s.coins += 4; s.served++; if (k) k.away = Date.now() + KID_BACK; toast('You helped the cat down! 🐱 ' + (k ? k.name + ' gives it a big hug. ' : '') + '+4 coins'); }
   if (n.kind === 'shelf') { const g = GENRES[n.b.genre]; s.carry = { genre: n.b.genre, e: g.e, n: 'book about ' + g.n }; toast('You took a book about ' + g.n + ' ' + g.e); }
@@ -493,7 +514,7 @@ function act() {
   if (n.kind === 'fill') { if (s.water >= 10) { toast('Your water tank is full!'); return; } s.water = 10; toast('Water tank full! 💧 You can put out 10 fires.'); }
   if (n.kind === 'lost') {
     if (s.carry) { toast('Your hands are full! Give back the ' + s.carry.n + ' first.'); return; }
-    s.carry = { pid: n.th.pid, n: n.th.n, e: n.th.e }; delete G.things[n.x + ',' + n.y]; toast(n.th.n === 'little brother' ? 'You found the little brother 🧒! He holds your hand. Walk him back home.' : 'You found the ' + n.th.n + ' ' + n.th.e + '! Bring it back to its owner.');
+    s.carry = { pid: n.th.pid, n: n.th.n, e: n.th.e }; delete G.things[n.x + ',' + n.y]; toast(SAVE.job === 'lawyer' && hasB('lawcourt') ? 'You found the ' + n.th.n + ' ' + n.th.e + '! Take it to the courthouse ⚖️ for the trial.' : n.th.n === 'little brother' ? 'You found the little brother 🧒! He holds your hand. Walk him back home.' : 'You found the ' + n.th.n + ' ' + n.th.e + '! Bring it back to its owner.');
   }
   if (n.kind === 'tree') { G.things[n.x + ',' + n.y] = { k: 'stump', back: now + TREE_BACK }; s.wood += 2; toast('Chop! +2 wood 🪵'); }
   if (n.kind === 'log') { delete G.things[n.x + ',' + n.y]; s.wood += 1; toast('+1 wood 🪵'); }
@@ -582,12 +603,81 @@ $('buildlist').addEventListener('click', e => {
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { b.closest('.veil').hidden = true; }));
 
 /* ---------- teaching ---------- */
+const TRIALS = [
+  { accused: true, crime: 'stealing 300 pounds of gold 🪙 from the bank', months: 48, cell: "I didn't do it! I was at the park all day!", robot: 'The gold went missing at 3 o\'clock, and {c} was seen near the bank!', proof: 'shows {c} at the park at 3 o\'clock, far away from the bank!', answer: 'My friend saw me on the swings the whole afternoon!' },
+  { accused: false, crime: "copying {c}'s game 🎮 and saying they made it", months: 0, fine: true, cell: 'I made that game all by myself!', robot: '{o} put the game in the game store first.', proof: 'shows {c} made the game a whole month before!', answer: 'I worked on my game every day after school!' },
+  { accused: false, crime: "selling T-shirts with {c}'s drawing 🎨 without asking", months: 0, fine: true, cell: 'Anyone can use a drawing they find!', robot: 'The store says the drawing was free to use.', proof: 'shows {c} drew it and never said yes!', answer: 'I signed my name in the corner of my drawing!' },
+  { accused: true, crime: 'stealing a purse 👛', months: 12, cell: 'I found the purse on the ground and was bringing it back!', robot: '{c} was holding the purse!', proof: 'shows {c} walking to the lost and found!', answer: 'I was going to give it to the police!' },
+  { accused: false, crime: "stealing {c}'s purse 👛", months: 12, cell: "That's my purse! I didn't steal anything!", robot: "There is no proof it is {c}'s purse.", proof: 'shows {c} buying that purse last year!', answer: 'It has my initials inside!' },
+  { accused: false, crime: "taking {c}'s bike 🚲", months: 10, cell: 'I bought this bike at a garage sale!', robot: '{o} has the bike, so it must be theirs.', proof: 'shows {c} riding that bike last summer!', answer: 'It has a blue bell and my sticker on it!' },
+  { accused: true, crime: 'breaking a window 🪟', months: 6, cell: "It wasn't me! I was inside reading!", robot: 'A ball was found by the window, and {c} likes soccer!', proof: 'shows the window broke in a big storm!', answer: 'I was reading in my room the whole time!' },
+  { accused: true, crime: "taking someone's bike 🚲", months: 10, cell: "That's MY bike!", robot: 'Another kid says the bike is theirs.', proof: 'shows {c} got the bike for their birthday!', answer: 'I got it for my birthday!' },
+  { accused: true, crime: 'being late for work ⏰', months: 0, cell: 'I was on time!', robot: 'The clock says {c} came in late.', proof: 'shows the clock was broken and {c} was on time!', answer: 'I got there at 8 o\'clock sharp!' }
+];
+let trial = null;
+function openTrial(k) {
+  const t = TRIALS[k.plea || 0] || TRIALS[0];
+  const others = KID_N.filter(n => n !== k.name), o = { name: others[(k.name.length * 5 + (k.plea || 0)) % others.length], age: 8 + ((k.name.length * 7 + (k.plea || 0) * 3) % 50) };
+  const WAITS = [['5 minutes', 0], ['1 hour', 0], ['1 day', 0], ['5 days', 0], ['1 week', 0], ['2 weeks', 0]];
+  trial = { k, t, o, step: 0, asked: false, wait: k.wait || (k.wait = WAITS[rnd(0, WAITS.length - 1)][0]) };
+  renderTrial(); $('court').hidden = false;
+}
+function fill(str) { return str.replaceAll('{c}', trial.k.name).replaceAll('{o}', trial.o.name); }
+function renderTrial() {
+  const { k, t, o, step } = trial, s = G.s;
+  const inCell = t.accused ? { e: k.e, name: k.name, age: k.age } : { e: '🦹', name: o.name, age: o.age };
+  const speaker = ['judge', 'cell', 'pros', 'you'][Math.min(step, 3)];
+  $('court-scene').innerHTML = `<div class="spot bench${speaker === 'judge' ? ' talk' : ''}"><span class="f">🤖</span>Robot judge ⚖️</div>
+    <div class="spot cell${speaker === 'cell' ? ' talk' : ''}"><span class="f">${inCell.e}</span><span style="background:#fffaf0;border-radius:6px;padding:1px 6px">${esc(inCell.name)}, age ${inCell.age}<br>in jail</span></div>
+    <div class="spot you${step >= 3 ? ' talk' : ''}"><span class="f">👨‍💼</span>You (lawyer)${t.accused ? '' : '<br>for ' + esc(k.name)}</div>
+    <div class="spot pros${speaker === 'pros' ? ' talk' : ''}"><span class="f">🤖</span>Robot lawyer<br>(other side)</div>`;
+  const has = s.carry && s.carry.pid === k.id;
+  const lines = [
+    'Robot judge 🤖: "' + esc(inCell.name) + ', age ' + inCell.age + ', is blamed for ' + esc(fill(t.crime)) + ' and has been waiting in jail for ' + trial.wait + '. Now the trial begins!"',
+    esc(inCell.name) + ' (from jail): "' + esc(fill(t.cell)) + '"',
+    'Robot lawyer 🤖: "' + esc(fill(t.robot)) + '"'
+  ];
+  if (step < 3) { $('court-say').innerHTML = lines[step]; $('court-opts').innerHTML = '<button class="btn" type="button" data-tr="next">Next ▶</button>'; return; }
+  $('court-say').innerHTML = trial.msg || 'Your turn! What do you do?';
+  $('court-opts').innerHTML = [
+    `<button class="btn" type="button" data-tr="proof"${has ? '' : ' disabled'}>🔍 Show the ${esc(k.lost || 'proof')}${has ? ' ' + s.carry.e : ' (you need to find it first)'}</button>`,
+    `<button class="btn ghost" type="button" data-tr="ask">🙋 Ask ${esc(k.name)} a question</button>`,
+    has ? '' : `<button class="btn ghost" type="button" data-tr="break">⏸️ Ask for a break to find the ${esc(k.lost || 'proof')}</button>`,
+    `<button class="btn ghost" type="button" data-tr="giveup">😞 Give up the case</button>`].join('');
+}
+$('court-opts').addEventListener('click', e => {
+  const a = e.target.closest('[data-tr]')?.dataset.tr; if (!a || !trial) return;
+  const { k, t, o } = trial, s = G.s;
+  if (a === 'next') { trial.step++; renderTrial(); return; }
+  if (a === 'ask') { trial.msg = esc(k.name) + ': "' + esc(fill(t.answer)) + '" That helps, but the judge needs real proof.'; renderTrial(); return; }
+  if (a === 'break') { $('court').hidden = true; toast('Robot judge 🤖: "Short break!" Find the ' + k.lost + ' (pink dot on the little map), then come back to the courthouse.'); return; }
+  const inCellAge = t.accused ? k.age : o.age, inCellName = t.accused ? k.name : o.name;
+  if (a === 'proof') {
+    const ev = s.carry; s.carry = null; s.coins += 8; s.served++; k.away = Date.now() + KID_BACK;
+    let end = 'You show the ' + ev.n + ' ' + ev.e + '. It ' + fill(t.proof) + ' Robot judge 🤖: ';
+    if (t.accused) end += '"Not guilty! ' + k.name + ', you are free to go home!" 🎉';
+    else if (t.fine || !t.months) end += '"' + o.name + ' must stop right now and say sorry to ' + k.name + '!" 🎉';
+    else end += '"Guilty! ' + o.name + ' is ' + o.age + ', so: ' + sentText(sentence(t.months, o.age), o.age) + '. The ' + trial.wait + ' already waited in jail counts too." ⛓️';
+    $('court-say').innerHTML = esc(end) + ' <b>You won the case! +8 coins</b>';
+    $('court-opts').innerHTML = '<button class="btn" type="button" data-tr="close">Leave court</button>'; save(); ui(); return;
+  }
+  if (a === 'giveup') {
+    k.away = Date.now() + KID_BACK;
+    let end = 'Robot judge 🤖: ';
+    if (t.accused) end += t.months ? '"Without proof, ' + k.name + ' is guilty. ' + k.name + ' is ' + k.age + ', so: ' + sentText(sentence(t.months, k.age), k.age) + '. The ' + trial.wait + ' already waited in jail counts too." ⛓️' : '"Without proof, ' + k.name + ' has to say sorry."';
+    else end += '"Without proof, ' + o.name + ' can go home."';
+    $('court-say').innerHTML = esc(end) + ' You lost this one. Next time, find the proof first!';
+    $('court-opts').innerHTML = '<button class="btn" type="button" data-tr="close">Leave court</button>'; save(); ui(); return;
+  }
+  if (a === 'close') { $('court').hidden = true; trial = null; }
+});
 function dirTo(k, x, y) { const dx = x - k.x, dy = y - k.y; return ((Math.abs(dy) > 3 ? (dy < 0 ? 'up' : 'down') : '') + (Math.abs(dx) > 3 ? (Math.abs(dy) > 3 ? ' and ' : '') + (dx < 0 ? 'left' : 'right') : '')) || 'close by'; }
 const mainB = () => { const all = G.buildings.filter(b => b.t === JOBS[SAVE.job].main); return all[all.length - 1]; };
 function freshPerson(k) {
   const used = G.kids.filter(x => x !== k).map(x => x.name), m = mainB();
   const list = PEOPLE_E[SAVE.job];
-  Object.assign(k, { name: KID_N.find(n => !used.includes(n)) || 'Pat', e: list[rnd(0, list.length - 1)], stars: 0, away: 0, order: rnd(0, 2), x: m.x + 2, y: m.y + 3.6, tx: 0 });
+  delete k.wait;
+  Object.assign(k, { age: rnd(6, 70), name: KID_N.find(n => !used.includes(n)) || 'Pat', e: list[rnd(0, list.length - 1)], stars: 0, away: 0, order: rnd(0, 2), x: m.x + 2, y: m.y + 3.6, tx: 0 });
   if (SAVE.job === 'mom' || SAVE.job === 'dad') { k.need = 'hungry'; k.next = 0; }
   if (isLeader(SAVE.job)) k.want = WISHES[rnd(0, WISHES.length - 1)];
   if (SAVE.job === 'judge') k.case = rnd(0, CASES.length - 1);
@@ -597,7 +687,7 @@ function freshPerson(k) {
   const spot = (cond) => { for (let t = 0; t < 300; t++) { const a = Math.random() * 6.3, r = 8 + Math.random() * 14, x = Math.round(m.x + 2 + Math.cos(a) * r), y = Math.round(m.y + 1 + Math.sin(a) * r); if (x > 0 && y > 0 && x < W - 1 && y < H - 1 && cond(x, y)) return [x, y]; } return null; };
   if (SAVE.job === 'police') {
     k.sit = ['lost', 'stolen', 'cat', 'brother'][rnd(0, 3)];
-    if (k.sit === 'stolen') { const p = spot((x, y) => !solid(x, y) && !thing(x, y)); if (p) { G.robbers = G.robbers || []; const it = STOLEN[rnd(0, STOLEN.length - 1)]; k.loot = it; G.robbers.push({ pid: k.id, x: p[0] + .5, y: p[1] + .5, tx: 0, ty: 0, e: it.e }); k.lost = it.n; } else k.sit = 'lost'; }
+    if (k.sit === 'stolen') { const p = spot((x, y) => !solid(x, y) && !thing(x, y)); if (p) { G.robbers = G.robbers || []; const it = STOLEN[rnd(0, STOLEN.length - 1)]; k.loot = it; G.robbers.push({ pid: k.id, x: p[0] + .5, y: p[1] + .5, tx: 0, ty: 0, e: it.e, age: rnd(9, 60) }); k.lost = it.n; } else k.sit = 'lost'; }
     if (k.sit === 'cat') { const p = spot((x, y) => thing(x, y) && thing(x, y).k === 'tree' && !thing(x, y).cat); if (p) thing(p[0], p[1]).cat = k.id; else k.sit = 'lost'; }
   }
   if ((SAVE.job === 'police' && (k.sit === 'lost' || k.sit === 'brother')) || SAVE.job === 'lawyer') {
@@ -677,10 +767,12 @@ function openTeach(k) {
   }
   if (job === 'police' || job === 'lawyer') {
     if (s.carry && s.carry.pid === k.id && k.sit === 'brother') { toast('You brought ' + k.name + "'s little brother home! 🧒💛 +5 coins"); s.carry = null; s.coins += 5; s.served++; k.away = Date.now() + KID_BACK; save(); ui(); return; }
+    if (job === 'lawyer' && s.carry && s.carry.pid === k.id && hasB('lawcourt')) { toast('You found the proof! Now take it to the courthouse ⚖️ for the trial.'); return; }
     if (s.carry && s.carry.pid === k.id) { toast(job === 'lawyer' ? 'You showed the ' + k.lost + ' to the robot judge 🤖⚖️. The judge says ' + k.name + ' is right! You won the case! 🎉 +5 coins' : 'You gave ' + k.name + ' their ' + k.lost + ' back! 😊 +4 coins'); s.carry = null; s.coins += job === 'lawyer' ? 5 : 4; s.served++; k.away = Date.now() + KID_BACK; save(); ui(); return; }
     let where = '';
     for (const key in G.things) { const th = G.things[key]; if (th.k === 'lost' && th.pid === k.id) { const [x, y] = key.split(',').map(Number), dx = x - k.x, dy = y - k.y; where = (Math.abs(dy) > 3 ? (dy < 0 ? 'up' : 'down') : '') + (Math.abs(dx) > 3 ? (Math.abs(dy) > 3 ? ' and ' : '') + (dx < 0 ? 'left' : 'right') : ''); } }
     if (!where && !(s.carry && s.carry.pid === k.id)) { freshPerson(k); }
+    if (job === 'lawyer' && hasB('lawcourt')) { toast(k.name + ': ' + LAW_CASE[k.plea || 0] + ' Find the ' + k.lost + ' (' + (where || 'close by') + '), then go to the courthouse ⚖️ for the trial.'); return; }
     if (job === 'lawyer') { toast(k.name + ': ' + LAW_CASE[k.plea || 0] + ' Look for the ' + k.lost + ', ' + (where || 'somewhere close') + ' from here. Look for it on the little map too.'); return; }
     if (k.sit === 'brother') { toast(k.name + ': "I can\'t find my little brother 🧒! He went ' + (where || 'somewhere close') + ' from here." Look for the pink dot on the little map.'); return; }
     toast(k.name + ': "I lost my ' + k.lost + '! I think it went ' + (where || 'somewhere close') + ' from here." Look for it on the little map too.'); return;
@@ -958,7 +1050,8 @@ function draw() {
     if (d.earn && now - b.at >= VAULT) emoji('💰', sx + w - 8, sy + 6, 18);
   });
   // kids
-  G.kids.forEach(k => { if (k.away) return; const sx = k.x * T - camX, sy = k.y * T - camY; emoji(k.e, sx, sy, 28);
+  const ageTag = (x, y, a) => { if (!a) return; ctx.font = '700 11px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText('age ' + a, x, y); ctx.fillStyle = '#fff'; ctx.fillText('age ' + a, x, y); };
+  G.kids.forEach(k => { if (k.away) return; const sx = k.x * T - camX, sy = k.y * T - camY; emoji(k.e, sx, sy, 28); if (['police', 'lawyer', 'judge'].includes(SAVE.job)) ageTag(sx - 6, sy - 20, k.age);
     if (SAVE.job === 'teacher' && k.stars) emoji('⭐'.repeat(k.stars), sx, sy - 22, 10);
     if (SAVE.job === 'chef') emoji(DISHES[k.order || 0].e, sx + 16, sy - 18, 16);
     if (SAVE.job === 'banker') emoji('💵', sx + 16, sy - 18, 16);
@@ -969,7 +1062,7 @@ function draw() {
     if (SAVE.job === 'chess') emoji('♟️', sx + 16, sy - 18, 14);
     if (SAVE.job === 'mom' || SAVE.job === 'dad') emoji(k.need ? NEEDS[k.need].e : '❤️', sx + 16, sy - 18, 15);
     if (isLeader(SAVE.job) && k.want) emoji(hasB(k.want) ? '😊' : BUILD[k.want].e, sx + 16, sy - 18, 16); });
-  if (SAVE.job === 'police' && G.robbers) G.robbers.forEach(r => { const rx = r.x * T - camX, ry = r.y * T - camY; emoji('🦹', rx, ry, 28); if (G.s.thief === r.pid) emoji('😔', rx + 12, ry - 18, 14); else emoji(r.e || '👛', rx + 14, ry - 16, 14); });
+  if (SAVE.job === 'police' && G.robbers) G.robbers.forEach(r => { const rx = r.x * T - camX, ry = r.y * T - camY; emoji('🦹', rx, ry, 28); ageTag(rx - 6, ry - 20, r.age); if (G.s.thief === r.pid) emoji('😔', rx + 12, ry - 18, 14); else emoji(r.e || '👛', rx + 14, ry - 16, 14); });
   if (SAVE.job === 'lifeguard' && G.swim) G.swim.forEach(w => { const wx = w.x * T - camX, wy = w.y * T - camY; emoji('🏊', wx, wy, 28); if (w.help) emoji('🆘', wx, wy - 24 + Math.sin(now / 150) * 3, 20); });
   // player
   const sx = G.px * T - camX, sy = G.py * T - camY;
@@ -1046,7 +1139,7 @@ function ui() {
   else if (job === 'mail') goal = `<b>Deliver the mail!</b> Build house mailboxes 📫 around the world. Pick up letters at the post office, then walk to the right house number and press A. Pink dots on the little map show where your letters go.`;
   else if (job === 'online') goal = `<b>Run your online shop!</b> Build a toy maker 🧸, ball maker ⚽ and book maker 📘. Pick up what they make, then press A at your warehouse to ship orders to customers.`;
   else if (job === 'judge') goal = G.kids.length ? `<b>Court is open!</b> Walk up to someone and press A to hear their case. Read the clues and pick what's fair.` : `<b>Your courthouse is built!</b> Build court benches 🪑. Each one brings a new case.`;
-  else if (job === 'lawyer') goal = G.kids.length ? `<b>Help your clients!</b> Talk to a client, find the proof they need (pink dots on the little map), pick it up and bring it back to win the case.` : `<b>Your law office is built!</b> Build client chairs 🗃️. Each one brings a client who needs proof.`;
+  else if (job === 'lawyer') goal = G.kids.length ? `<b>Help your clients!</b> Talk to a client and find the proof they need (pink dots on the little map). Build a courthouse ⚖️ and go in for the trial: the robot judge listens, and you show your proof.` : `<b>Your law office is built!</b> Build client chairs 🗃️. Each one brings a client who needs proof.`;
   else if (job === 'police') goal = G.kids.length ? `<b>Help people!</b> Talk to someone to hear what happened: something lost, a stolen purse 🦹, a cat stuck in a tree 🐱 or a lost little brother 🧒. Pink dots on the little map show where to go. Catch thieves and take them to court ⚖️ (build one first). The robots decide if they go to jail.` : `<b>Your police station is built!</b> Build help desks 🗂️. Each one brings someone who lost something.`;
   else if (job === 'firefighter') goal = `<b>Put out fires!</b> Fires 🔥 start in the trees near your station (orange dots on the little map). Fill up with water at a pond or a hydrant 🧯, then walk to the fire and press A. Hurry, or the tree burns down!`;
   else if (job === 'banker') goal = G.kids.length ? `<b>Help customers!</b> Walk up to a customer and press A to help count their money. Build a vault 🔐 for interest.` : `<b>Your bank is built!</b> Build counters 🪙. Each counter brings a customer.`;
@@ -1087,7 +1180,7 @@ if (TEST) {
   G.s.wood = 30; G.s.brick = 20; G.px = cx + .5; G.py = cy + 1.5;
   addKid(); const k = G.kids[0];
   if (TEST === 'police') { for (let i = 0; i < 80 && k.sit !== 'stolen'; i++) freshPerson(k); k.loot = GOLD; k.lost = GOLD.n; const r = (G.robbers || []).find(q => q.pid === k.id); if (r) r.e = '🪙'; }
-  else k.plea = 0;
+  else { k.plea = 0; setTimeout(() => openTrial(k), 300); }
   ui(); setTimeout(() => toast('🧪 Test world! Nothing here gets saved. Talk to ' + k.name + ' to start.'), 400);
 } else if (SAVE.job && SAVE.worlds[SAVE.job]) { G = SAVE.worlds[SAVE.job]; $('pick').hidden = true; ui(); }
 resize();
