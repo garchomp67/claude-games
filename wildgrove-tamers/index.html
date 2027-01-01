@@ -216,7 +216,7 @@ canvas#screen:focus{outline:none}
     <div class="evgrid" id="evGrid"></div>
     <p class="dexnote" id="evPick"></p>
     <p class="dexnote" id="evTrophies"></p>
-    <p class="dexnote">🐾 outbreak · 🔴 Giant Gym Weekend · 🪙 Double Coins · 🔮 Wonder Orb Festival · 🎪 Mythical Fair · 👑 Legendary Gym Weekend</p>
+    <p class="dexnote">🐾 outbreak · 🔴 Giant Gym Weekend · 🪙 Double Coins · 🔮 Wonder Orb Festival · 🎪 Mythical Fair · 👑 Legendary Gym Weekend · 💥🌟🌀 Max Breaks</p>
   </section>
 
   <section class="deck" id="goalsDeck" hidden>
@@ -2484,6 +2484,7 @@ function eventFor(date) {
   if (dow === 5 || dow === 6 || dow === 0) { k = WEEKEND_KINDS[week % WEEKEND_KINDS.length];
     if (k === 'mythic') sp = EVENT_MYTHS[(week*7) % EVENT_MYTHS.length]; if (k === 'outbreak') sp = OUTBREAK_POOL[(week*5) % OUTBREAK_POOL.length]; }
   else if (dow === 3) k = 'coins';
+  else if (dow === 2) k = ['dmaxbreak', 'gmaxbreak', 'emaxbreak'][week % 3];   // Tuesdays: a Max Break
   else { k = 'outbreak'; sp = OUTBREAK_POOL[dayNo % OUTBREAK_POOL.length]; }
   const weekend = dow === 5 || dow === 6 || dow === 0;
   const info = {
@@ -2492,11 +2493,22 @@ function eventFor(date) {
     mythic: {icon: '🎪', n: 'Mythical Fair', d: 'A fair opens near the start of Sunny Meadow with 6 different mythicals! Run into one to battle it. Catch it and the Fair Boss gives you a trophy!'},
     legendgyms: {icon: '👑', n: 'Legendary Gym Weekend', d: 'All 9 gym leaders battle with legendaries and mythicals instead of their usual team!'},
     coins: {icon: '🪙', n: 'Double Coins', d: 'Every battle you win gives double coins!'},
+    dmaxbreak: {icon: '💥', n: 'Dynamax Break', d: 'Every gym turns into a Dynamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!'},
+    gmaxbreak: {icon: '🌟', n: 'Gigantamax Break', d: 'Every gym turns into a Gigantamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!'},
+    emaxbreak: {icon: '🌀', n: 'Eternamax Break', d: 'Every gym turns into an Eternamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!'},
     wonder: {icon: '🔮', n: 'Wonder Orb Festival', d: 'Wonder Orbs come back every hour instead of every day!'}
   }[k];
   return {k, sp, weekend, week, ...info};
 }
 const eventToday = () => eventFor(new Date());
+const breakKind = () => ({dmaxbreak: 'd', gmaxbreak: 'g', emaxbreak: 'e'})[eventToday().k] || null;
+const maxPool = kind => [...new Set(DGYMS.filter(g => (g.kind || 'd') === kind && !g.master).flatMap(g => g.team.map(t => t[0])))];
+async function popupGym(what) {   // a shop or a spring that turned into a gym for the day: a wild giant waits inside
+  const kind = breakKind(), pool = maxPool(kind), k = pool[Math.floor(Math.random()*pool.length)], m = makeMon(k, teamLv());
+  m.maxForm = kind;
+  await startBattle(m, `This ${what} turned into a ${MAX_WORD[kind]} gym today! A wild GIANT ${SP[k].n} appeared!`);
+  if (B && B.foe === m) { B.raid = true; B.raidKind = kind; makeGiant(m, kind, 99); m.hp = stats(m).hp; renderActions(); }
+}
 // the altar for a visiting mythical, a few steps from the start
 (() => {
   const bad = new Set([...WONDER.map(o => o.x + ',' + o.y), ...SPECIAL.filter(o => o.layer === 'over').map(o => o.x + ',' + o.y), ...TRAINERS.filter(t => t.layer === 'over').map(t => t.x + ',' + t.y)]);
@@ -3066,12 +3078,14 @@ function tryMove(d) {
     $('#hint').textContent = 'The portal swirled you back home, safe and sound.'; save(); return;
   }
   if (ch === 'P') { save(); openTele(); return; }
+  if (ch === 'M' && breakKind() && (nx + ny + eventToday().week) % 2 === 0) { save(); popupGym('shop'); return; }
   if (ch === 'M') { save(); openShop(SHOPS.findIndex(sh => sh.door[0] === nx && sh.door[1] === ny)); return; }
   if (ch === 'Q') {
     if (S.badges.length < GYMS.length) { S.px -= dx; S.py -= dy; $('#hint').textContent = `The Boss's door is locked tight. Come back with all ${GYMS.length} badges (you have ${S.badges.length}).`; save(); return; }
     save(); startGymBattle(BOSS); return;
   }
   if (ch === 'D') { const gym = GYMS.find(gm => gm.door[0] === nx && gm.door[1] === ny) || DGYMS.find(gm => gm.door && gm.door[0] === nx && gm.door[1] === ny); if (gym) { save(); startGymBattle(gym); return; } }
+  if (ch === 'S' && breakKind() && (nx + ny + eventToday().week) % 2 === 0) { save(); popupGym('spring'); return; }
   if (ch === 'S') { heal(); S.orbs = Math.max(S.orbs, 5); S.berries = Math.max(S.berries, 3); brokenSet = new Set(); S.broken = []; $('#hint').textContent = 'The spring healed your team, restocked your orbs and berries, and every crystal grew back.'; renderStatus(); }
   else if ((ch === 'g' && Math.random() < 0.17) || (ch === 'v' && Math.random() < 0.18)) { encounter(nx, ny); }
   else if ((ch === 'a' && Math.random() < 0.17) || (ch === 'm' && Math.random() < 0.2) || (ch === 'n' && inMountain() && Math.random() < 0.17) || (ch === 'w' && Math.random() < 0.15)) { encounter(nx, ny, ch); }
@@ -3203,7 +3217,9 @@ async function startGymBattle(gym) {
   if (gym.dmax && !gym.master && gym.kind !== 'x') return startWildGym(gym);
   const evg = eventToday(), legendary = evg.k === 'legendgyms' && GYMS.includes(gym);
   const gi = GYMS.indexOf(gym), pool = LEGEND_POOL();
-  const team = legendary ? gym.team.map(([sp, lv], n) => makeMon(pool[(evg.week*11 + gi*6 + n) % pool.length], lv)) : gym.team.map(([sp, lv]) => { let e; while ((e = SP[sp].evo) && lv >= e[1]) sp = e[0]; return makeMon(sp, lv); });   // gym creatures show up in the form that fits their level
+  const bk = breakKind(), swap = bk && gi >= 0 && (evg.week*7 + gi + new Date().getDate()) % 2 === 0, mp = bk ? maxPool(bk) : [];
+  const team = legendary ? gym.team.map(([sp, lv], n) => makeMon(pool[(evg.week*11 + gi*6 + n) % pool.length], lv))
+    : swap ? gym.team.map(([sp, lv], n) => makeMon(mp[(evg.week*13 + gi*5 + n*3) % mp.length], lv)) : gym.team.map(([sp, lv]) => { let e; while ((e = SP[sp].evo) && lv >= e[1]) sp = e[0]; return makeMon(sp, lv); });   // gym creatures show up in the form that fits their level
   team.forEach(m => markSeen(m.sp));
   B = {foe: team[0], trainer:{name: gym.leader, gym, team, idx:0, color: gym.color || TYPES[gym.type].c}, act: Math.max(0, firstAlive()), menu:'main', busy:true, forced:false, shake:null, orb:null, hideFoe:true, hideMe:true};
   setMode('battle'); renderActions();
@@ -3211,6 +3227,7 @@ async function startGymBattle(gym) {
   await say(`${gym.leader}: "${again ? 'Back for a rematch? I won\'t go easy!' : gym.intro}"`, 2200);
   await say(`${gym.leader} has ${team.length} strong creatures. You can't run or catch here!`, 1800);
   if (legendary) await say('Legendary Gym Weekend! The leader is battling with legendaries and mythicals!', 1800);
+  if (bk && gi >= 0) await say(`${MAX_WORD[bk]} Break! Every creature here is ${MAX_WORD[bk]}ed${swap ? ', and the leader brought different creatures today' : ''}!`, 1800);
   await say({g: 'This is a Gigantamax battle! You can Gigantamax one creature once. The leader will Gigantamax their last creature!', e: 'This is an Eternamax battle! Every leader creature is Eternamaxed. You can Eternamax one of yours once!',
     m: 'This is a Master Gym! The leader\'s legendary is Eternamaxed. You can Eternamax one of yours once!',
     x: 'This is the Electro Gym! Electrogon is Eternamaxed with 4 times its HP. You can Eternamax one of yours once!'}[gym.master ? 'm' : gym.kind] || ((!gym.dmax && !gym.boss && eventToday().k === 'giantgyms') ? 'Giant Gym Weekend! EVERY leader creature is Dynamaxed! You can make one of yours GIANT once!' : 'This is a Dynamax battle! You can make one creature GIANT once. The leader will Dynamax their last creature!'), 2200);
@@ -3260,7 +3277,7 @@ const maxMove = (mv, kind) => kind === 't' ? {n: 'Eternal ' + TYPES[mv.t].n, t: 
   : {n: 'Max ' + TYPES[mv.t].n, t: mv.t, p: Math.max(100, Math.round(mv.p*1.4)), a: 1};
 function undmax(m) { if (!m || !m.dmax) return; const k = maxMult(m); delete m.dmax; delete m.maxKind; if (m.hp > 0) m.hp = Math.max(1, Math.ceil(m.hp/k)); }
 function makeGiant(m, kind, turns) { m.maxKind = kind; m.dmax = turns; m.hp = Math.floor(m.hp*maxMult(m)); }
-const gymKind = () => { if (B && B.raidKind) return B.raidKind; const g = B && B.trainer && B.trainer.gym; return g && g.kind ? g.kind : 'd'; };
+const gymKind = () => { if (B && B.raidKind) return B.raidKind; const g = B && B.trainer && B.trainer.gym; return g && g.kind ? g.kind : (g && !g.dmax && breakKind()) || 'd'; };
 /* the strongest giant this creature can become here: its own Max form, or what the gym allows */
 function myMaxKind(me) { const rank = {d: 1, g: 2, e: 3}, here = (B.trainer && B.trainer.gym) || B.raid ? (gymKind() === 'x' ? 'e' : gymKind()) : null;
   if (!here) return me.maxForm || 'd'; return (rank[me.maxForm] || 0) > rank[here] ? me.maxForm : here; }
@@ -3276,7 +3293,7 @@ async function dynamaxMe() {
 }
 async function foeDmax() {
   const tr = B && B.trainer; if (!tr || !tr.gym || B.foe.dmax) return;
-  const kind = tr.gym.kind || 'd', all = kind === 'e' || kind === 'x' || (!tr.gym.dmax && !tr.gym.boss && eventToday().k === 'giantgyms');
+  const bk = !tr.gym.dmax ? breakKind() : null, kind = tr.gym.kind || bk || 'd', all = kind === 'e' || kind === 'x' || !!bk || (!tr.gym.dmax && !tr.gym.boss && eventToday().k === 'giantgyms');
   if (!all && tr.idx !== tr.team.length - 1) return;
   await say(`${tr.name} ${{d: 'Dynamaxed', g: 'Gigantamaxed', e: 'Eternamaxed', x: 'Eternamaxed'}[kind]} ${nm(B.foe)}! It grew GIANT!`, 1600);
   makeGiant(B.foe, tr.gym.top ? 't' : kind, kind === 'd' ? 3 : 99);
@@ -3938,6 +3955,14 @@ TPL_SRC.unshift("^Gift: (\\d+) creatures from the Dynamax, Gigantamax and Eterna
 TPL_SRC.unshift("^A wild (Dynamax|Gigantamax|Eternamax) (.+) appeared! It's GIANT!$"); I18N.hant.tpl.unshift("野生的巨大 $2 出現了！牠超級巨大！"); I18N.hans.tpl.unshift("野生的巨大 $2 出现了！牠超级巨大！");
 TPL_SRC.unshift("^There is no leader in (Dynamax|Gigantamax|Eternamax) Gym (\\d+)\\.\\.\\. a wild GIANT (.+) is waiting! You can catch it!$"); I18N.hant.tpl.unshift("第 $2 座道館沒有館主……一隻野生的巨大 $3 在等你！你可以抓牠！"); I18N.hans.tpl.unshift("第 $2 座道馆没有馆主……一只野生的巨大 $3 在等你！你可以抓牠！");
 TPL_SRC.unshift("^You cleared (Dynamax|Gigantamax|Eternamax) Gym (\\d+)!$"); I18N.hant.tpl.unshift("你通過了第 $2 座道館！"); I18N.hans.tpl.unshift("你通过了第 $2 座道馆！");
+I18N.hant.exact["Dynamax Break"] = "極巨化突破日"; I18N.hans.exact["Dynamax Break"] = "极巨化突破日";
+I18N.hant.exact["Gigantamax Break"] = "超極巨化突破日"; I18N.hans.exact["Gigantamax Break"] = "超极巨化突破日";
+I18N.hant.exact["Eternamax Break"] = "無極巨化突破日"; I18N.hans.exact["Eternamax Break"] = "无极巨化突破日";
+I18N.hant.exact["Every gym turns into a Dynamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!"] = "每座道館都變成極巨化道館，有些還換了不同的怪獸！有些商店和泉水也變成道館，裡面有可以抓的野生巨大怪獸！"; I18N.hans.exact["Every gym turns into a Dynamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!"] = "每座道馆都变成极巨化道馆，有些还换了不同的怪兽！有些商店和泉水也变成道馆，里面有可以抓的野生巨大怪兽！";
+I18N.hant.exact["Every gym turns into a Gigantamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!"] = "每座道館都變成超極巨化道館，有些還換了不同的怪獸！有些商店和泉水也變成道館，裡面有可以抓的野生巨大怪獸！"; I18N.hans.exact["Every gym turns into a Gigantamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!"] = "每座道馆都变成超极巨化道馆，有些还换了不同的怪兽！有些商店和泉水也变成道馆，里面有可以抓的野生巨大怪兽！";
+I18N.hant.exact["Every gym turns into an Eternamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!"] = "每座道館都變成無極巨化道館，有些還換了不同的怪獸！有些商店和泉水也變成道館，裡面有可以抓的野生巨大怪獸！"; I18N.hans.exact["Every gym turns into an Eternamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!"] = "每座道馆都变成无极巨化道馆，有些还换了不同的怪兽！有些商店和泉水也变成道馆，里面有可以抓的野生巨大怪兽！";
+TPL_SRC.unshift("^This (shop|spring) turned into a (Dynamax|Gigantamax|Eternamax) gym today! A wild GIANT (.+) appeared!$"); I18N.hant.tpl.unshift("這裡今天變成了道館！野生的巨大 $3 出現了！"); I18N.hans.tpl.unshift("这里今天变成了道馆！野生的巨大 $3 出现了！");
+TPL_SRC.unshift("^(Dynamax|Gigantamax|Eternamax) Break! Every creature here is (\\w+)(, and the leader brought different creatures today)?!$"); I18N.hant.tpl.unshift("突破日！這裡的每隻怪獸都變巨大了！"); I18N.hans.tpl.unshift("突破日！这里的每只怪兽都变巨大了！");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
