@@ -197,7 +197,7 @@ canvas#screen:focus{outline:none}
         <span></span><button type="button" data-d="down" aria-label="Down">▼</button><span></span>
       </div>
       <div class="status">
-        <div class="counts"><span class="coin" id="coinCount">Coins 0</span><span id="orbCount">Orbs 0</span><span id="berryCount">Berries 0</span><span id="badgeCount">Badges 0/9</span><span id="dmaxCount" style="background:#ffd0dd">Dynamax 0/30 · G-Max 0/10 · Eternamax 0/5 · Masters 0/12</span><span class="coin" id="keyCount" hidden>Keys 0</span><span class="coin" id="megaCount" hidden>Mega Stones 0</span><button type="button" class="logbtn" id="teamChip" hidden aria-expanded="false" aria-controls="goalsDeck"></button><button type="button" class="logbtn" id="dexCount" aria-expanded="false" aria-controls="dex">Grove Log 0/605</button><button type="button" class="logbtn" id="eventsBtn" aria-expanded="false" aria-controls="eventsDeck">Events</button><button type="button" class="logbtn" id="mapBtn" aria-pressed="false">Big map</button><button type="button" class="logbtn" id="friendsBtn" aria-expanded="false" aria-controls="friendsDeck">Friends</button><button type="button" class="logbtn" id="boxBtn" aria-expanded="false" aria-controls="boxDeck">Team &amp; Box</button><button type="button" class="logbtn" id="typeBtn" aria-expanded="false" aria-controls="typeChart">Type chart</button></div>
+        <div class="counts"><span class="coin" id="coinCount">Coins 0</span><span id="orbCount">Orbs 0</span><span id="berryCount">Berries 0</span><span id="badgeCount">Badges 0/9</span><span id="dmaxCount" style="background:#ffd0dd">Dynamax 0/30 · G-Max 0/10 · Eternamax 0/5 · Masters 0/12</span><span class="coin" id="keyCount" hidden>Keys 0</span><span class="coin" id="megaCount" hidden>Mega Stones 0</span><button type="button" class="logbtn" id="teamChip" hidden aria-expanded="false" aria-controls="goalsDeck"></button><button type="button" class="logbtn" id="dexCount" aria-expanded="false" aria-controls="dex">Grove Log 0/605</button><button type="button" class="logbtn" id="legendBtn" hidden style="background:#d4a017;color:#2b2540"></button><button type="button" class="logbtn" id="eventsBtn" aria-expanded="false" aria-controls="eventsDeck">Events</button><button type="button" class="logbtn" id="mapBtn" aria-pressed="false">Big map</button><button type="button" class="logbtn" id="friendsBtn" aria-expanded="false" aria-controls="friendsDeck">Friends</button><button type="button" class="logbtn" id="boxBtn" aria-expanded="false" aria-controls="boxDeck">Team &amp; Box</button><button type="button" class="logbtn" id="typeBtn" aria-expanded="false" aria-controls="typeChart">Type chart</button></div>
         <div class="team" id="team"></div>
         <p class="hint" id="hint">Walk into the dark tall grass to find wild creatures. The blue spring heals your team.</p>
       </div>
@@ -2578,15 +2578,15 @@ const ROAM_POOL = () => Object.keys(SP).filter(k => SP[k].legend && !SP[k].teamO
 const ROAM_STOP = new Set('wlaPMDHUQSYEOANLZcVmBKT#rN'.split(''));
 let roamers = [], roamKey = '', roamTick = 0;
 function setupRoamers() {
-  const now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5), ek = eventToday().k, key = day + S.layer + ek;
+  const now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5), ek = eventToday().k, key = day + S.layer + ek + (S.legendMode ? 'L' : '');
   if (key === roamKey) return; roamKey = key; roamers = [];
-  const M = curMap(), H = M.length, W = M[0].length, R = mulberry32(day*31 + S.layer.length*977), pool = ROAM_POOL();
-  const n = S.layer === 'over' ? 6 : S.layer === 'cave' ? (ek === 'caveparty' ? 10 : 3) : S.layer === 'island' ? (ek === 'lavaparty' ? 10 : 3) : 2;
+  const M = curMap(), H = M.length, W = M[0].length, R = mulberry32(day*31 + S.layer.length*977), pool = S.legendMode ? ROAM_POOL().filter(k => !SP[k].mythic) : ROAM_POOL();
+  const n = (S.layer === 'over' ? 6 : S.layer === 'cave' ? (ek === 'caveparty' ? 10 : 3) : S.layer === 'island' ? (ek === 'lavaparty' ? 10 : 3) : 2) * (S.legendMode ? 5 : 1);
   const done = (S.roam && S.roam.day === day) ? S.roam.done : [];
   for (let i = 0, tries = 0; roamers.length < n && tries < 5000; tries++) {
     const x = 2 + Math.floor(R()*(W - 4)), y = 2 + Math.floor(R()*(H - 4));
     if (!M[y] || ROAM_STOP.has(M[y][x]) || WALK_BLOCK.includes(M[y][x]) || (Math.abs(x - S.px) + Math.abs(y - S.py) < 6)) continue;
-    const id = S.layer + i, sp = pool[(day*7 + S.layer.length*3 + i*5) % pool.length]; i++;
+    const id = S.layer + (S.legendMode ? 'L' : '') + i, sp = pool[(day*7 + S.layer.length*3 + i*5) % pool.length]; i++;
     if (!done.includes(id)) roamers.push({id, sp, x, y, face: 1});
   }
 }
@@ -2762,6 +2762,8 @@ function renderGoals() {
   }
   $('#goalKey').textContent = '🪙 coins · 🔵 orbs · 🍓 berries · ⭐ Great Orb · 🌱 Revive Seed · 💬 your leader visits · 💎 Mega Stone · ✨ mythical · ❓ mystery legendary';
 }
+$('#legendBtn').addEventListener('click', () => { S.legendMode = !S.legendMode; roamKey = ''; renderStatus(); save();
+  $('#hint').textContent = S.legendMode ? 'Legendary Mode is on! Lots of legendaries walk around, and every creature in the grass is a legendary.' : 'Legendary Mode is off. Wild creatures are back to normal.'; });
 $('#eventsBtn').addEventListener('click', () => { const d = $('#eventsDeck'); d.hidden = !d.hidden; $('#eventsBtn').setAttribute('aria-expanded', String(!d.hidden)); if (!d.hidden) { calMonth = null; renderEvents(); d.scrollIntoView({behavior: RM ? 'auto' : 'smooth', block: 'nearest'}); } });
 $('#evPrev').addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderEvents(); });
 $('#evNext').addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderEvents(); });
@@ -2770,6 +2772,7 @@ $('#teamChip').addEventListener('click', () => {
   if (!d.hidden) { goalPage = null; renderGoals(); d.scrollIntoView({behavior: RM ? 'auto' : 'smooth', block: 'nearest'}); }
 });
 function renderStatus() {
+  { const lb = $('#legendBtn'); lb.hidden = !S.legendModeUnlocked; lb.textContent = `👑 Legendary Mode: ${S.legendMode ? 'On' : 'Off'}`; }
   { const tc = $('#teamChip'), tm = S.team && TEAMS[S.team]; tc.hidden = !tm; if (tm) { tc.textContent = `${tm.n} · Goal ${S.goals || 0}`; tc.style.background = tm.c; tc.style.color = tm.ink; } }
   $('#coinCount').textContent = 'Coins ' + S.coins;
   $('#orbCount').textContent = 'Orbs ' + (S.orbs + S.great);
@@ -3221,7 +3224,7 @@ function encounter(x, y, ch) {
   const pool = ch === 'm' ? MAGMA_ZONE : ch === 'a' ? LAVA_ZONE : ch === 'w' ? waterPool(x, y) : zoneAt(x, y);
   const ek = eventToday().k, boost = (ek === 'caveparty' && S.layer === 'cave') || (ek === 'lavaparty' && S.layer === 'island');
   // now and then a legendary or mythical hides in the grass, underground or on Lava Island
-  if (Math.random() < (boost ? 0.04 : 0.01)) { const pool = ROAM_POOL(), k = pool[Math.floor(Math.random()*pool.length)];
+  if (S.legendMode || Math.random() < (boost ? 0.04 : 0.01)) { const pool = S.legendMode ? ROAM_POOL().filter(k => !SP[k].mythic) : ROAM_POOL(), k = pool[Math.floor(Math.random()*pool.length)];
     startBattle(makeMon(k, teamLv() + 20), `Whoa! The ${SP[k].mythic ? 'mythical' : 'legendary'} ${SP[k].n} was hiding here!`); return; }
   const list = pool.rare && Math.random() < (boost ? 0.5 : 0.12) ? pool.rare : pool.list;
   const evo = eventToday();
@@ -4027,6 +4030,9 @@ I18N.hant.exact["Lava Island erupts! Lots of legendaries and mythicals walk arou
 I18N.hant.exact["\ud83d\udc3e outbreak \u00b7 \ud83d\udd34 Giant Gym Weekend \u00b7 \ud83e\ude99 Double Coins \u00b7 \ud83d\udd2e Wonder Orb Festival \u00b7 \ud83c\udfaa Mythical Fair \u00b7 \ud83d\udc51 Legendary Gym Weekend \u00b7 \ud83d\udca5\ud83c\udf1f\ud83c\udf00 Max Breaks \u00b7 \u26cf\ufe0f Underground Festival \u00b7 \ud83c\udf0b Lava Land Eruption"] = "🐾 大量出現 · 🔴 巨大道館週末 · 🪙 雙倍金幣 · 🔮 奇蹟光球祭 · 🎪 幻之怪獸園遊會 · 👑 傳說道館週末 · 💥🌟🌀 突破日 · ⛏️ 地下慶典 · 🌋 熔岩島大爆發"; I18N.hans.exact["\ud83d\udc3e outbreak \u00b7 \ud83d\udd34 Giant Gym Weekend \u00b7 \ud83e\ude99 Double Coins \u00b7 \ud83d\udd2e Wonder Orb Festival \u00b7 \ud83c\udfaa Mythical Fair \u00b7 \ud83d\udc51 Legendary Gym Weekend \u00b7 \ud83d\udca5\ud83c\udf1f\ud83c\udf00 Max Breaks \u00b7 \u26cf\ufe0f Underground Festival \u00b7 \ud83c\udf0b Lava Land Eruption"] = "🐾 大量出现 · 🔴 巨大道馆周末 · 🪙 双倍金币 · 🔮 奇迹光球祭 · 🎪 幻之怪兽园游会 · 👑 传说道馆周末 · 💥🌟🌀 突破日 · ⛏️ 地下庆典 · 🌋 熔岩岛大爆发";
 TPL_SRC.unshift("^The (legendary|mythical) (.+) was walking around\\.\\.\\. it wants to battle!$"); I18N.hant.tpl.unshift("$2 正在到處走……牠想要對戰！"); I18N.hans.tpl.unshift("$2 正在到处走……牠想要对战！");
 TPL_SRC.unshift("^Whoa! The (legendary|mythical) (.+) was hiding here!$"); I18N.hant.tpl.unshift("哇！$2 躲在這裡！"); I18N.hans.tpl.unshift("哇！$2 躲在这里！");
+I18N.hant.exact["Legendary Mode is on! Lots of legendaries walk around, and every creature in the grass is a legendary."] = "傳說模式開啟了！很多傳說怪獸在到處走，草叢裡的每隻怪獸都是傳說怪獸。"; I18N.hans.exact["Legendary Mode is on! Lots of legendaries walk around, and every creature in the grass is a legendary."] = "传说模式开启了！很多传说怪兽在到处走，草丛里的每只怪兽都是传说怪兽。";
+I18N.hant.exact["Legendary Mode is off. Wild creatures are back to normal."] = "傳說模式關閉了。野生怪獸恢復正常。"; I18N.hans.exact["Legendary Mode is off. Wild creatures are back to normal."] = "传说模式关闭了。野生怪兽恢复正常。";
+TPL_SRC.unshift("^\ud83d\udc51 Legendary Mode: (On|Off)$"); I18N.hant.tpl.unshift("👑 傳說模式：$1"); I18N.hans.tpl.unshift("👑 传说模式：$1");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
@@ -4146,6 +4152,7 @@ function start(data) {
   // one-time: raise the whole team and box to Lv 100 (evolving as they would) and restart the Boss battle
   const MAX_OF = {}; { const rank = {d: 1, g: 2, e: 3}; DGYMS.filter(g => !g.master && g.kind !== 'x').forEach(g => g.team.forEach(([sp]) => { const k = g.kind || 'd'; if (!MAX_OF[sp] || rank[k] > rank[MAX_OF[sp]]) MAX_OF[sp] = k; })); }
   if (S.giftMaxMons && !S.maxTagged) { S.box.forEach(m => { if (m.lv >= 1000 && MAX_OF[m.sp] && !m.maxForm) m.maxForm = MAX_OF[m.sp]; }); S.maxTagged = true; save(); }
+  if (false && !S.giftLegendMode && S.party.length) { S.legendModeUnlocked = true; S.legendMode = true; S.giftLegendMode = true; save(); setTimeout(renderStatus, 0); }
   if (false && !S.giftMaxMons && S.party.length) {   // one-time gift: every creature from the Dynamax, Gigantamax and Eternamax gyms, at Lv 1000
     const have = new Set([...S.party, ...S.box].map(m => m.sp)), add = [];
     DGYMS.filter(g => !g.master && g.kind !== 'x').forEach(g => g.team.forEach(([sp]) => { if (!have.has(sp)) { have.add(sp); add.push(sp); } }));
