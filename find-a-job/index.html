@@ -189,7 +189,7 @@ const BUILD = {
   counter:{ job: 'banker', e: '🪙', n: 'Counter', w: 1, h: 1, wood: 3, brick: 0, needs: 'bank', seat: true, d: 'Each counter brings one more customer.' },
   vault:  { job: 'banker', e: '🔐', n: 'Vault', w: 2, h: 2, wood: 6, brick: 6, needs: 'bank', earn: true, color: '#9aa0ab', roof: '#555b66', d: 'Makes 1 coin of interest every 2 minutes.' },
   station: { job: 'police', e: '🚓', n: 'Police station', w: 4, h: 3, wood: 10, brick: 10, color: '#dbe6ff', roof: '#2a4f9c', d: 'Your police station! People come for help.' },
-  robotcourt: { job: 'police', e: '⛓️', n: 'Jail', w: 3, h: 2, wood: 6, brick: 4, needs: 'station', color: '#c9ccd3', roof: '#5b6070', d: 'Where thieves go when you catch them.' },
+  robotcourt: { job: 'police', e: '⚖️', n: 'Court and jail', w: 3, h: 2, wood: 6, brick: 4, needs: 'station', color: '#c9ccd3', roof: '#5b6070', d: 'Bring thieves here. The robot judge 🤖 and robot lawyer 🤖 decide if they go to jail.' },
   helpdesk: { job: 'police', e: '🗂️', n: 'Help desk', w: 1, h: 1, wood: 3, brick: 0, needs: 'station', seat: true, d: 'Each help desk brings one more person who lost something.' },
   firehouse: { job: 'firefighter', e: '🚒', n: 'Fire station', w: 4, h: 3, wood: 10, brick: 10, color: '#ffd9d2', roof: '#c0392b', d: 'Your fire station! Fires start in the trees around it.' },
   hydrant: { job: 'firefighter', e: '🧯', n: 'Water hydrant', w: 1, h: 1, wood: 2, brick: 1, needs: 'firehouse', d: 'Fill up your water here. You can also fill up at any pond.' },
@@ -247,13 +247,18 @@ const LOST = [{ e: '🐶', n: 'dog' }, { e: '🐱', n: 'cat' }, { e: '🎈', n: 
 const FIRE_EVERY = MIN, FIRE_BURN = 3 * MIN;
 const STOCKS = [{ id: 'apple', e: '🍎', n: 'Apple Farm' }, { id: 'rocket', e: '🚀', n: 'Rocket Co' }, { id: 'pizza', e: '🍕', n: 'Pizza Inc' }, { id: 'robot', e: '🤖', n: 'Robot Toys' }];
 const EVIDENCE = [{ e: '📷', n: 'photo' }, { e: '📄', n: 'letter' }, { e: '👣', n: 'footprints' }, { e: '🧾', n: 'receipt' }, { e: '🔍', n: 'clue' }];
-const LAW_CASE = ['"This guy stole my purse! I need proof so the judge believes me."', '"Someone took my bike, and I know who did it! Help me prove it."', '"People say I broke the window, but I did not! Please find the proof."', '"Someone says I took their bike. I need proof that it is mine!"', '"They say I was late, but I was on time! Help me prove it."'];
+const STOLEN = [{ e: '👛', n: 'purse', big: true }, { e: '🚲', n: 'bike', big: true }, { e: '🍫', n: 'candy bar', big: false }, { e: '🍎', n: 'apple', big: false }];
+const LAW_CASE = ['"Someone copied my game 🎮 and says they made it! Find proof that I made it first."', '"A store is selling T-shirts with my drawing 🎨 on them, and they never asked me! Help me prove the drawing is mine."', '"The police say I stole a purse, but I did not do it! Find proof so I don\'t go to jail."', '"This guy stole my purse! I need proof so the judge believes me."', '"Someone took my bike, and I know who did it! Help me prove it."', '"People say I broke the window, but I did not! Please find the proof."', '"Someone says I took their bike. I need proof that it is mine!"', '"They say I was late, but I was on time! Help me prove it."'];
 const CASES = [
   (a, b) => ({ q: `${a} and ${b} both say the ball ⚽ is theirs. The ball has the name "${b}" written on it.`, ask: 'Whose ball is it?', opts: [a, b], ans: b }),
   (a, b) => ({ q: `Someone ate the last cookie 🍪. ${a} has cookie crumbs on their shirt. ${b} was outside playing the whole time.`, ask: 'Who ate the cookie?', opts: [a, b], ans: a }),
   (a, b) => ({ q: `${a} says ${b} broke the vase 🏺 at home. But ${b} was at school all day.`, ask: 'Who is telling the truth?', opts: [a, b], ans: b }),
   (a, b) => ({ q: `The flower garden 🌻 got stepped on. The footprints are small, like a kid's shoes. ${a} is a grown-up and ${b} is a kid.`, ask: 'Who stepped on the garden?', opts: [a, b], ans: b }),
   (a, b) => ({ q: `${a} has been on the only swing for 20 minutes. ${b} just got to the park and wants a turn.`, ask: 'Who should swing now?', opts: [a, b], ans: b }),
+  (a, b) => ({ q: `${a} says ${b} copied her drawing 🎨 and is selling it. ${a}'s drawing has her name on it and is from last week. ${b}'s copy is from yesterday.`, ask: 'Who made the drawing first?', opts: [a, b], ans: a }),
+  (a, b) => ({ q: `${b} used ${a}'s song 🎵 in a video without asking. ${a} wrote the song and has the notes in her notebook.`, ask: 'Who owns the song?', opts: [a, b], ans: a }),
+  (a, b) => ({ q: `${a} and ${b} both say they made the same game 🎮. ${b} has the computer files from a month ago. ${a} only has a copy from this morning.`, ask: 'Who made the game?', opts: [a, b], ans: b }),
+  (a, b) => ({ q: `${a} wrote a story 📖. ${b} put his own name on it and read it to the class.`, ask: 'Whose story is it?', opts: [a, b], ans: a }),
   (a, b) => ({ q: `${a} and ${b} both want the last slice of pizza 🍕. ${a} already had 3 slices. ${b} has not had any.`, ask: 'Who should get the last slice?', opts: [a, b], ans: b })
 ];
 const SUBJECTS = { math: '➗ Math', spelling: '🔤 Spelling', science: '🔬 Science', music: '🎵 Music', tech: '💻 Technology', art: '🎨 Art', sports: '🏅 Sports', camp: '⛺ Camp' };
@@ -441,7 +446,7 @@ function nearby() {
       if (cr) consider(d - .05, { kind: 'field', b, say: !b.at ? 'Plant ' + cr + ' seeds 🌱' : now - b.at >= GROW ? 'Pick the ' + cr + ' ' + CROP[cr] : 'Growing… ' + Math.ceil((GROW - (now - b.at)) / 1000) + 's' });
       if (BUILD[b.t].makes) { const g = GOODS[BUILD[b.t].makes]; consider(d, { kind: 'maker', b, say: now - b.at >= MAKE ? 'Pick up the ' + g.n + ' ' + g.e : 'Making a ' + g.n + '… ' + Math.ceil((MAKE - (now - b.at)) / 1000) + 's' }); }
       if (b.t === 'mailbox' || b.t === 'house') consider(d, { kind: 'mailbox', b, say: (G.s.bag || []).includes(b.num) ? (b.t === 'house' ? 'Deliver the food to house #' + b.num + ' 🛍️' : 'Deliver the letter to house #' + b.num + ' 📬') : 'House #' + b.num });
-      if (b.t === 'robotcourt') consider(d, { kind: 'court', b, say: G.s.thief ? 'Put the thief in jail ⛓️' : 'Jail ⛓️' });
+      if (b.t === 'robotcourt') consider(d, { kind: 'court', b, say: G.s.thief ? 'Take the thief to court ⚖️' : 'Court and jail ⚖️' });
       if (b.t === 'libshelf') consider(d, { kind: 'shelf', b, say: 'Take a book about ' + GENRES[b.genre].n + ' ' + GENRES[b.genre].e });
       if (b.t === 'hydrant') consider(d, { kind: 'fill', say: 'Fill up with water 💧' });
       if (BUILD[b.t].earn) consider(d + .2, { kind: 'vault', b, say: now - b.at >= VAULT ? 'Collect your coin 💰' : 'Interest in ' + Math.ceil((VAULT - (now - b.at)) / 1000) + 's' });
@@ -465,12 +470,15 @@ function act() {
   const n = nearby(), now = Date.now(), s = G.s;
   if (!n) { toast('Walk up to something to use it. Look for trees, wood and sparkles ✨'); return; }
   if (n.kind === 'maker') { const m = BUILD[n.b.t].makes; if (now - n.b.at >= MAKE) { n.b.at = now; s[m] = (s[m] || 0) + 1; toast('+1 ' + GOODS[m].n + ' ' + GOODS[m].e); } else { toast('Still making it. Almost done!'); return; } }
-  if (n.kind === 'robber') { if (s.thief) { toast('You already caught a thief. Take them to jail first!'); return; } s.thief = n.r.pid; toast('You caught the thief! 🦹 Now take them to jail ⛓️.'); }
+  if (n.kind === 'robber') { if (s.thief) { toast('You already caught a thief. Take them to court first!'); return; } s.thief = n.r.pid; toast('You caught the thief! 🦹 Now take them to court ⚖️.'); }
   if (n.kind === 'court') {
-    if (!s.thief) { toast('The jail is empty. Catch a thief 🦹 and bring them here.'); return; }
+    if (!s.thief) { toast('Robot judge 🤖: "Beep. Bring me someone you caught and we will decide what happens."'); return; }
     const k = G.kids.find(q => q.id === s.thief); G.robbers = (G.robbers || []).filter(r => r.pid !== s.thief); s.thief = null;
     s.coins += 6; s.served++; if (k) k.away = Date.now() + KID_BACK;
-    toast('The thief is in jail! ⛓️ ' + (k ? k.name + ' gets the purse back! 👛 ' : '') + '+6 coins');
+    const it = (k && k.loot) || STOLEN[0], who = k ? k.name : 'the owner';
+    if (Math.random() < .25) toast('Robot lawyer 🤖: "He did not do it! The ' + it.n + ' was just lost." Robot judge 🤖: "Not guilty. You can go home." ' + who + ' still gets the ' + it.n + ' back ' + it.e + '. +6 coins');
+    else if (it.big) { G.jail = (G.jail || []).concat([Date.now() + 5 * MIN]); toast('Robot judge 🤖: "Guilty! Stealing a ' + it.n + ' is a big deal. Jail for a long time!" ⛓️ ' + who + ' gets the ' + it.n + ' back ' + it.e + '. +6 coins'); }
+    else { G.jail = (G.jail || []).concat([Date.now() + MIN]); toast('Robot judge 🤖: "Guilty, but a ' + it.n + ' is small. Just a short time in jail, and say sorry!" ⛓️ ' + who + ' gets the ' + it.n + ' back ' + it.e + '. +6 coins'); }
   }
   if (n.kind === 'cat') { const k = G.kids.find(q => q.id === n.th.cat); delete n.th.cat; s.coins += 4; s.served++; if (k) k.away = Date.now() + KID_BACK; toast('You helped the cat down! 🐱 ' + (k ? k.name + ' gives it a big hug. ' : '') + '+4 coins'); }
   if (n.kind === 'shelf') { const g = GENRES[n.b.genre]; s.carry = { genre: n.b.genre, e: g.e, n: 'book about ' + g.n }; toast('You took a book about ' + g.n + ' ' + g.e); }
@@ -586,7 +594,7 @@ function freshPerson(k) {
   const spot = (cond) => { for (let t = 0; t < 300; t++) { const a = Math.random() * 6.3, r = 8 + Math.random() * 14, x = Math.round(m.x + 2 + Math.cos(a) * r), y = Math.round(m.y + 1 + Math.sin(a) * r); if (x > 0 && y > 0 && x < W - 1 && y < H - 1 && cond(x, y)) return [x, y]; } return null; };
   if (SAVE.job === 'police') {
     k.sit = ['lost', 'stolen', 'cat', 'brother'][rnd(0, 3)];
-    if (k.sit === 'stolen') { const p = spot((x, y) => !solid(x, y) && !thing(x, y)); if (p) { G.robbers = G.robbers || []; G.robbers.push({ pid: k.id, x: p[0] + .5, y: p[1] + .5, tx: 0, ty: 0 }); k.lost = 'purse'; } else k.sit = 'lost'; }
+    if (k.sit === 'stolen') { const p = spot((x, y) => !solid(x, y) && !thing(x, y)); if (p) { G.robbers = G.robbers || []; const it = STOLEN[rnd(0, STOLEN.length - 1)]; k.loot = it; G.robbers.push({ pid: k.id, x: p[0] + .5, y: p[1] + .5, tx: 0, ty: 0, e: it.e }); k.lost = it.n; } else k.sit = 'lost'; }
     if (k.sit === 'cat') { const p = spot((x, y) => thing(x, y) && thing(x, y).k === 'tree' && !thing(x, y).cat); if (p) thing(p[0], p[1]).cat = k.id; else k.sit = 'lost'; }
   }
   if ((SAVE.job === 'police' && (k.sit === 'lost' || k.sit === 'brother')) || SAVE.job === 'lawyer') {
@@ -655,9 +663,9 @@ function openTeach(k) {
   }
   if (job === 'police' && k.sit === 'stolen') {
     const r = (G.robbers || []).find(q => q.pid === k.id);
-    if (s.thief === k.id) { toast(k.name + ': "You caught the thief! Take them to jail ⛓️."'); return; }
+    if (s.thief === k.id) { toast(k.name + ': "You caught the thief! Take them to court ⚖️."'); return; }
     if (!r) { freshPerson(k); return; }
-    toast(k.name + ': "Help! Someone stole my purse 👛! The thief 🦹 ran ' + dirTo(k, r.x, r.y) + '." Look for the pink dot on the little map.'); return;
+    toast(k.name + ': "Help! Someone stole my ' + ((k.loot || STOLEN[0]).n) + ' ' + ((k.loot || STOLEN[0]).e) + '! The thief 🦹 ran ' + dirTo(k, r.x, r.y) + '." Look for the pink dot on the little map.'); return;
   }
   if (job === 'police' && k.sit === 'cat') {
     let c = null; for (const key in G.things) if (G.things[key].cat === k.id) c = key.split(',').map(Number);
@@ -942,7 +950,7 @@ function draw() {
     ctx.fillStyle = d.roof; ctx.beginPath(); ctx.moveTo(sx - 2, sy + h * .4); ctx.lineTo(sx + w / 2, sy + 2); ctx.lineTo(sx + w + 2, sy + h * .4); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#5a3a1e'; ctx.fillRect(sx + w / 2 - 9, sy + h - 26, 18, 24);
     emoji(d.e, sx + w / 2, sy + h * .6, Math.min(40, h * .4));
-    if (b.t === 'robotcourt') { ctx.strokeStyle = '#333'; ctx.lineWidth = 3; for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(sx + i * w / 6, sy + h * .45); ctx.lineTo(sx + i * w / 6, sy + h - 4); ctx.stroke(); } }
+    if (b.t === 'robotcourt') { emoji('🤖', sx + 12, sy + h - 14, 16); (G.jail || []).filter(t => t > now).slice(0, 3).forEach((t, i) => emoji('🦹', sx + w - 14 - i * 14, sy + h - 14, 16)); ctx.strokeStyle = '#333'; ctx.lineWidth = 3; for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(sx + i * w / 6, sy + h * .45); ctx.lineTo(sx + i * w / 6, sy + h - 4); ctx.stroke(); } }
     if (b.t === 'coop' && now - b.at >= EGG) emoji('🥚', sx + w - 8, sy + 6, 18);
     if (d.earn && now - b.at >= VAULT) emoji('💰', sx + w - 8, sy + 6, 18);
   });
@@ -958,7 +966,7 @@ function draw() {
     if (SAVE.job === 'chess') emoji('♟️', sx + 16, sy - 18, 14);
     if (SAVE.job === 'mom' || SAVE.job === 'dad') emoji(k.need ? NEEDS[k.need].e : '❤️', sx + 16, sy - 18, 15);
     if (isLeader(SAVE.job) && k.want) emoji(hasB(k.want) ? '😊' : BUILD[k.want].e, sx + 16, sy - 18, 16); });
-  if (SAVE.job === 'police' && G.robbers) G.robbers.forEach(r => { const rx = r.x * T - camX, ry = r.y * T - camY; emoji('🦹', rx, ry, 28); if (G.s.thief === r.pid) emoji('😔', rx + 12, ry - 18, 14); else emoji('👛', rx + 14, ry - 16, 14); });
+  if (SAVE.job === 'police' && G.robbers) G.robbers.forEach(r => { const rx = r.x * T - camX, ry = r.y * T - camY; emoji('🦹', rx, ry, 28); if (G.s.thief === r.pid) emoji('😔', rx + 12, ry - 18, 14); else emoji(r.e || '👛', rx + 14, ry - 16, 14); });
   if (SAVE.job === 'lifeguard' && G.swim) G.swim.forEach(w => { const wx = w.x * T - camX, wy = w.y * T - camY; emoji('🏊', wx, wy, 28); if (w.help) emoji('🆘', wx, wy - 24 + Math.sin(now / 150) * 3, 20); });
   // player
   const sx = G.px * T - camX, sy = G.py * T - camY;
@@ -1036,7 +1044,7 @@ function ui() {
   else if (job === 'online') goal = `<b>Run your online shop!</b> Build a toy maker 🧸, ball maker ⚽ and book maker 📘. Pick up what they make, then press A at your warehouse to ship orders to customers.`;
   else if (job === 'judge') goal = G.kids.length ? `<b>Court is open!</b> Walk up to someone and press A to hear their case. Read the clues and pick what's fair.` : `<b>Your courthouse is built!</b> Build court benches 🪑. Each one brings a new case.`;
   else if (job === 'lawyer') goal = G.kids.length ? `<b>Help your clients!</b> Talk to a client, find the proof they need (pink dots on the little map), pick it up and bring it back to win the case.` : `<b>Your law office is built!</b> Build client chairs 🗃️. Each one brings a client who needs proof.`;
-  else if (job === 'police') goal = G.kids.length ? `<b>Help people!</b> Talk to someone to hear what happened: something lost, a stolen purse 🦹, a cat stuck in a tree 🐱 or a lost little brother 🧒. Pink dots on the little map show where to go. Catch thieves and take them to jail ⛓️ (build one first).` : `<b>Your police station is built!</b> Build help desks 🗂️. Each one brings someone who lost something.`;
+  else if (job === 'police') goal = G.kids.length ? `<b>Help people!</b> Talk to someone to hear what happened: something lost, a stolen purse 🦹, a cat stuck in a tree 🐱 or a lost little brother 🧒. Pink dots on the little map show where to go. Catch thieves and take them to court ⚖️ (build one first). The robots decide if they go to jail.` : `<b>Your police station is built!</b> Build help desks 🗂️. Each one brings someone who lost something.`;
   else if (job === 'firefighter') goal = `<b>Put out fires!</b> Fires 🔥 start in the trees near your station (orange dots on the little map). Fill up with water at a pond or a hydrant 🧯, then walk to the fire and press A. Hurry, or the tree burns down!`;
   else if (job === 'banker') goal = G.kids.length ? `<b>Help customers!</b> Walk up to a customer and press A to help count their money. Build a vault 🔐 for interest.` : `<b>Your bank is built!</b> Build counters 🪙. Each counter brings a customer.`;
   else goal = G.kids.length ? `<b>Teach!</b> Walk up to a kid and press A. Get 3 ⭐ and they graduate 🎓. Build more desks 🪑 for more kids.` : `<b>Your school is built!</b> Now build desks 🪑. Each desk brings a kid to teach.`;
