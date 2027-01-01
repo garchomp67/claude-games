@@ -6729,7 +6729,7 @@ rvBanner = function (kid) { return (ui.free ? freeView() : ui.rec ? recView() : 
 /* ---------- 🎙️ What I need to say: every section shows the words to record, and then plays my voice there ---------- */
 const SAY = {
   math:['Math', [['yes', 'Right!'], ['no', 'Wrong!'], ['allwrong', 'Try better next time!']]],
-  choice:['Choice Time', [['choice-hi', "It's Choice Time! Pick something fun."], ['choice-play', "Let's play!"], ['choice-bye', 'Great playing!']]],
+  choice:['Choice Time', [['choice-hi', "It's Choice Time! Pick something fun."], ['choice-locked', 'Finish all your work, and then you can do Choice Time.'], ['choice-play', "Let's play!"], ['choice-bye', 'Great playing!']]],
   grown:['Grown-ups', [['grown-hi', 'Hi grown-ups! Here is how we are doing.'], ['grown-sent', 'Sent! Thank you.'], ['grown-redo', 'Please do it again.']]],
   tasks:['Assignments', [['tasks-hi', 'Here are my assignments.'], ['tasks-done', 'I finished my assignment!'], ['tasks-redo', 'I need to redo this one.']]],
   calendar:['Calendar', [['cal-hi', "Here's my calendar."], ['cal-remind', "Don't forget! It's time."], ['cal-holiday', "It's a holiday!"]]],
@@ -6772,7 +6772,7 @@ const SAY_ACTS = {
 Object.assign(acts, SAY_ACTS);
 // play my lines at the right moments
 const _tabS = acts.tab;
-acts.tab = id => { const before = secOf(); _tabS(id); const sec = secOf(); if (sec !== before) { const L = SAY[sec]?.[1]; if (L?.[0] && sec !== 'dress') setTimeout(() => sayLine(L[0][0]), 150); if (sec === 'dress') setTimeout(() => sayLine(coachFor(ui.kid).id), 150); } };
+acts.tab = id => { const before = secOf(); _tabS(id); const sec = secOf(); if (sec !== before) { const L = SAY[sec]?.[1]; if (L?.[0] && sec !== 'dress') setTimeout(() => sayLine(sec === 'choice' && gamesLocked(ui.kid) ? 'choice-locked' : L[0][0]), 150); if (sec === 'dress') setTimeout(() => sayLine(coachFor(ui.kid).id), 150); } };
 const _kidCoachS = acts['kid-coach'];
 acts['kid-coach'] = id => { _kidCoachS(id); setTimeout(() => sayLine(id), 100); };
 const _dressItemS = acts['dress-item'];
