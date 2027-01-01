@@ -2162,6 +2162,27 @@ let niceVoice = null;
 function pickVoice() { try { const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); if (!vs.length) return; const score = v => (/natural|neural|enhanced|premium|siri/i.test(v.name) ? 40 : 0) + (/google us english|samantha|ava|aria|jenny|allison|karen|moira|serena|zoe/i.test(v.name) ? 20 : 0) + (/en-us/i.test(v.lang) ? 5 : 0) + (v.localService ? 0 : 3) - (/zarvox|trinoo|whisper|bad news|bells|boing|bubbles|cellos|wobble|organ|superstar|jester|albert|fred|junior|ralph|kathy|hysterical|pipe/i.test(v.name) ? 100 : 0); niceVoice = vs.slice().sort((a, b) => score(b) - score(a))[0]; } catch (e) {} }
 try { if (window.speechSynthesis) { pickVoice(); speechSynthesis.addEventListener('voiceschanged', pickVoice); } } catch (e) {}
 function utter(text) { const u = new SpeechSynthesisUtterance(text); if (!niceVoice) pickVoice(); if (niceVoice) { u.voice = niceVoice; u.lang = niceVoice.lang; } u.pitch = 1.05; return u; }
+// 🗣️ A real-sounding person voice (Claude's voice) instead of the robot voice, when the app is open in Claude
+let TTS = null; try { if (window.claude?.use) window.claude.use('tts').then(t => { TTS = t; }).catch(() => {}); } catch (e) {}
+(function () {
+  const ss = window.speechSynthesis; if (!ss) return;
+  const realSpeak = ss.speak.bind(ss), realCancel = ss.cancel.bind(ss);
+  const sayLang = (lang, text) => {   // read app words in the app's language when we have them
+    const l = typeof curLang === 'function' ? curLang() : 'en';
+    if ((!lang || /^en/i.test(lang)) && l !== 'en') { const tr = (typeof trCache === 'function' ? trCache(l) : {})[text.trim()]; if (tr) return [tr, l === 'tw' ? 'zh-TW' : l === 'pt' ? 'pt-BR' : l]; }
+    return [text, lang ? (/^zh-TW/i.test(lang) ? 'zh-TW' : /^pt/i.test(lang) ? 'pt-BR' : lang.slice(0, 2).toLowerCase()) : undefined];
+  };
+  try {
+    ss.speak = u => {
+      if (!TTS) return realSpeak(u);
+      const [text, language] = sayLang(u.lang, u.text || ''); if (!text.trim()) { u.onend && u.onend({}); return; }
+      const line = { text:text.slice(0, 2000), rate:Math.max(.7, Math.min(1.5, u.rate || 1)) }; if (language) line.language = language;
+      setTimeout(() => u.onstart && u.onstart({}), 0);
+      TTS.add([line]).then(() => u.onend && u.onend({})).catch(e => { if (e?.code === 'not_granted') TTS = null; u.onerror && u.onerror({ error:e?.code || 'stopped' }); });
+    };
+    ss.cancel = () => { if (TTS) { try { TTS.stop(); } catch (e) {} } realCancel(); };
+  } catch (e) {}
+})();
 function speak(s) { try { if (!S.voiceOff && window.speechSynthesis) { speechSynthesis.cancel(); const u = utter(s.replace(/×/g, ' times ').replace(/÷/g, ' divided by ')); u.rate = .95; speechSynthesis.speak(u); } } catch (e) {} }
 function stopVoice() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
 function addWatch(kidId, sec) { if (!kidId || sec <= 0) return; S.watch ||= {}; const k = S.watch[kidId] ||= {}; const d = dayISO(0); k[d] = (k[d] || 0) + sec; save(); }
