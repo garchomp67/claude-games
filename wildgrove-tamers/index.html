@@ -2443,7 +2443,7 @@ function drawBattle(t) {
   const me = S.party[B.act];
   const GK = {d: [1.4, '232,40,90'], g: [1.5, '242,170,40'], e: [1.6, '150,40,200'], x: [1.6, '255,230,40'], t: [1.6, '255,90,30']}, gk = m => GK[m.maxKind || 'd'];
   const giant = (m, x, y, r) => { if (!m || !m.dmax) return; const c = gk(m)[1], g = ctx.createRadialGradient(x, y, r*0.3, x, y, r*2.4); g.addColorStop(0, `rgba(${c},.6)`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r*2.4, 0, Math.PI*2); ctx.fill(); };
-  if (B.helper) drawMon(ctx, B.helper, 150, 110 + Math.sin(t/200)*6, 22, 1, t);
+  if (B.helper) drawMon(ctx, B.helper, 150, 110 + Math.sin(t/200)*6, 24, 1, t);
   if (!B.hideFoe) giant(B.foe, 350, 120, 42*1.4);
   if (!B.hideFoe && !flashOn('foe')) drawMon(ctx, B.foe.sp, 350 + shake('foe'), B.foe.dmax ? 118 : 130, B.foe.dmax ? 42*gk(B.foe)[0]*(SP[B.foe.sp].legend ? 0.72 : 1) : 42, -1, t);
   if (B.orb) drawOrb(ctx, B.orb.x, B.orb.y, 11, B.orb.w || 0);
@@ -3321,10 +3321,11 @@ async function startBattle(foe, intro) {
 /* your team's main legendary flies in to help you catch a legendary or mythical, then leaves */
 async function teamHelper() {
   const hk = S.team && TEAM_LEGEND[S.team]; if (!hk || !B || B.trainer || !SP[B.foe.sp].legend || B.foe.sp === hk) return;
-  B.helper = hk; await say(`${SP[hk].n}, the legendary of ${TEAMS[S.team].n}, flew in! "I'm going to come help!"`, 1800);
-  const hit = Math.floor(B.foe.hp*0.35); B.foe.hp = Math.max(1, B.foe.hp - hit); B.helped = true; B.shake = {who: 'foe', until: performance.now() + 420};
-  await say(`${SP[hk].n} hit ${foeName(B.foe)} hard! Now it will be easier to catch.`, 1500);
-  await say(`${SP[hk].n} flew away. "Good luck!"`, 1200); B.helper = null;
+  const me = S.party[B.act];
+  B.foe.lv = Math.round(B.foe.lv*1.15); B.foe.moves = movesFor(B.foe.sp, B.foe.lv); B.foe.hp = stats(B.foe).hp;   // found legendaries are a bit stronger
+  B.helper = hk; B.helperMon = makeMon(hk, me ? me.lv : B.foe.lv); B.helped = true;
+  await say(`${SP[hk].n}, the legendary of ${TEAMS[S.team].n}, flew in! "I'm going to come help!"`, 1800);
+  await say(`${SP[hk].n} will battle with you until you leave. Pick a move for each of you!`, 1600);
 }
 function bestMove(att, def) {
   const opts = att.moves.map(k => MOVES[k]);
@@ -3390,11 +3391,12 @@ async function dmaxTick() {
     if (--m.dmax <= 0) { undmax(m); await say(`${mine ? nm(m) : foeName(m)} went back to normal size.`, 1000); }
   }
 }
-async function playerFight(key) {
+async function playerFight(key, helperKey) {
   B.busy = true; B.menu = 'main'; renderActions();
   const me = S.party[B.act], foe = B.foe, myMove = MOVES[key], foeMove = bestMove(foe, me);
   const meFirst = stats(me).spd >= stats(foe).spd;
   const order = meFirst ? [[me, foe, myMove, true], [foe, me, foeMove, false]] : [[foe, me, foeMove, false], [me, foe, myMove, true]];
+  if (B.helperMon && helperKey) order.splice(order.findIndex(o => o[3]) + 1, 0, [B.helperMon, foe, MOVES[helperKey], true]);   // your helper attacks right after you
   for (const [a, d, mv, isMe] of order) {
     if (a.hp <= 0) continue;
     await attack(a, d, mv, isMe);
@@ -3615,8 +3617,14 @@ function renderActions() {
   } else if (B.menu === 'fight') {
     me.moves.forEach(k => { const mv = me.dmax ? maxMove(MOVES[k], me.maxKind) : MOVES[k], ty = TYPES[mv.t], e = effOn(mv.t, B.foe.sp);
       const note = e > 1 ? ' · strong here' : e < 1 ? ' · weak here' : '';
-      btn(mv.n, `<span class="chip" style="background:${ty.c}">${ty.n}</span> Power ${mv.p}${note}`, () => playerFight(k)); });
+      btn(mv.n, `<span class="chip" style="background:${ty.c}">${ty.n}</span> Power ${mv.p}${note}`, () => { if (B.helperMon) { B.myKey = k; B.menu = 'hfight'; renderActions(); } else playerFight(k); }); });
     btn('Back', '', () => { B.menu = 'main'; renderActions(); }, false, 'back');
+  } else if (B.menu === 'hfight') {
+    const h = B.helperMon; $('#log').textContent = `Now pick a move for ${SP[h.sp].n}!`;
+    h.moves.forEach(k => { const mv = MOVES[k], ty = TYPES[mv.t], e = effOn(mv.t, B.foe.sp);
+      const note = e > 1 ? ' · strong here' : e < 1 ? ' · weak here' : '';
+      btn(`${SP[h.sp].n}: ${mv.n}`, `<span class="chip" style="background:${ty.c}">${ty.n}</span> Power ${mv.p}${note}`, () => playerFight(B.myKey, k)); });
+    btn('Back', '', () => { B.menu = 'fight'; renderActions(); }, false, 'back');
   } else if (B.menu === 'bag') {
     const full = me.hp >= stats(me).hp;
     btn('Capture Orb', B.trainer ? "Can't catch a trainer's creature" : `${S.orbs} left · better when it's weak`, () => throwOrb('orbs'), S.orbs <= 0 || !!B.trainer);
@@ -4064,6 +4072,8 @@ I18N.hant.exact["Legendary \u00b7 walks around the world, and sometimes hides in
 TPL_SRC.unshift("^(.+), the legendary of (.+), flew in! \"I'm going to come help!\"$"); I18N.hant.tpl.unshift("$2的傳說怪獸 $1 飛來了！「我來幫你！」"); I18N.hans.tpl.unshift("$2的传说怪兽 $1 飞来了！「我来帮你！」");
 TPL_SRC.unshift("^(.+) hit (.+) hard! Now it will be easier to catch\\.$"); I18N.hant.tpl.unshift("$1 狠狠地打了 $2！現在比較容易抓了。"); I18N.hans.tpl.unshift("$1 狠狠地打了 $2！现在比较容易抓了。");
 TPL_SRC.unshift("^(.+) flew away\\. \"Good luck!\"$"); I18N.hant.tpl.unshift("$1 飛走了。「祝你好運！」"); I18N.hans.tpl.unshift("$1 飞走了。「祝你好运！」");
+TPL_SRC.unshift("^(.+) will battle with you until you leave\\. Pick a move for each of you!$"); I18N.hant.tpl.unshift("$1 會和你一起對戰，直到你離開。幫你們兩個都選一個招式！"); I18N.hans.tpl.unshift("$1 会和你一起对战，直到你离开。帮你们两个都选一个招式！");
+TPL_SRC.unshift("^Now pick a move for (.+)!$"); I18N.hant.tpl.unshift("現在幫 $1 選一個招式！"); I18N.hans.tpl.unshift("现在帮 $1 选一个招式！");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
