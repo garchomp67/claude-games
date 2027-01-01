@@ -451,6 +451,7 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 @media (max-width:600px){.cal-cell{min-height:56px}.cal-tag{display:none}}
 .tk-card{border:3px solid #1971c2;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:#fff}.tk-card h3{margin:0}.tk-card .row.between{width:100%}.tk-card.redo{border-color:#f0b429;background:#fff9db}.tk-card p{margin:0;font-size:1.05rem}.tk-card textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line,#ccd)}
 .tk-badge{display:inline-block;min-width:20px;height:20px;border-radius:10px;background:#e03131;color:#fff;font-size:.8rem;line-height:20px;text-align:center;padding:0 5px}
+.ob-lang{display:flex;flex-direction:column;gap:8px;align-items:center;border:2px dashed var(--line,#dee2e6);border-radius:16px;padding:10px 12px;margin:6px 0}.ob-lang .row{justify-content:center}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -3999,7 +4000,7 @@ function langSpeak(text, l) {
 // Build questions. Harder kinds appear at higher levels: listen-only from level 4, typing from level 8.
 function langQs(l, lvl, items, n, seed) {
   const r = rng(seed), all = langAll(l), kinds = lvl < 4 ? ['say', 'hear'] : lvl < 8 ? ['say', 'hear', 'listen'] : ['say', 'hear', 'listen', 'say', 'type'];
-  const nC = lvl <= 2 ? 3 : 4, order = shuf(items, r), out = []; let typed = 0;
+  const nC = 4, order = shuf(items, r), out = []; let typed = 0;
   for (let i = 0; i < n; i++) {
     const it = order[i % order.length]; let kind = kinds[Math.floor(r() * kinds.length)];
     if (kind === 'type' && (typed >= 2 || it.kind === 'phrase' || (it.r || it.t).length > 14)) kind = 'say'; if (kind === 'type') typed++;
@@ -4155,6 +4156,7 @@ stampList = function (kidId) {
 /* ---------- App language button: show the app in Spanish, French, Chinese or Japanese ---------- */
 const UI_LANGS = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['zh', '中文'], ['ja', '日本語']];
 const UI_TR = {
+  '🌐 Which language should Kitchen Table be in?':['🌐 ¿En qué idioma quieres Kitchen Table?', '🌐 Dans quelle langue veux-tu Kitchen Table ?', '🌐 Kitchen Table 用哪种语言？', '🌐 なにごで つかいますか？'],
   'Learn, write, read and play':['Aprende, escribe, lee y juega', 'Apprends, écris, lis et joue', '学习、写作、阅读和玩耍', 'まなぶ・かく・よむ・あそぶ'],
   'Learn, write, read and play!':['¡Aprende, escribe, lee y juega!', 'Apprends, écris, lis et joue !', '学习、写作、阅读和玩耍！', 'まなぶ・かく・よむ・あそぶ！'],
   'Kids':['Niños', 'Enfants', '孩子', 'こども'], 'Grown-ups':['Adultos', 'Adultes', '大人', 'おとな'],
@@ -5036,6 +5038,7 @@ function onboardingView() {
       <div style="--c:var(--t-choice)"><b>${ICON.choice}Choice Time</b><span>Balloon Pop, videos and art. Opens after math and lessons.</span></div>
       <div style="--c:var(--t-videos)"><b>${ICON.videos}Videos</b><span>Trick videos, if grown-ups say yes.</span></div>
     </div>
+    <div class="ob-lang"><b>🌐 Which language should Kitchen Table be in?</b><div class="row">${UI_LANGS.map(([id, l]) => `<button class="${(S.uiLang || 'en') === id ? 'primary' : ''}" data-act="ob-lang" data-id="${id}">${l}</button>`).join('')}</div></div>
     <button class="primary big" data-act="ob-start">Get started</button>
     <button class="ghost" data-act="ob-sample">Or look around with a sample family first</button>
   </section></div>`;
@@ -5145,6 +5148,7 @@ const acts = {
   'coach-next': () => { const i = COACHES.findIndex(c => c.id === coachFor(ui.kid).id); S.kidCoach ||= {}; S.kidCoach[ui.kid] = COACHES[(i + 1) % COACHES.length].id; save(); },
   'coach-pick': id => { S.coach = id; save(); if (!S.setup) { ui.coachOpen = false; return; } ui.obSample = ui.obCoach === 'sample'; ui.obCoach = null; ui.ob = 1; ui.pin = newPin('make', 'setup'); },
   'ob-sample': () => { ui.obCoach = 'sample'; },
+  'ob-lang': id => { S.uiLang = id; save(); },
   'ob-back': () => { if (ui.ob === 5) ui.ob = 4; else if (ui.ob === 4) ui.ob = 3; else if (ui.ob === 3) ui.ob = 2; else if (ui.ob === 2) { ui.ob = 1; ui.pin = newPin('make', 'setup'); } else { ui.ob = 0; ui.pin = null; ui.obCoach = ui.obSample ? 'sample' : 'real'; } },
   'ob-del-kid': id => { S.kids = S.kids.filter(k => k.id !== id); save(); },
   'ob-next': () => { if (!S.kids.length) return; ui.ob = 3; ui.as.kids = [S.kids[0].id]; ui.as.grade = S.kids[0].grade; ui.as.preview = []; },
@@ -6222,9 +6226,21 @@ const CAL_ICON = { math:'➕', write:'✏️', read:'📖', science:'🔬', soci
 const CAL_EMOJI = ['🎂', '🎉', '⚽', '🎹', '🏊', '✈️', '🦷', '🎒', '⭐', '❤️'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function calHolidays(y) {
-  const nth = (m, wd, n) => { const d = new Date(y, m, 1); const off = (wd - d.getDay() + 7) % 7; return `${y}-${String(m + 1).padStart(2, '0')}-${String(1 + off + 7 * (n - 1)).padStart(2, '0')}`; };
-  const fx = (m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-  return { [fx(1, 1)]:'🎆 New Year', [fx(2, 14)]:'💝 Valentine\'s Day', [fx(3, 17)]:'☘️ St. Patrick\'s Day', [nth(4, 0, 2)]:'💐 Mother\'s Day', [nth(5, 0, 3)]:'👔 Father\'s Day', [fx(7, 4)]:'🎇 Fourth of July', [fx(10, 31)]:'🎃 Halloween', [nth(10, 4, 4)]:'🦃 Thanksgiving', [fx(12, 24)]:'🎄 Christmas Eve', [fx(12, 25)]:'🎄 Christmas', [fx(12, 31)]:'🎉 New Year\'s Eve' };
+  const z = n => String(n).padStart(2, '0'), fx = (m, d) => `${y}-${z(m)}-${z(d)}`;
+  const nth = (m, wd, n) => { const off = (wd - new Date(y, m - 1, 1).getDay() + 7) % 7; return fx(m, 1 + off + 7 * (n - 1)); };
+  const last = (m, wd) => { const d = new Date(y, m, 0), off = (d.getDay() - wd + 7) % 7; return fx(m, d.getDate() - off); };
+  const easter = (() => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return fx(mo, da); })();
+  const labor = nth(9, 1, 1), grand = (() => { const d = new Date(labor + 'T12:00'); d.setDate(d.getDate() + 6); return d.toISOString().slice(0, 10); })();
+  const elect = (() => { const d = new Date(nth(11, 1, 1) + 'T12:00'); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); })();
+  const list = [
+    [fx(1, 1), '🎆 New Year\'s Day'], [nth(1, 1, 3), '✊ Martin Luther King Jr. Day'], [fx(2, 2), '🦫 Groundhog Day'], [fx(2, 14), '💝 Valentine\'s Day'], [nth(2, 1, 3), '🇺🇸 Presidents\' Day'],
+    [fx(3, 17), '☘️ St. Patrick\'s Day'], [fx(4, 1), '🤪 April Fools\' Day'], [easter, '🐣 Easter'], [fx(4, 22), '🌍 Earth Day'], [last(4, 5), '🌳 Arbor Day'], [fx(5, 5), '🌮 Cinco de Mayo'],
+    [nth(5, 0, 2), '💐 Mother\'s Day'], [last(5, 1), '🎖️ Memorial Day'], [fx(6, 14), '🇺🇸 Flag Day'], [nth(6, 0, 3), '👔 Father\'s Day'], [fx(6, 19), '✊🏾 Juneteenth'],
+    [fx(7, 4), '🎇 Independence Day'], [labor, '👷 Labor Day'], [grand, '👵 Grandparents Day'], [fx(9, 11), '🇺🇸 Patriot Day'], [fx(9, 17), '📜 Constitution Day'],
+    [nth(10, 1, 2), '🧭 Columbus Day / Indigenous Peoples\' Day'], [fx(10, 31), '🎃 Halloween'], ...(y % 2 === 0 ? [[elect, '🗳️ Election Day']] : []), [fx(11, 11), '🎖️ Veterans Day'],
+    [nth(11, 4, 4), '🦃 Thanksgiving'], [fx(12, 7), '⚓ Pearl Harbor Remembrance Day'], [fx(12, 24), '🎄 Christmas Eve'], [fx(12, 25), '🎄 Christmas'], [fx(12, 26), '🕯️ Kwanzaa begins'], [fx(12, 31), '🎉 New Year\'s Eve'],
+  ];
+  const out = {}; for (const [d, n] of list) out[d] = out[d] ? out[d] + ' · ' + n : n; return out;
 }
 const calEvents = kid => ((S.calEvents ||= {})[kid] ||= []);
 function calDayInfo(kid, iso, hol) {
