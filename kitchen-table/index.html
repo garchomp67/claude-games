@@ -385,8 +385,8 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .mp-stage{display:flex;flex-direction:column;gap:12px;align-items:stretch}
 .mp-robot{display:flex;gap:12px;align-items:center}.mp-bot{position:relative}.mp-mic{position:absolute;right:-14px;bottom:-4px;font-size:2rem;transform:rotate(-25deg)}.mp-bot.mic .mp-mic{font-size:2.3rem}.mp-bot.mic.sing .mp-mic{animation:micbob .3s ease-in-out infinite alternate}@keyframes micbob{to{transform:rotate(-10deg) translateY(-4px)}}.mp-bot{font-size:3.4rem}.mp-bot.sing{animation:botbob .5s ease-in-out infinite alternate}@keyframes botbob{to{transform:translateY(-6px) rotate(6deg)}}
 .mp-next{align-self:center;width:96px;height:96px;border-radius:50%;background:var(--k);color:#fff;font:700 3rem var(--f-display,system-ui);display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.2)}
-.mp-strip{display:flex;gap:4px;overflow-x:auto;padding:4px}.mp-strip span{flex:none;min-width:30px;text-align:center;border-radius:8px;padding:4px 6px;border:2px solid var(--k);color:var(--k);font-weight:700}
-.mp-strip span.ok{background:var(--k);color:#fff;opacity:.55}.mp-strip span.cur{background:var(--k);color:#fff;transform:scale(1.2)}
+.mp-strip{display:flex;gap:4px;overflow-x:auto;padding:8px 4px}.mp-col{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}.mp-col .chip{min-width:30px;text-align:center;border-radius:8px;padding:4px 6px;border:2px solid var(--k);color:var(--k);font-weight:700;background:#fff}.mp-col .chip.sol{font-style:italic;font-size:.9rem}.mp-word{font-size:.95rem;font-weight:600;color:#1d2b4f;white-space:nowrap;min-height:1.2em}.mp-col.cur .chip{background:var(--k);color:#fff}.mp-col.cur{transform:scale(1.15)}.mp-col.ok .chip{background:#dee2e6;border-color:#ced4da;color:#868e96}.mp-col.ok .mp-word{color:#adb5bd}.mp-col.bad .chip{background:#e03131!important;border-color:#c92a2a;color:#fff}.mp-col.bad{animation:micshake .3s}.mp-next.two{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.mp-next.two small{font-size:1rem;font-style:italic;opacity:.9}.mp-toggles{justify-content:center;gap:6px}
+.mp-strip span.ok{background:#dee2e6;border-color:#ced4da;color:#868e96}.mp-strip span.bad{background:#e03131!important;border-color:#c92a2a;animation:micshake .3s}@keyframes micshake{25%{transform:scale(1.2) translateX(-4px)}75%{transform:scale(1.2) translateX(4px)}}.mp-ring.bad{border-color:#e03131;background:rgba(224,49,49,.2)}.mic-btn.on{background:#e03131;color:#fff;border-color:#c92a2a}.mic-live{display:flex;align-items:center;gap:8px;justify-content:center;font-size:1.15rem;flex-wrap:wrap}.mic-dot{width:14px;height:14px;border-radius:50%;background:#e03131;animation:micpulse 1s infinite}@keyframes micpulse{50%{opacity:.3}}.mic-bad{color:#c92a2a;font-weight:700}.mp-strip span.cur{background:var(--k);color:#fff;transform:scale(1.2)}
 .mp-bar{height:10px;border-radius:99px;background:#e9ecef;overflow:hidden}.mp-bar div{height:100%;background:#5f3dc4}
 .mk-board{position:relative;display:flex;height:190px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .mk-w{flex:1;border:2px solid #333;border-radius:0 0 10px 10px;background:#fff;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;margin:0 1px;box-shadow:none;min-width:0}
@@ -5501,16 +5501,16 @@ const INSTRUMENTS = [
   { id:'singing', name:'Singing', icon:'🎤', tip:'Robo sings each note, "da!" Listen, then sing it back.' },
 ];
 const BAND_SONGS = [
-  { id:'jingle', name:'Jingle Bells', n:'E E Eh E E Eh E G Cd De Ew F F Fd Fe F E E Ee Ee E D D E Dh Gh E E Eh E E Eh E G Cd De Ew F F Fd Fe F E E Ee Ee G G F D Cw' },
-  { id:'buns', name:'Hot Cross Buns', n:'E D Ch E D Ch Ce Ce Ce Ce De De De De E D Ch' },
-  { id:'mary', name:'Mary Had a Little Lamb', n:'E D C D E E Eh D D Dh E G Gh E D C D E E E E D D E D Cw' },
-  { id:'twinkle', name:'Twinkle Twinkle Little Star', n:'C C G G A A Gh F F E E D D Ch G G F F E E Dh G G F F E E Dh C C G G A A Gh F F E E D D Cw' },
-  { id:'ode', name:'Ode to Joy', n:'E E F G G F E D C C D E Ed De Dh E E F G G F E D C C D E Dd Ce Ch' },
-  { id:'row', name:'Row, Row, Row Your Boat', n:'Cd Cd C De Ed E De E Fe Gw C5e C5e C5e Ge Ge Ge Ee Ee Ee Ce Ce Ce G Fe E De Cw' },
-  { id:'london', name:'London Bridge', n:'Gd Ae G F E F Gh D E Fh E F Gh Gd Ae G F E F Gh Dh G E Cw' },
-  { id:'frere', name:'Frère Jacques', n:'C D E C C D E C E F Gh E F Gh Ge Ae Ge Fe E C Ge Ae Ge Fe E C C G3 Ch C G3 Ch' },
-  { id:'saints', name:'When the Saints Go Marching In', n:'C E F Gw C E F Gw C E F Gh Eh Ch Eh Dw E E D Ch Cd Eh Gh Gh Fw E F Gh Eh Ch Dh Cw' },
-  { id:'bday', name:'Happy Birthday', n:'G3d G3e A3 G3 C B3h G3d G3e A3 G3 D Ch G3d G3e G E C B3 A3h Fd Fe E C D Ch' },
+  { id:'jingle', w:'Jin- gle bells, jin- gle bells, jin- gle all the way. Oh what fun it is to ride in a one horse o- pen sleigh, hey! Jin- gle bells, jin- gle bells, jin- gle all the way. Oh what fun it is to ride in a one horse o- pen sleigh.', name:'Jingle Bells', n:'E E Eh E E Eh E G Cd De Ew F F Fd Fe F E E Ee Ee E D D E Dh Gh E E Eh E E Eh E G Cd De Ew F F Fd Fe F E E Ee Ee G G F D Cw' },
+  { id:'buns', w:'Hot cross buns, hot cross buns, one a pen- ny, two a pen- ny, hot cross buns.', name:'Hot Cross Buns', n:'E D Ch E D Ch Ce Ce Ce Ce De De De De E D Ch' },
+  { id:'mary', w:'Ma- ry had a lit- tle lamb, lit- tle lamb, lit- tle lamb. Ma- ry had a lit- tle lamb, its fleece was white as snow.', name:'Mary Had a Little Lamb', n:'E D C D E E Eh D D Dh E G Gh E D C D E E E E D D E D Cw' },
+  { id:'twinkle', w:'Twin- kle, twin- kle, lit- tle star, how I won- der what you are. Up a- bove the world so high, like a dia- mond in the sky. Twin- kle, twin- kle, lit- tle star, how I won- der what you are.', name:'Twinkle Twinkle Little Star', n:'C C G G A A Gh F F E E D D Ch G G F F E E Dh G G F F E E Dh C C G G A A Gh F F E E D D Cw' },
+  { id:'ode', w:'Freu- de, schö- ner Göt- ter- fun- ken, Toch- ter aus E- ly- si- um. Wir be- tre- ten feu- er- trun- ken, Himm- li- sche, dein Hei- lig- tum.', name:'Ode to Joy', n:'E E F G G F E D C C D E Ed De Dh E E F G G F E D C C D E Dd Ce Ch' },
+  { id:'row', w:'Row, row, row your boat gent- ly down the stream. Mer- ri- ly, mer- ri- ly, mer- ri- ly, mer- ri- ly, life is but a dream.', name:'Row, Row, Row Your Boat', n:'Cd Cd C De Ed E De E Fe Gw C5e C5e C5e Ge Ge Ge Ee Ee Ee Ce Ce Ce G Fe E De Cw' },
+  { id:'london', w:'Lon- don Bridge is fall- ing down, fall- ing down, fall- ing down. Lon- don Bridge is fall- ing down, my fair la- dy.', name:'London Bridge', n:'Gd Ae G F E F Gh D E Fh E F Gh Gd Ae G F E F Gh Dh G E Cw' },
+  { id:'frere', w:'Are you sleep- ing, are you sleep- ing, Broth- er John, Broth- er John? Morn- ing bells are ring- ing, morn- ing bells are ring- ing, ding, dang, dong, ding, dang, dong.', name:'Frère Jacques', n:'C D E C C D E C E F Gh E F Gh Ge Ae Ge Fe E C Ge Ae Ge Fe E C C G3 Ch C G3 Ch' },
+  { id:'saints', w:'Oh when the saints go march- ing in, oh when the saints go march- ing in. Oh I want to be in that num- ber, when the saints go march- ing in.', name:'When the Saints Go Marching In', n:'C E F Gw C E F Gw C E F Gh Eh Ch Eh Dw E E D Ch Cd Eh Gh Gh Fw E F Gh Eh Ch Dh Cw' },
+  { id:'bday', w:'Hap- py birth- day to you, hap- py birth- day to you, hap- py birth- day dear bud- dy, hap- py birth- day to you!', name:'Happy Birthday', n:'G3d G3e A3 G3 C B3h G3d G3e A3 G3 D Ch G3d G3e G E C B3 A3h Fd Fe E C D Ch' },
 ];
 const SONG_DAYS = 3;   // practice a section on 3 different days to pass it
 const NOTE_IDX = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 }, DUR = { w:4, h:2, q:1, e:.5, d:1.5 };
@@ -5585,8 +5585,62 @@ function instTone(inst, midi, secs = .5) {
 }
 const mpTone = (midi, secs) => instTone(ui.mp?.inst || 'piano', midi, secs);
 const hasKeys = inst => inst === 'piano' || inst === 'keyboard';
+const SOLF = ['do', 'di', 're', 'ri', 'mi', 'fa', 'fi', 'so', 'si', 'la', 'li', 'ti'];
+function mpViewOpts(kid, inst) {   // what the note row shows; singing starts with do re mi and the words
+  const sing = inst === 'singing', o = (((S.musicView ||= {})[kid] ||= {})[sing ? 'sing' : 'play'] ||= { solf:sing, letters:true, words:true });
+  return o;
+}
+
+/* 🎙️ The app listens: sing or play, and it checks each note */
+const MIC = { on:false, stream:null, an:null, buf:null, raf:0, hist:[], armed:true, peak:0, prevRms:0, heard:'' };
+function detectPitch(buf, sr) {
+  let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i]; rms = Math.sqrt(rms / buf.length);
+  if (rms < .012) return { f:-1, rms };
+  const x = buf, n = x.length, maxLag = Math.min(n - 2, Math.ceil(sr / 75)), minLag = Math.floor(sr / 1500), c = new Float32Array(maxLag + 2);
+  for (let lag = 0; lag <= maxLag + 1; lag++) { let sum = 0; for (let i = 0; i < n - lag; i++) sum += x[i] * x[i + lag]; c[lag] = sum; }
+  let d = 0; while (d < maxLag && c[d] > c[d + 1]) d++;
+  let best = -1, bv = -Infinity;
+  for (let i = Math.max(d, minLag); i <= maxLag; i++) if (c[i] > bv) { bv = c[i]; best = i; }
+  if (best < 1 || bv < c[0] * .35) return { f:-1, rms };
+  const y1 = c[best - 1], y2 = c[best], y3 = c[best + 1], aa = (y1 + y3 - 2 * y2) / 2, bb = (y3 - y1) / 2, T = aa ? best - bb / (2 * aa) : best;
+  return { f:sr / T, rms };
+}
+async function micStart() {
+  const mp = ui.mp; if (!mp) return;
+  try {
+    const c = musCtx(); if (!c) throw new Error('audio'); if (c.state === 'suspended') await c.resume();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+    const src = c.createMediaStreamSource(stream), an = c.createAnalyser(); an.fftSize = 2048; src.connect(an);
+    Object.assign(MIC, { on:true, stream, an, buf:new Float32Array(an.fftSize), hist:[], armed:true, peak:0, prevRms:0, heard:'' });
+    mp.mic = true; mp.micErr = ''; render(); micLoop();
+  } catch (e) {
+    mp.mic = false; mp.micErr = location.hostname.endsWith('github.io') ? 'The microphone is turned off. Allow the microphone for this website in Settings, then try again.' : 'The microphone is not allowed inside the Claude app. Open Kitchen Table on the website (garchomp67.github.io/claude-games/kitchen-table) to sing or play into the microphone.'; render();
+  }
+}
+function micStop() { cancelAnimationFrame(MIC.raf); MIC.on = false; try { MIC.stream?.getTracks().forEach(t => t.stop()); } catch (e) {} MIC.stream = null; if (ui.mp) ui.mp.mic = false; }
+let micLast = 0;
+function micLoop() {
+  MIC.raf = requestAnimationFrame(micLoop);
+  const mp = ui.mp; if (!MIC.on || !mp || ui.tab !== 'band' || mp.listening) { if (!mp || ui.tab !== 'band') micStop(); return; }
+  const now = performance.now(); if (now - micLast < 45) return; micLast = now;
+  MIC.an.getFloatTimeDomainData(MIC.buf); const { f, rms } = detectPitch(MIC.buf, musCtx().sampleRate);
+  const song = songById(ui.kid, mp.src, mp.song); if (!song) return; const notes = parseNotes(song.n).filter(n => !n.rest), want = notes[mp.i];
+  // a new note starts when the sound gets quiet or suddenly louder (a new pluck or "da")
+  if (rms < Math.max(.015, MIC.peak * .45) || rms > MIC.prevRms * 1.9 + .01) { if (!MIC.armed) MIC.hist = []; MIC.armed = true; }
+  MIC.prevRms = rms;
+  const heardEl = document.getElementById('mic-heard');
+  if (f < 0) { MIC.hist = []; if (heardEl) heardEl.textContent = '…'; return; }
+  const m = 69 + 12 * Math.log2(f / 440); MIC.hist.push(m); if (MIC.hist.length > 4) MIC.hist.shift();
+  const near = Math.round(m); if (heardEl) heardEl.textContent = noteName(((near % 12) + 12) % 12 + 60);
+  if (!want || !MIC.armed || MIC.hist.length < 3) return;
+  const avg = MIC.hist.reduce((t, v) => t + v, 0) / MIC.hist.length, spread = Math.max(...MIC.hist) - Math.min(...MIC.hist); if (spread > .8) return;
+  let dist = ((avg - want.midi) % 12 + 12) % 12; dist = Math.min(dist, 12 - dist);
+  if (dist <= .7) { MIC.armed = false; MIC.peak = rms; MIC.hist = []; mp.bad = -1; mpAdvance(ui.kid); if (mp.i >= notes.length) micStop(); render(); }
+  else if (dist >= 1.3) { MIC.armed = false; MIC.peak = rms; MIC.hist = []; if (mp.bad !== mp.i) { mp.miss++; mp.bad = mp.i; } mp.badAt = Date.now(); render(); }
+}
 let mpTimer = null;
 function mpStop() { clearTimeout(mpTimer); mpTimer = null; if (ui.mp) ui.mp.listening = false; }
+function mpStopAll() { mpStop(); micStop(); }
 const songLen = song => song.marks?.length || parseNotes(song.n).filter(n => !n.rest).length;
 const songNote = (song, i) => parseNotes(song.n).filter(n => !n.rest)[i];
 function mpView(kid) {
@@ -5594,19 +5648,24 @@ function mpView(kid) {
   if (!song || !songLen(song)) { ui.mp = null; return musicHome(kid); }
   const len = songLen(song), notes = parseNotes(song.n).filter(n => !n.rest), i = Math.min(mp.i, len), cur = notes[i], done = i >= len, sound = notes.length > 0;
   const mk = song.marks?.[Math.min(i, len - 1)], pg = mk ? mk[2] || 0 : 0, pages = song.pages || [];
-  const sheet = song.img ? `<div class="pg-wrap"><div class="mp-sheet"><img id="mp-img" src="${pages[pg]?.img || song.img}" alt="My playing sheet"><span id="mp-ring" class="mp-ring" style="left:${mk ? mk[0] : 0}%;top:${mk ? mk[1] : 0}%;${done || !mk ? 'display:none' : ''}"></span></div>
+  const sheet = song.img ? `<div class="pg-wrap"><div class="mp-sheet"><img id="mp-img" src="${pages[pg]?.img || song.img}" alt="My playing sheet"><span id="mp-ring" class="mp-ring ${mp.bad === i ? 'bad' : ''}" style="left:${mk ? mk[0] : 0}%;top:${mk ? mk[1] : 0}%;${done || !mk ? 'display:none' : ''}"></span></div>
       ${pages.length > 1 ? `<div class="pg-strip">${pages.map((p, k) => `<div class="pg-thumb ${k === pg ? 'sel' : ''}"><img src="${p.img}" alt=""><span class="pg-num">${k + 1}</span></div>`).join('')}</div>` : ''}</div>` : '';
   return `<div class="row between"><button class="ghost" data-act="mp-close">← Music</button><span class="small muted">${inst.icon} ${esc(inst.name)}</span></div>
     <div class="mp-stage">
       <div class="mp-robot"><div class="mp-bot ${mp.listening ? 'sing' : ''} ${hasKeys(mp.inst) ? '' : 'mic'}">🤖${hasKeys(mp.inst) ? '' : `<span class="mp-mic">${inst.icon}</span>`}</div><div class="bubble"><b>${esc(song.name)}</b><br>
         <span id="mp-say">${done ? `🎉 You played the whole song${mp.miss ? ` with ${mp.miss} oops` : ''}! ${mp.counted ? 'Practice counted for today.' : ''}` : mp.listening ? 'Listen to me play it first…' : song.img ? `Play the note in the <b style="color:#7048e8">purple circle</b>, then tap <b>Next note</b>. Note ${i + 1} of ${len}.` : i === 0 ? `${esc(inst.tip)} Tap <b>Listen</b> to hear it, or start with the first note.` : 'Next note! You can do it.'}</span></div></div>
+      ${mp.mic ? `<div class="mic-live"><span class="mic-dot"></span>${mp.inst === 'singing' ? 'Sing' : 'Play'} <b>${cur ? noteName(cur.midi) : ''}</b> · I hear: <b id="mic-heard">…</b>${mp.bad === i ? ' · <span class="mic-bad">❌ Oops, that was a different note. Try again!</span>' : ''}</div>` : ''}
+      ${mp.micErr ? `<div class="fb bad">🎙️ ${esc(mp.micErr)}</div>` : ''}
       ${sheet}
-      ${done || !cur ? '' : `<div class="mp-next" id="mp-next" style="--k:${NOTE_COL[cur.midi % 12]}">${noteName(cur.midi)}</div>`}
-      ${song.img ? '' : `<div class="mp-strip" id="mp-strip">${notes.map((n, k) => `<span class="${k < i ? 'ok' : k === i ? 'cur' : ''}" style="--k:${NOTE_COL[n.midi % 12]}">${noteName(n.midi)}</span>`).join('')}</div>`}
+      ${done || !cur ? '' : (() => { const v = mpViewOpts(kid.id, mp.inst); return `<div class="mp-next ${v.solf && v.letters ? 'two' : ''}" id="mp-next" style="--k:${NOTE_COL[cur.midi % 12]}">${v.letters || !v.solf ? noteName(cur.midi) : SOLF[cur.midi % 12]}${v.solf && v.letters ? `<small>${SOLF[cur.midi % 12]}</small>` : ''}</div>`; })()}
+      ${song.img ? '' : (() => { const v = mpViewOpts(kid.id, mp.inst), words = v.words && song.w ? song.w.split(' ') : null;
+        return `<div class="mp-strip" id="mp-strip">${notes.map((n, k) => `<div class="mp-col ${k < i ? 'ok' : k === i ? 'cur' + (mp.bad === i ? ' bad' : '') : ''}" style="--k:${NOTE_COL[n.midi % 12]}">${v.solf ? `<span class="chip sol">${SOLF[n.midi % 12]}</span>` : ''}${v.letters ? `<span class="chip">${noteName(n.midi)}</span>` : ''}${words ? `<span class="mp-word">${esc(words[k] || '')}</span>` : ''}</div>`).join('')}</div>
+        <div class="row mp-toggles"><button class="ghost small" data-act="mp-vt" data-id="solf">${v.solf ? '🙈 Hide do re mi' : '👀 Show do re mi'}</button><button class="ghost small" data-act="mp-vt" data-id="letters">${v.letters ? '🙈 Hide C D E' : '👀 Show C D E'}</button>${song.w ? `<button class="ghost small" data-act="mp-vt" data-id="words">${v.words ? '🙈 Hide words' : '👀 Show words'}</button>` : ''}</div>`; })()}
       <div class="mp-bar"><div style="width:${Math.round(i / len * 100)}%"></div></div>
       ${sound && hasKeys(mp.inst) ? keyboardHtml(done || mp.listening || !cur ? -1 : cur.midi) : ''}
       <div class="row" style="justify-content:center">
         ${sound ? `<button data-act="mp-listen">${mp.listening ? '⏹ Stop' : '🔊 Listen'}</button>` : ''}
+        ${sound && !done ? `<button class="mic-btn ${mp.mic ? 'on' : ''}" data-act="mp-mic">${mp.mic ? '⏹ Stop listening' : `🎙️ ${mp.inst === 'singing' ? 'Sing it' : 'Play it'} into the microphone`}</button>` : ''}
         ${!done && i > 0 && song.img ? `<button data-act="mp-back">◀ Back</button>` : ''}
         ${done ? `<button class="primary big" data-act="mp-again">🔁 Play it again</button>` : `<button class="primary big" data-act="mp-real">${song.img ? 'Next note ▶' : (mp.inst === 'singing' ? '🎤 I sang it, next note' : `🤖 I played it on my ${esc(inst.name.toLowerCase())}, next note`)}</button>`}
       </div></div>`;
@@ -5627,14 +5686,14 @@ function mpFinish(kid) {
 }
 function mpAdvance(kid) { const mp = ui.mp; mp.i++; if (mp.i >= songLen(songById(kid, mp.src, mp.song))) mpFinish(kid); }
 function mpListen(kid) {
-  const mp = ui.mp; if (mp.listening) { mpStop(); return; }
+  const mp = ui.mp; if (mp.listening) { mpStop(); return; } micStop();
   const song = songById(kid, mp.src, mp.song), all = parseNotes(song.n); mp.listening = true; let k = 0, shown = 0; const beat = .55;
   const step = () => {
     if (!ui.mp || !ui.mp.listening) return; if (k >= all.length) { mpStop(); render(); return; }
     const n = all[k++];
     if (!n.rest) { mpTone(n.midi, n.b * beat * .95); const say = document.getElementById('mp-say'); if (say && ui.mp?.inst === 'singing') say.textContent = '🎵 ' + Array(Math.min(shown + 1, 8)).fill('da').join(' ') + '…'; document.querySelectorAll('.mk-board .hi').forEach(x => x.classList.remove('hi'));
       const key = document.querySelector(`.mk-board [data-id="${n.midi}"]`); key?.classList.add('hi');
-      const chips = document.querySelectorAll('#mp-strip span'); chips.forEach((c, j) => c.classList.toggle('cur', j === shown)); chips[shown]?.scrollIntoView({ block:'nearest', inline:'center' });
+      const chips = document.querySelectorAll('#mp-strip .mp-col'); chips.forEach((c, j) => c.classList.toggle('cur', j === shown)); chips[shown]?.scrollIntoView({ block:'nearest', inline:'center' });
       const ring = document.getElementById('mp-ring'), m = song.marks?.[shown]; if (ring && m) { ring.style.display = ''; ring.style.left = m[0] + '%'; ring.style.top = m[1] + '%';
         const im = document.getElementById('mp-img'), pgi = song.pages?.[m[2] || 0]; if (im && pgi && im.getAttribute('src') !== pgi.img) im.src = pgi.img;
         document.querySelectorAll('.pg-strip .pg-thumb').forEach((t, k) => t.classList.toggle('sel', k === (m[2] || 0))); }
@@ -5740,9 +5799,11 @@ const AM_ACTS = {
     if (p.steps.length === c.steps.length) { earnCoins(kid, 10, `made a ${c.name}`); logEvt(kid, 'art', `Finished the ${c.name}!`); rvAdd(kid, 'art', `Art: ${c.name}`, { craft:key }); }
     save(); },
   'mp-open': id => { const [src, inst, song] = id.split(':'); mpStop(); ui.mp = { src, inst, song, i:0, miss:0 }; },
-  'mp-close': () => { mpStop(); ui.mp = null; },
+  'mp-close': () => { mpStopAll(); ui.mp = null; },
+  'mp-vt': k => { const o = mpViewOpts(ui.kid, ui.mp?.inst); o[k] = !o[k]; save(); },
+  'mp-mic': () => { if (MIC.on) { micStop(); return; } mpStop(); micStart(); },
   'mp-listen': () => mpListen(ui.kid),
-  'mp-again': () => { mpStop(); Object.assign(ui.mp, { i:0, miss:0, counted:false, passed:false }); },
+  'mp-again': () => { mpStop(); Object.assign(ui.mp, { i:0, miss:0, counted:false, passed:false, bad:-1 }); },
   'mp-real': () => { const mp = ui.mp; mpStop(); const n = songNote(songById(ui.kid, mp.src, mp.song), mp.i); if (n) mpTone(n.midi, .5); mpAdvance(ui.kid); },
   'mp-back': () => { const mp = ui.mp; mpStop(); if (mp.i > 0) mp.i--; },
   'read-sheet': () => { keepSongForm(); readSheet(); },
