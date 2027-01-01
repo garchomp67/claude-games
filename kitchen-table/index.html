@@ -6715,7 +6715,7 @@ Object.assign(VOICE_ACTS, {
 function mvMathBanner() {
   const c = mvCount(MV_CHEERS), n = mvCount(MV_NUMS) + mvCount(MV_WORDS);
   const fl = ui.flashMv; ui.flashMv = '';
-  return `${fl ? `<div class="fb ok">${esc(fl)}</div>` : ''}<div class="mv-bar"><span>🎙️ ${c || n ? `Your voice: ${c} of ${MV_CHEERS.length} cheers, ${n} of ${MV_NUMS.length + MV_WORDS.length} math words` : 'Want math to talk in <b>your</b> voice?'}</span><span class="row"><button class="${c || n ? 'ghost' : 'primary'}" data-act="rec-open">${c || n ? 'Record more' : '🎙️ Record my voice'}</button><button class="ghost" data-act="rec-nums">🔢 Numbers I still need (${MV_NUMS.length - mvCount(MV_NUMS)})</button><button class="ghost" data-act="free-open">🎬 Free recording</button></span></div>`;
+  return `${fl ? `<div class="fb ok">${esc(fl)}</div>` : ''}<div class="mv-bar"><span>🎙️ ${c || n ? `Your voice: ${c} of ${MV_CHEERS.length} cheers, ${n} of ${MV_NUMS.length + MV_WORDS.length} math words` : 'Want math to talk in <b>your</b> voice?'}</span><span class="row"><button class="${c || n ? 'ghost' : 'primary'}" data-act="rec-open">${c || n ? 'Record more' : '🎙️ Record my voice'}</button><button class="ghost" data-act="rec-nums">🔢 Numbers I still need (${MV_NUMS.length - mvCount(MV_NUMS)})</button><button class="ghost" data-act="free-open">🎬 Free recording</button><button class="ghost" data-act="say-all">🗣️ All my words</button></span></div>`;
 }
 
 Object.assign(acts, VOICE_ACTS);
@@ -6754,7 +6754,7 @@ function sayLine(k) {   // my voice in English; the person voice in other langua
   const t = sayText(k); if (t) speak(t);
 }
 function sayBar(sec) {
-  const d = SAY[sec]; if (!d || S.sayHide?.[sec]) return ''; const L = d[1], got = mvCount(L);
+  const d = SAY[sec]; if (!d || S.sayHide?.[sec] || !ui.sayShow) return '';   // the bars are hidden now; "🗣️ All my words" in Math records them const L = d[1], got = mvCount(L);
   return `<div class="mv-bar say-bar"><span>🎙️ <b>What I need to say in ${esc(d[0])}</b> (${got} of ${L.length})</span>
     <span class="rec-list">${L.map(([k, t], j) => `<button class="rec-chip ${mvHas(k) ? 'got' : ''}" data-act="say-rec" data-id="${sec}|${j}">${mvHas(k) ? '✓ ' : ''}${esc(t)}</button>`).join('')}</span>
     <span class="row"><button class="${got < L.length ? 'primary' : 'ghost'}" data-act="say-rec" data-id="${sec}|-1">🔴 Record</button><button class="ghost" data-act="say-hide" data-id="${sec}">Hide</button></span></div>`;
@@ -6765,6 +6765,7 @@ const _grownViewS = grownView;
 grownView = function () { return (ui.free ? freeView() : ui.rec ? recView() : '') + sayBar('grown') + _grownViewS(); };
 const SAY_ACTS = {
   'say-rec': id => { const [sec, j] = id.split('|'), L = SAY[sec]?.[1]; if (!L) return; recStop(); let i = +j; if (i < 0) { i = L.findIndex(([k]) => !mvHas(k)); if (i < 0) i = 0; } ui.rec = { i, nums:L, label:SAY[sec][0] }; },
+  'say-all': () => { recStop(); const L = Object.values(SAY).flatMap(d => d[1]).filter(([k], i, a) => a.findIndex(x => x[0] === k) === i); let i = L.findIndex(([k]) => !mvHas(k)); if (i < 0) i = 0; ui.rec = { i, nums:L, label:'All my words' }; },
   'say-hide': sec => { (S.sayHide ||= {})[sec] = 1; save(); }
 };
 Object.assign(acts, SAY_ACTS);
