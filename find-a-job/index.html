@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Find a Job</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: a top bar of supplies, the bird's-eye world on a canvas, and a game-pad controller underneath */
+:root {
+  --bg: #1f3b2c; --panel: #fffaf0; --ink: #2c2418; --soft: #7a6a58; --line: #eadcc3;
+  --gold: #ffc531; --gold-dark: #d79b00; --green: #2f9e57; --red: #e5484d; --blue: #3b8fe0;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--panel); font-family: var(--body); font-size: 15px; -webkit-user-select: none; user-select: none; }
+.wrap { max-width: 980px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 8px; }
+header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 1.5rem; margin: 0; color: #ffd84a; }
+.spacer { flex: 1; }
+a.back { color: #cfe3d4; font-weight: 700; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #ffd84a; outline-offset: 2px; }
+.bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pill { font-family: var(--display); font-weight: 600; background: var(--panel); color: var(--ink); border-radius: 999px; padding: 3px 12px; font-variant-numeric: tabular-nums; }
+.btn { border: 0; border-radius: 12px; padding: 7px 14px; font-weight: 800; background: var(--gold); color: var(--ink); box-shadow: 0 3px 0 var(--gold-dark); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--gold-dark); }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
+.btn.ghost { background: #34553f; color: #fff; box-shadow: 0 3px 0 #15291d; }
+.goal { background: #2d5039; border: 2px solid #4b7a5a; border-radius: 12px; padding: 6px 12px; font-weight: 700; }
+.goal b { color: #ffd84a; }
+.stage { position: relative; border-radius: 16px; overflow: hidden; border: 4px solid #0f2318; background: #6fbf5a; }
+canvas#world { display: block; width: 100%; height: min(62vh, 560px); touch-action: none; }
+canvas#mini { position: absolute; right: 8px; top: 8px; width: 120px; height: 93px; border: 3px solid rgba(255,255,255,.8); border-radius: 8px; background: #6fbf5a; }
+.prompt { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(20, 30, 22, .85); color: #fff; font-weight: 800; padding: 6px 14px; border-radius: 12px; white-space: nowrap; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; }
+.pad { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 6px; }
+.dpad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(3, 58px); gap: 4px; }
+.dpad button, .abtn { border: 0; border-radius: 14px; background: #34553f; color: #fff; font-size: 1.4rem; box-shadow: 0 4px 0 #15291d; touch-action: none; }
+.dpad button:active, .dpad button.on, .abtn:active { background: #ffd84a; color: var(--ink); }
+.abtns { display: flex; gap: 12px; align-items: center; }
+.abtn { width: 84px; height: 84px; border-radius: 50%; font-family: var(--display); font-weight: 700; font-size: 1.1rem; }
+.abtn.a { background: var(--red); box-shadow: 0 5px 0 #9b2c30; }
+.abtn.b { width: 66px; height: 66px; background: var(--blue); box-shadow: 0 5px 0 #245a8f; font-size: .95rem; }
+.help { color: #cfe3d4; font-size: .85rem; margin: 0; text-align: center; }
+.veil { position: fixed; inset: 0; z-index: 30; background: rgba(10, 20, 14, .78); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
+.card { background: var(--panel); color: var(--ink); border-radius: 22px; padding: 20px; width: min(560px, 100%); display: flex; flex-direction: column; gap: 12px; }
+.card h2 { font-family: var(--display); margin: 0; font-size: 1.6rem; text-align: center; }
+.card p { margin: 0; color: var(--soft); text-align: center; line-height: 1.45; }
+.jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.job { border: 3px solid var(--line); background: #fff; border-radius: 18px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink); }
+.job:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-2px); }
+.job .e { font-size: 2.8rem; line-height: 1.1; }
+.job b { font-family: var(--display); font-size: 1.15rem; }
+.job small { color: var(--soft); text-align: center; }
+.job:disabled { opacity: .55; cursor: default; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: #fff; border: 2px solid var(--line); }
+.row .e { font-size: 1.8rem; width: 40px; text-align: center; }
+.row .t { flex: 1; min-width: 0; font-weight: 800; }
+.row .t small { display: block; color: var(--soft); font-weight: 400; }
+.q { font-family: var(--display); font-size: 2.2rem; text-align: center; margin: 4px 0; }
+.opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.opts .btn { font-family: var(--display); font-size: 1.4rem; padding: 12px 4px; }
+.toast { position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 40; background: var(--panel); color: var(--ink); font-weight: 800; padding: 9px 16px; border-radius: 14px; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
+@media (max-width: 480px) { .dpad { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); } .abtn { width: 74px; height: 74px; } .abtn.b { width: 58px; height: 58px; } canvas#mini { width: 90px; height: 70px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💼 Find a Job</h1>
+    <span class="pill" id="jobname"></span>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="change" type="button">Change job</button>
+    <a class="back" href="../">All games</a>
+  </header>
+  <div class="bar" id="supplies"></div>
+  <div class="goal" id="goal"></div>
+  <div class="stage">
+    <canvas id="world" aria-label="The world, seen from above"></canvas>
+    <canvas id="mini" width="180" height="140" aria-hidden="true"></canvas>
+    <div class="prompt" id="prompt" hidden></div>
+  </div>
+  <div class="pad">
+    <div class="dpad" aria-label="Walk">
+      <span></span><button type="button" data-dir="up" aria-label="Up">▲</button><span></span>
+      <button type="button" data-dir="left" aria-label="Left">◀</button><span></span><button type="button" data-dir="right" aria-label="Right">▶</button>
+      <span></span><button type="button" data-dir="down" aria-label="Down">▼</button><span></span>
+    </div>
+    <div class="abtns">
+      <button class="abtn b" id="buildbtn" type="button">Build</button>
+      <button class="abtn a" id="actbtn" type="button">A</button>
+    </div>
+  </div>
+  <p class="help">Walk with the arrows or WASD. Press <b>A</b> (or Space) to chop, dig, pick up and use things. Press <b>Build</b> (or B) to build.</p>
+</div>
+
+<div class="veil" id="pick">
+  <div class="card">
+    <h2>What job do you want?</h2>
+    <p>You're a grown-up now! Pick a job. You start with nothing, so find wood and hidden bricks to build what you need.</p>
+    <div class="jobs" id="jobs"></div>
+  </div>
+</div>
+<div class="veil" id="buildmenu" hidden>
+  <div class="card">
+    <h2>🔨 Build</h2>
+    <p>It gets built right in front of you. Stand in an open space first.</p>
+    <div class="list" id="buildlist"></div>
+    <button class="btn ghost" data-close type="button">Close</button>
+  </div>
+</div>
+<div class="veil" id="teach" hidden>
+  <div class="card">
+    <h2 id="teach-title"></h2>
+    <p id="teach-sub"></p>
+    <div class="q" id="teach-q"></div>
+    <div class="opts" id="teach-opts"></div>
+    <button class="btn ghost" data-close type="button">Not now</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const KEY = 'find-a-job-v1';
+const W = 96, H = 72, T = 40;              // world size in tiles, tile size in pixels
+const MIN = 60000;
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+/* ---------- jobs ---------- */
+const JOBS = {
+  farmer: { e: '🧑‍🌾', n: 'Farmer', blurb: 'Build a farm, grow crops and raise chickens.', main: 'barn' },
+  teacher: { e: '🧑‍🏫', n: 'Teacher', blurb: 'Build a school and teach a bunch of kids.', main: 'school' },
+  chef: { e: '🧑‍🍳', n: 'Chef', blurb: 'Coming soon!', soon: true },
+  doctor: { e: '🧑‍⚕️', n: 'Doctor', blurb: 'Coming soon!', soon: true }
+};
+const BUILD = {
+  barn:   { job: 'farmer', e: '🛖', n: 'Farm barn', w: 3, h: 3, wood: 10, brick: 6, color: '#c0392b', roof: '#8e2a20', d: 'Your farm! Sell your crops and eggs here.' },
+  field:  { job: 'farmer', e: '🌱', n: 'Field', w: 1, h: 1, wood: 2, brick: 0, needs: 'barn', d: 'Plant corn. It grows in 2 minutes.' },
+  coop:   { job: 'farmer', e: '🐔', n: 'Chicken coop', w: 2, h: 2, wood: 6, brick: 2, needs: 'barn', color: '#e8b04a', roof: '#a8762a', d: 'Chickens lay an egg every 3 minutes.' },
+  school: { job: 'teacher', e: '🏫', n: 'School', w: 4, h: 3, wood: 12, brick: 8, color: '#e9d8b4', roof: '#c0392b', d: 'Your school! Kids come here to learn.' },
+  desk:   { job: 'teacher', e: '🪑', n: 'Desk', w: 1, h: 1, wood: 2, brick: 0, needs: 'school', d: 'Each desk brings one more kid to teach.' },
+  playground: { job: 'teacher', e: '🛝', n: 'Playground', w: 2, h: 2, wood: 6, brick: 3, needs: 'school', color: '#7fd0ff', roof: '#3b8fe0', d: 'Happy kids! Teaching pays 1 extra coin.' }
+};
+const GROW = 2 * MIN, EGG = 3 * MIN, TREE_BACK = 4 * MIN, KID_BACK = 1 * MIN;
+const KID_E = ['🧒', '👧', '👦'], KID_N = ['Mia', 'Leo', 'Ava', 'Max', 'Zoe', 'Sam', 'Lily', 'Ben', 'Ruby', 'Finn', 'Nora', 'Jack', 'Ivy', 'Theo', 'Ella', 'Omar'];
+
+/* ---------- world making ---------- */
+function makeWorld() {
+  const ground = Array.from({ length: H }, () => Array(W).fill(0)); // 0 grass, 1 water, 2 sand
+  for (let l = 0; l < 4; l++) {               // a few ponds
+    const cx = rnd(8, W - 9), cy = rnd(8, H - 9), r = rnd(3, 6);
+    for (let y = cy - r - 1; y <= cy + r + 1; y++) for (let x = cx - r - 1; x <= cx + r + 1; x++) {
+      if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue;
+      const d = Math.hypot(x - cx, (y - cy) * 1.2);
+      if (d < r) ground[y][x] = 1; else if (d < r + 1.3 && ground[y][x] === 0) ground[y][x] = 2;
+    }
+  }
+  const cx = W >> 1, cy = H >> 1;
+  for (let y = cy - 4; y <= cy + 4; y++) for (let x = cx - 5; x <= cx + 5; x++) ground[y][x] = 0;
+  const things = {};
+  const put = (kind, n, near) => { for (let i = 0; i < n; i++) for (let tries = 0; tries < 30; tries++) {
+    const x = rnd(1, W - 2), y = rnd(1, H - 2);
+    if (ground[y][x] !== 0 || things[x + ',' + y] || (Math.abs(x - cx) < 4 && Math.abs(y - cy) < 3)) continue;
+    if (near && Math.hypot(x - cx, y - cy) > near) continue;
+    things[x + ',' + y] = { k: kind }; break; } };
+  put('tree', 340); put('rock', 120); put('log', 18, 22); put('log', 40); put('brick', 16, 26); put('brick', 60); put('flower', 160);
+  return { ground, things, buildings: [], kids: [], px: cx + .5, py: cy + .5 };
+}
+
+/* ---------- save ---------- */
+let SAVE;
+try { SAVE = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { SAVE = null; }
+if (!SAVE || SAVE.v !== 1) SAVE = { v: 1, job: null, worlds: {} };
+let G = null; // the current job's world
+function blankStats() { return { wood: 0, brick: 0, coins: 0, corn: 0, egg: 0, taught: 0 }; }
+function startJob(job) {
+  SAVE.job = job;
+  if (!SAVE.worlds[job]) SAVE.worlds[job] = { ...makeWorld(), s: blankStats() };
+  G = SAVE.worlds[job]; save(); $('pick').hidden = true; ui();
+}
+let lastSave = 0;
+function save() { lastSave = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} }
+
+let toastT = null;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+
+/* ---------- helpers ---------- */
+const thing = (x, y) => G.things[x + ',' + y];
+const bAt = (x, y) => G.buildings.find(b => x >= b.x && x < b.x + BUILD[b.t].w && y >= b.y && y < b.y + BUILD[b.t].h);
+const hasB = t => G.buildings.some(b => b.t === t);
+function solid(x, y) {
+  if (x < 0 || y < 0 || x >= W || y >= H) return true;
+  if (G.ground[y][x] === 1) return true;
+  const th = thing(x, y); if (th && (th.k === 'tree' || th.k === 'rock')) return true;
+  const b = bAt(x, y); if (b && b.t !== 'field') return true;
+  return false;
+}
+
+/* ---------- player movement ---------- */
+const keys = { up: 0, down: 0, left: 0, right: 0 };
+let face = { x: 0, y: 1 };
+const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+addEventListener('keydown', e => {
+  if (!G || !$('pick').hidden || !$('buildmenu').hidden || !$('teach').hidden) return;
+  if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = 1; e.preventDefault(); }
+  if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') { act(); e.preventDefault(); }
+  if (e.code === 'KeyB') openBuild();
+});
+addEventListener('keyup', e => { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = 0; });
+addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = 0));
+document.querySelectorAll('[data-dir]').forEach(b => {
+  const d = b.dataset.dir;
+  const on = e => { e.preventDefault(); keys[d] = 1; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) {} };
+  const off = () => { keys[d] = 0; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+});
+$('actbtn').addEventListener('click', () => act());
+$('buildbtn').addEventListener('click', () => openBuild());
+
+function move(dt) {
+  let dx = keys.right - keys.left, dy = keys.down - keys.up;
+  if (!dx && !dy) return false;
+  if (dx || dy) face = { x: Math.sign(dx), y: dx ? 0 : Math.sign(dy) };
+  const len = Math.hypot(dx, dy), sp = 5.2 * dt;
+  dx = dx / len * sp; dy = dy / len * sp;
+  const r = .3;
+  const free = (x, y) => !solid(Math.floor(x - r), Math.floor(y - r)) && !solid(Math.floor(x + r), Math.floor(y - r)) && !solid(Math.floor(x - r), Math.floor(y + r)) && !solid(Math.floor(x + r), Math.floor(y + r));
+  if (free(G.px + dx, G.py)) G.px += dx;
+  if (free(G.px, G.py + dy)) G.py += dy;
+  return true;
+}
+
+/* ---------- what's near you ---------- */
+function nearby() {
+  const px = Math.floor(G.px), py = Math.floor(G.py), now = Date.now();
+  let best = null, bd = 9;
+  const consider = (d, o) => { if (d < bd) { bd = d; best = o; } };
+  for (let y = py - 1; y <= py + 1; y++) for (let x = px - 1; x <= px + 1; x++) {
+    const d = Math.hypot(x + .5 - G.px, y + .5 - G.py) - ((x === px + face.x && y === py + face.y) ? .4 : 0);
+    const th = thing(x, y);
+    if (th) {
+      if (th.k === 'tree') consider(d, { kind: 'tree', x, y, say: 'Chop the tree 🪓' });
+      if (th.k === 'stump' && now >= th.back) consider(d, null);
+      if (th.k === 'log') consider(d, { kind: 'log', x, y, say: 'Pick up the wood 🪵' });
+      if (th.k === 'brick') consider(d + .1, { kind: 'brick', x, y, say: 'Dig here! Something is hidden ✨' });
+      if (th.k === 'rock') consider(d + .5, { kind: 'rock', x, y, say: 'Look under the rock' });
+    }
+    const b = bAt(x, y);
+    if (b) {
+      if (b.t === 'field') consider(d - .05, { kind: 'field', b, say: !b.at ? 'Plant corn 🌱' : now - b.at >= GROW ? 'Pick the corn 🌽' : 'Corn is growing… ' + Math.ceil((GROW - (now - b.at)) / 1000) + 's' });
+      if (b.t === 'barn') consider(d + .2, { kind: 'barn', b, say: (G.s.corn || G.s.egg) ? 'Sell your crops and eggs 💰' : 'Your farm barn' });
+      if (b.t === 'coop') consider(d + .2, { kind: 'coop', b, say: now - b.at >= EGG ? 'Collect an egg 🥚' : 'Egg in ' + Math.ceil((EGG - (now - b.at)) / 1000) + 's' });
+      if (b.t === 'school') consider(d + .3, { kind: 'school', b, say: 'Your school 🏫' });
+    }
+  }
+  G.kids.forEach(k => { if (!k.away) consider(Math.hypot(k.x - G.px, k.y - G.py) - .3, { kind: 'kid', k, say: 'Teach ' + k.name + ' ' + '⭐'.repeat(k.stars) }); });
+  return bd < 1.6 ? best : null;
+}
+
+function act() {
+  if (!G) return;
+  const n = nearby(), now = Date.now(), s = G.s;
+  if (!n) { toast('Walk up to something to use it. Look for trees, wood and sparkles ✨'); return; }
+  if (n.kind === 'tree') { G.things[n.x + ',' + n.y] = { k: 'stump', back: now + TREE_BACK }; s.wood += 2; toast('Chop! +2 wood 🪵'); }
+  if (n.kind === 'log') { delete G.things[n.x + ',' + n.y]; s.wood += 1; toast('+1 wood 🪵'); }
+  if (n.kind === 'brick') { delete G.things[n.x + ',' + n.y]; s.brick += 2; toast('You dug up 2 bricks! 🧱'); }
+  if (n.kind === 'rock') { if (Math.random() < .3) { s.brick += 1; toast('A brick was under the rock! 🧱'); } else toast('Nothing under this rock.'); delete G.things[n.x + ',' + n.y]; }
+  if (n.kind === 'field') {
+    if (!n.b.at) { n.b.at = now; toast('Planted! 🌱'); }
+    else if (now - n.b.at >= GROW) { n.b.at = 0; s.corn += 2; toast('+2 corn 🌽'); }
+    else { toast('Not ready yet. Be patient!'); return; }
+  }
+  if (n.kind === 'coop') { if (now - n.b.at >= EGG) { n.b.at = now; s.egg += 1; toast('+1 egg 🥚'); } else { toast('The chickens need more time.'); return; } }
+  if (n.kind === 'barn') {
+    const c = s.corn * 2 + s.egg * 3;
+    if (!c) { toast('Bring corn 🌽 and eggs 🥚 here to sell them.'); return; }
+    s.coins += c; toast('Sold ' + s.corn + ' corn and ' + s.egg + ' eggs for ' + c + ' coins! 💰'); s.corn = 0; s.egg = 0;
+  }
+  if (n.kind === 'school') { toast(G.kids.length ? 'Walk up to a kid and press A to teach them.' : 'Build desks so kids come to your school.'); return; }
+  if (n.kind === 'kid') { openTeach(n.k); return; }
+  save(); ui();
+}
+
+/* ---------- building ---------- */
+function openBuild() {
+  if (!G) return;
+  const job = SAVE.job, s = G.s;
+  const list = Object.keys(BUILD).filter(k => BUILD[k].job === job).map(k => {
+    const b = BUILD[k], locked = b.needs && !hasB(b.needs), done = k === JOBS[job].main && hasB(k);
+    const can = !locked && !done && s.wood >= b.wood && s.brick >= b.brick;
+    const cost = '🪵 ' + b.wood + (b.brick ? '  🧱 ' + b.brick : '');
+    return `<div class="row"><span class="e">${b.e}</span><span class="t">${b.n}<small>${done ? 'Already built!' : locked ? 'Build your ' + BUILD[b.needs].n.toLowerCase() + ' first.' : b.d} · ${cost}</small></span><button class="btn" type="button" data-build="${k}"${can ? '' : ' disabled'}>Build</button></div>`;
+  }).join('');
+  $('buildlist').innerHTML = list; $('buildmenu').hidden = false;
+}
+$('buildlist').addEventListener('click', e => {
+  const k = e.target.closest('[data-build]')?.dataset.build; if (!k) return;
+  const b = BUILD[k], s = G.s;
+  if (s.wood < b.wood || s.brick < b.brick) return;
+  // spot in front of the player
+  const px = Math.floor(G.px), py = Math.floor(G.py);
+  let x = face.x > 0 ? px + 1 : face.x < 0 ? px - b.w : px - Math.floor((b.w - 1) / 2);
+  let y = face.y > 0 ? py + 1 : face.y < 0 ? py - b.h : py - Math.floor((b.h - 1) / 2);
+  for (let j = y; j < y + b.h; j++) for (let i = x; i < x + b.w; i++) {
+    if (i < 0 || j < 0 || i >= W || j >= H || G.ground[j][i] === 1 || bAt(i, j) || (thing(i, j) && thing(i, j).k !== 'flower')) {
+      $('buildmenu').hidden = true; toast('No room here! Find an open space and face it, then try again.'); return;
+    }
+  }
+  for (let j = y; j < y + b.h; j++) for (let i = x; i < x + b.w; i++) delete G.things[i + ',' + j];
+  s.wood -= b.wood; s.brick -= b.brick;
+  G.buildings.push({ t: k, x, y, at: k === 'coop' ? Date.now() : 0 });
+  if (k === 'desk') addKid();
+  $('buildmenu').hidden = true;
+  toast(k === JOBS[SAVE.job].main ? 'You built your ' + b.n.toLowerCase() + '! 🎉' : 'Built a ' + b.n.toLowerCase() + '!');
+  save(); ui();
+});
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { b.closest('.veil').hidden = true; }));
+
+/* ---------- teaching ---------- */
+function addKid() {
+  const school = G.buildings.find(b => b.t === 'school'); if (!school) return;
+  const used = G.kids.map(k => k.name), name = KID_N.find(n => !used.includes(n)) || 'Kid';
+  G.kids.push({ id: Math.random().toString(36).slice(2, 8), name, e: KID_E[rnd(0, 2)], stars: 0, x: school.x + 2, y: school.y + 3.6, tx: 0, ty: 0, away: 0 });
+}
+let teachKid = null, teachAns = 0;
+function openTeach(k) {
+  teachKid = k;
+  let a, b, q;
+  if (k.stars === 0) { a = rnd(1, 9); b = rnd(1, 9); q = `${a} + ${b}`; teachAns = a + b; }
+  else if (k.stars === 1) { a = rnd(8, 20); b = rnd(1, a); q = `${a} − ${b}`; teachAns = a - b; }
+  else { a = rnd(2, 9); b = rnd(2, 9); q = `${a} × ${b}`; teachAns = a * b; }
+  const opts = new Set([teachAns]);
+  while (opts.size < 3) { const w = teachAns + rnd(-5, 5); if (w >= 0 && w !== teachAns) opts.add(w); }
+  $('teach-title').textContent = k.e + ' ' + k.name + ' needs help!';
+  $('teach-sub').textContent = k.name + ' asks: "What is…" Tap the right answer to teach them. ' + '⭐'.repeat(k.stars) + '☆'.repeat(3 - k.stars);
+  $('teach-q').textContent = q + ' = ?';
+  $('teach-opts').innerHTML = [...opts].sort(() => Math.random() - .5).map(v => `<button class="btn" type="button" data-ans="${v}">${v}</button>`).join('');
+  $('teach').hidden = false;
+}
+$('teach-opts').addEventListener('click', e => {
+  const v = e.target.closest('[data-ans]')?.dataset.ans; if (v == null || !teachKid) return;
+  const k = teachKid;
+  if (+v !== teachAns) { toast('Hmm, not quite. Try again!'); e.target.disabled = true; return; }
+  k.stars++; const pay = 2 + (hasB('playground') ? 1 : 0); G.s.coins += pay; G.s.taught++;
+  $('teach').hidden = true;
+  if (k.stars >= 3) { k.away = Date.now() + KID_BACK; toast(k.name + ' graduated! 🎓 +' + pay + ' coins. A new kid is coming soon.'); }
+  else toast(k.name + ' learned something! ⭐ +' + pay + ' coins');
+  save(); ui();
+});
+function updateKids(dt) {
+  const now = Date.now(), school = G.buildings.find(b => b.t === 'school'); if (!school) return;
+  G.kids.forEach(k => {
+    if (k.away) {
+      if (now >= k.away) { // a new kid takes the seat
+        const used = G.kids.map(x => x.name), name = KID_N.find(n => !used.includes(n)) || 'Kid';
+        Object.assign(k, { name, e: KID_E[rnd(0, 2)], stars: 0, away: 0, x: school.x + 2, y: school.y + 3.6 });
+      }
+      return;
+    }
+    if (!k.tx || Math.hypot(k.tx - k.x, k.ty - k.y) < .1) { if (Math.random() < .01) { k.tx = school.x - 2 + Math.random() * (BUILD.school.w + 4); k.ty = school.y + BUILD.school.h + .6 + Math.random() * 3; } return; }
+    const d = Math.hypot(k.tx - k.x, k.ty - k.y), sp = Math.min(d, 1.2 * dt);
+    const nx = k.x + (k.tx - k.x) / d * sp, ny = k.y + (k.ty - k.y) / d * sp;
+    if (solid(Math.floor(nx), Math.floor(ny))) { k.tx = 0; return; }
+    k.x = nx; k.y = ny;
+  });
+}
+
+/* ---------- drawing ---------- */
+const cv = $('world'), ctx = cv.getContext('2d'), mini = $('mini'), mctx = mini.getContext('2d');
+const sprites = {};
+function sprite(e, size) {
+  const key = e + size; if (sprites[key]) return sprites[key];
+  const c = document.createElement('canvas'); c.width = c.height = Math.ceil(size * 1.3);
+  const x = c.getContext('2d'); x.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(e, c.width / 2, c.height / 2 + size * .06); return (sprites[key] = c);
+}
+function emoji(e, x, y, size) { const s = sprite(e, size); ctx.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2)); }
+let vw = 0, vh = 0, dpr = 1;
+function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); vw = cv.clientWidth; vh = cv.clientHeight; cv.width = vw * dpr; cv.height = vh * dpr; }
+addEventListener('resize', resize);
+const GRASS = ['#77c35f', '#73bf5b'];
+function draw() {
+  const now = Date.now();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const camX = Math.max(0, Math.min(W * T - vw, G.px * T - vw / 2)), camY = Math.max(0, Math.min(H * T - vh, G.py * T - vh / 2));
+  const x0 = Math.floor(camX / T), y0 = Math.floor(camY / T), x1 = Math.min(W - 1, x0 + Math.ceil(vw / T) + 1), y1 = Math.min(H - 1, y0 + Math.ceil(vh / T) + 1);
+  ctx.fillStyle = '#6fbf5a'; ctx.fillRect(0, 0, vw, vh);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const g = G.ground[y][x], sx = x * T - camX, sy = y * T - camY;
+    ctx.fillStyle = g === 1 ? '#4aa3f0' : g === 2 ? '#ecd9a0' : GRASS[(x + y) & 1];
+    ctx.fillRect(sx, sy, T + 1, T + 1);
+  }
+  // things
+  const near = (x, y) => Math.hypot(x + .5 - G.px, y + .5 - G.py) < 3.5;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const th = thing(x, y); if (!th) continue;
+    const cx = x * T - camX + T / 2, cy = y * T - camY + T / 2;
+    if (th.k === 'tree') emoji(((x * 7 + y * 3) % 5) ? '🌳' : '🌲', cx, cy - 4, 36);
+    else if (th.k === 'rock') emoji('🪨', cx, cy, 28);
+    else if (th.k === 'log') emoji('🪵', cx, cy, 26);
+    else if (th.k === 'flower') emoji(['🌼', '🌷', '🌸'][(x + y) % 3], cx, cy, 16);
+    else if (th.k === 'stump') { if (now >= th.back && !(x === Math.floor(G.px) && y === Math.floor(G.py))) { th.k = 'tree'; } else { ctx.fillStyle = '#8a5a2e'; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 7); ctx.fill(); ctx.fillStyle = '#c8955e'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.fill(); } }
+    else if (th.k === 'brick' && near(x, y)) { const tw = .6 + .4 * Math.sin(now / 200 + x); ctx.globalAlpha = tw; emoji('✨', cx, cy, 22); ctx.globalAlpha = 1; }
+  }
+  // buildings
+  G.buildings.forEach(b => {
+    const d = BUILD[b.t], sx = b.x * T - camX, sy = b.y * T - camY, w = d.w * T, h = d.h * T;
+    if (sx > vw || sy > vh || sx + w < 0 || sy + h < 0) return;
+    if (b.t === 'field') {
+      ctx.fillStyle = '#9b6a3e'; ctx.fillRect(sx + 2, sy + 2, w - 4, h - 4);
+      ctx.strokeStyle = '#7a5030'; ctx.lineWidth = 2; for (let i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo(sx + 5, sy + i * h / 3); ctx.lineTo(sx + w - 5, sy + i * h / 3); ctx.stroke(); }
+      if (b.at) emoji(now - b.at >= GROW ? '🌽' : '🌱', sx + w / 2, sy + h / 2, 26);
+      return;
+    }
+    if (b.t === 'desk') { ctx.fillStyle = '#b07a46'; ctx.fillRect(sx + 6, sy + 10, w - 12, h - 18); ctx.fillStyle = '#7a5030'; ctx.fillRect(sx + 8, sy + h - 10, 4, 6); ctx.fillRect(sx + w - 12, sy + h - 10, 4, 6); emoji('📘', sx + w / 2, sy + 18, 14); return; }
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(sx + 6, sy + 8, w - 4, h - 4);
+    ctx.fillStyle = d.color; ctx.fillRect(sx + 2, sy + h * .35, w - 4, h * .65 - 2);
+    ctx.fillStyle = d.roof; ctx.beginPath(); ctx.moveTo(sx - 2, sy + h * .4); ctx.lineTo(sx + w / 2, sy + 2); ctx.lineTo(sx + w + 2, sy + h * .4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5a3a1e'; ctx.fillRect(sx + w / 2 - 9, sy + h - 26, 18, 24);
+    emoji(d.e, sx + w / 2, sy + h * .6, Math.min(40, h * .4));
+    if (b.t === 'coop' && now - b.at >= EGG) emoji('🥚', sx + w - 8, sy + 6, 18);
+  });
+  // kids
+  G.kids.forEach(k => { if (k.away) return; const sx = k.x * T - camX, sy = k.y * T - camY; emoji(k.e, sx, sy, 28); if (k.stars) emoji('⭐'.repeat(k.stars), sx, sy - 22, 10); });
+  // player
+  const sx = G.px * T - camX, sy = G.py * T - camY;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(sx, sy + 14, 13, 5, 0, 0, 7); ctx.fill();
+  emoji(JOBS[SAVE.job].e, sx, sy - 2 + (walking ? Math.sin(now / 90) * 2 : 0), 32);
+  // minimap
+  const mw = mini.width, mh = mini.height;
+  mctx.fillStyle = '#77c35f'; mctx.fillRect(0, 0, mw, mh);
+  if (!draw.mini || now - draw.miniAt > 1500) {
+    const o = document.createElement('canvas'); o.width = W; o.height = H; const oc = o.getContext('2d');
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const g = G.ground[y][x], th = thing(x, y); oc.fillStyle = g === 1 ? '#4aa3f0' : g === 2 ? '#ecd9a0' : th && th.k === 'tree' ? '#3f8a3a' : th && th.k === 'rock' ? '#9a9a9a' : '#77c35f'; oc.fillRect(x, y, 1, 1); }
+    G.buildings.forEach(b => { oc.fillStyle = b.t === 'field' ? '#9b6a3e' : '#e5484d'; oc.fillRect(b.x, b.y, BUILD[b.t].w, BUILD[b.t].h); });
+    draw.mini = o; draw.miniAt = now;
+  }
+  mctx.imageSmoothingEnabled = false; mctx.drawImage(draw.mini, 0, 0, mw, mh);
+  mctx.strokeStyle = '#fff'; mctx.lineWidth = 2; mctx.strokeRect(camX / T * mw / W, camY / T * mh / H, vw / T * mw / W, vh / T * mh / H);
+  mctx.fillStyle = '#ffd84a'; mctx.beginPath(); mctx.arc(G.px * mw / W, G.py * mh / H, 4, 0, 7); mctx.fill();
+}
+
+/* ---------- top bar ---------- */
+function ui() {
+  if (!G) return;
+  const s = G.s, job = SAVE.job;
+  $('jobname').textContent = JOBS[job].e + ' ' + JOBS[job].n;
+  const pills = [['🪵', 'Wood', s.wood], ['🧱', 'Bricks', s.brick], ['🪙', 'Coins', s.coins]];
+  if (job === 'farmer') pills.push(['🌽', 'Corn', s.corn], ['🥚', 'Eggs', s.egg]);
+  if (job === 'teacher') pills.push(['🎓', 'Lessons', s.taught], ['🧒', 'Kids', G.kids.length]);
+  $('supplies').innerHTML = pills.map(([e, n, v]) => `<span class="pill" title="${n}">${e} ${v}</span>`).join('');
+  const main = BUILD[JOBS[job].main];
+  let goal;
+  if (!hasB(JOBS[job].main)) goal = `<b>Goal:</b> build your ${main.n.toLowerCase()}! You need 🪵 ${main.wood} wood and 🧱 ${main.brick} bricks. Chop trees, pick up wood, and dig where you see sparkles ✨ for hidden bricks.`;
+  else if (job === 'farmer') goal = `<b>Your farm is built!</b> Build fields 🌱 to grow corn and a chicken coop 🐔 for eggs, then sell them at the barn for coins.`;
+  else goal = G.kids.length ? `<b>Teach!</b> Walk up to a kid and press A. Get 3 ⭐ and they graduate 🎓. Build more desks 🪑 for more kids.` : `<b>Your school is built!</b> Now build desks 🪑. Each desk brings a kid to teach.`;
+  $('goal').innerHTML = goal;
+}
+
+/* ---------- loop ---------- */
+let last = performance.now(), walking = false;
+function loop(t) {
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  if (G && $('pick').hidden) {
+    walking = move(dt); updateKids(dt);
+    if (!vw) resize();
+    draw();
+    const n = nearby(), p = $('prompt');
+    if (n) { p.textContent = 'A: ' + n.say; p.hidden = false; } else p.hidden = true;
+    if (Date.now() - lastSave > 4000) save();
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- job picker ---------- */
+$('jobs').innerHTML = Object.keys(JOBS).map(k => { const j = JOBS[k], w = SAVE.worlds[k];
+  return `<button class="job" type="button" data-job="${k}"${j.soon ? ' disabled' : ''}><span class="e">${j.e}</span><b>${j.n}</b><small>${j.blurb}${w ? '<br>Keep playing your saved world' : ''}</small></button>`; }).join('');
+$('jobs').addEventListener('click', e => { const k = e.target.closest('[data-job]')?.dataset.job; if (k && !JOBS[k].soon) { startJob(k); resize(); } });
+$('change').addEventListener('click', () => { save(); Object.keys(keys).forEach(k => keys[k] = 0); $('pick').hidden = false; });
+if (SAVE.job && SAVE.worlds[SAVE.job]) { G = SAVE.worlds[SAVE.job]; $('pick').hidden = true; ui(); }
+resize();
+requestAnimationFrame(loop);
+document.addEventListener('visibilitychange', () => { if (document.hidden && G) save(); });
+</script>
+</body>
+</html>
