@@ -465,7 +465,7 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .rec-studio .cal-check{align-self:center;color:#e9ecef}
 .free-screen{align-self:center;width:min(640px,100%);aspect-ratio:16/9;background:#000;border-radius:20px;border:3px solid #374151;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;box-sizing:border-box}
 .free-screen.on{border-color:#e03131}.free-dot{width:22px;height:22px;border-radius:50%;background:#495057}.free-screen.on .free-dot{background:#e03131;animation:micpulse 1s infinite}
-.free-time{font:700 2.4rem ui-monospace,monospace}.free-bar{width:90%;height:8px;border-radius:99px;background:#374151;overflow:hidden}.free-bar i{display:block;height:100%;background:#7048e8}
+.free-todo{text-align:center;color:#ced4da;max-width:760px;align-self:center;line-height:1.6}.free-time{font:700 2.4rem ui-monospace,monospace}.free-bar{width:90%;height:8px;border-radius:99px;background:#374151;overflow:hidden}.free-bar i{display:block;height:100%;background:#7048e8}
 /* games */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .game-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border-color:var(--c);box-shadow:0 5px 0 var(--c)}
@@ -643,7 +643,7 @@ canvas#sci-cv{width:100%;aspect-ratio:4/3;max-width:100%;border-radius:18px;disp
 <script>
 const app = document.getElementById('app');
 const KEY = 'kitchen-table-v2';
-const GRADES = [['K','Kindergarten'],['1','1st grade'],['2','2nd grade'],['3','3rd grade'],['4','4th grade'],['5','5th grade']];
+const GRADES = [['pk1','Pre-K 1'],['pk2','Pre-K 2'],['K','Kindergarten'],['1','1st grade'],['2','2nd grade'],['3','3rd grade'],['4','4th grade'],['5','5th grade'],['6','6th grade'],['7','7th grade'],['8','8th grade'],['9','9th grade'],['10','10th grade'],['11','11th grade'],['12','12th grade']];
 const gradeName = g => (GRADES.find(x => x[0] === g) || [g, g])[1];
 const COLORS = ['#3d6df2','#d9472f','#1f9a63','#7a3fb8','#c27a0a','#0f7c86'];
 const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -671,7 +671,14 @@ const ICON = {
 };
 
 /* ---------- math skills ---------- */
+const EMO_COUNT = ['🍎', '⭐', '🐟', '🎈', '🐞', '🍪', '🚗', '🌸'];
+const SUP = n => String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+const neg = n => n < 0 ? `(−${-n})` : String(n);
 const SKILLS = {
+  pk1:[['pk1-count','Counting to 5', () => { const n = r(1,5), e = pick(EMO_COUNT); return P(`How many? ${e.repeat(n)}`, n); }],
+       ['pk1-more','One more (to 5)', () => { const a = r(0,4); return P(`1 more than ${a}`, a+1); }]],
+  pk2:[['pk2-count','Counting to 10', () => { const n = r(3,10), e = pick(EMO_COUNT); return P(`How many? ${e.repeat(n)}`, n); }],
+       ['pk2-add','Adding within 5', () => { const a = r(0,4), b = r(0,5-a); return P(`${a} + ${b}`, a+b); }]],
   K: [['k-add','Adding within 10',  () => { const a=r(0,6), b=r(0,10-a); return P(`${a} + ${b}`, a+b); }],
       ['k-sub','Taking away within 10', () => { const a=r(2,10), b=r(0,a); return P(`${a} − ${b}`, a-b); }]],
   '1':[['1-add','Adding within 20', () => { const a=r(3,12), b=r(2,20-a); return P(`${a} + ${b}`, a+b); }],
@@ -688,7 +695,29 @@ const SKILLS = {
           return P(`${frac(n1,d1)} + ${frac(n2,d2)}`, N/M, M===1 ? String(N) : `${N}/${M}`); }],
        ['5-dec','Adding decimals', () => { const a=r(105,989)/100, b=r(11,99)/10, s=Math.round((a+b)*100)/100;
           return P(`${a.toFixed(2)} + ${b.toFixed(1)}`, s, s.toFixed(2)); }],
-       ['5-mul','Two-digit × two-digit', () => { const a=r(12,99), b=r(12,99); return P(`${a} × ${b}`, a*b); }]]
+       ['5-mul','Two-digit × two-digit', () => { const a=r(12,99), b=r(12,99); return P(`${a} × ${b}`, a*b); }]],
+  '6':[['6-int','Adding negative numbers', () => { const a=r(-20,20), b=r(-20,20); return P(`${neg(a)} + ${neg(b)}`, a+b); }],
+       ['6-ratio','Ratios', () => { const a=r(1,9), b=r(2,9), k=r(2,9); return P(`${a} : ${b} = ${a*k} : ?`, b*k); }],
+       ['6-divfrac','Dividing fractions', () => { const a=r(1,5), b=r(2,6), c=r(1,5), d=r(2,6); let N=a*d, M=b*c; const g=gcd(N,M); N/=g; M/=g;
+          return P(`${frac(a,b)} ÷ ${frac(c,d)}`, N/M, M===1 ? String(N) : `${N}/${M}`); }]],
+  '7':[['7-negmul','Multiplying negatives', () => { const a=r(-12,12), b=r(-12,12); return P(`${neg(a)} × ${neg(b)}`, a*b); }],
+       ['7-pct','Percent of a number', () => { const p=pick([10,20,25,50,75]), n=pick([20,40,60,80,100,120,200]); return P(`${p}% of ${n}`, p*n/100); }],
+       ['7-eq1','One-step equations', () => { const x=r(-10,20), b=r(1,15); return pick([P(`x + ${b} = ${x+b}.  x = ?`, x), P(`x − ${b} = ${x-b}.  x = ?`, x)]); }]],
+  '8':[['8-exp','Exponents', () => { const b=r(2,6), e=r(2,4); return P(`${b}${SUP(e)}`, b**e); }],
+       ['8-sqrt','Square roots', () => { const n=r(2,15); return P(`√${n*n}`, n); }],
+       ['8-eq2','Two-step equations', () => { const a=r(2,9), x=r(-6,12), b=r(1,20); return P(`${a}x + ${b} = ${a*x+b}.  x = ?`, x); }]],
+  '9':[['9-lin','Variables on both sides', () => { const x=r(-5,10), a=r(3,9), c=r(1,a-1), b=r(-10,10), d=(a-c)*x+b; return P(`${a}x ${b<0?'−':'+'} ${Math.abs(b)} = ${c}x ${d<0?'−':'+'} ${Math.abs(d)}.  x = ?`, x); }],
+       ['9-eval','Evaluating expressions', () => { const x=r(-4,5), a=r(1,4), b=r(-5,5); return P(`If x = ${x}, then ${a}x² ${b<0?'−':'+'} ${Math.abs(b)} = ?`, a*x*x+b); }],
+       ['9-slope','Slope of a line', () => { const x1=r(-5,5), y1=r(-5,5), dx=r(1,4), m=r(-4,5); return P(`Slope from (${x1}, ${y1}) to (${x1+dx}, ${y1+m*dx})`, m); }]],
+  '10':[['10-pyth','Pythagorean theorem', () => { const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]), k=r(1,3); return P(`Right triangle legs ${a*k} and ${b*k}. Hypotenuse = ?`, c*k); }],
+       ['10-circle','Area of a circle (π ≈ 3.14)', () => { const rr=r(1,10); return P(`Circle with radius ${rr}. Area = ?`, Math.round(3.14*rr*rr*100)/100); }],
+       ['10-angles','Triangle angles', () => { const a=r(20,80), b=r(20,160-a-5); return P(`A triangle has angles ${a}° and ${b}°. Third angle = ?`, 180-a-b); }]],
+  '11':[['11-quad','Quadratic equations', () => { const p=r(1,9), q=r(-9,-1); return P(`x² ${-(p+q)<0?'−':'+'} ${Math.abs(p+q)}x ${p*q<0?'−':'+'} ${Math.abs(p*q)} = 0.  Bigger x = ?`, p); }],
+       ['11-log','Logarithms', () => { const b=pick([2,3,5,10]), e=r(1,b===2?6:3); return P(`log${'₀₁₂₃₄₅₆₇₈₉'[b] || '₁₀'} ${b**e}`.replace('log₀', 'log₁₀'), e); }],
+       ['11-exprule','Exponent rules', () => { const a=r(2,6), b=r(2,6); return P(`2${SUP(a)} × 2${SUP(b)} = 2 to the power of ?`, a+b); }]],
+  '12':[['12-trig','Trig values', () => { const [q,a]=pick([['sin 30°',.5],['cos 60°',.5],['tan 45°',1],['sin 90°',1],['cos 0°',1],['sin 0°',0],['cos 90°',0]]); return P(q, a, String(a)); }],
+       ['12-deriv','Derivatives', () => { const a=r(1,5), n=r(2,4), x=r(1,3); return P(`d/dx of ${a}x${SUP(n)} at x = ${x}`, a*n*x**(n-1)); }],
+       ['12-sum','Adding up a series', () => { const n=r(5,20); return P(`1 + 2 + 3 + … + ${n}`, n*(n+1)/2); }]]
 };
 const skillsFor = g => SKILLS[g] || [];
 const skillName = id => { for (const g in SKILLS) for (const s of SKILLS[g]) if (s[0]===id) return s[1]; return id; };
@@ -6438,8 +6467,8 @@ Object.assign(acts, TECH_ACTS);
 /*TECH-END*/
 /*VOICE-START*/
 /* ---------- 🎙️ My voice: record yourself once, and math talks in your voice ---------- */
-const MV_CHEERS = [['go', "Let's do math!"], ['right', 'Great job!'], ['right2', "That's right!"], ['wrong', 'Oops, try again!'], ['done', 'You finished all your math!'], ['perfect', 'Every single one right!']];
-const MV_NUMS = [...Array(21).keys()].map(n => [String(n), String(n)]).concat([30, 40, 50, 60, 70, 80, 90, 100].map(n => [String(n), String(n)]));
+const MV_CHEERS = [['go', "Let's do math!"], ['right', 'Great job!'], ['right2', "That's right!"], ['wrong', 'Oops, try again!'], ['done', 'You finished all your math!'], ['perfect', 'All correct! So good!']];
+const MV_NUMS = [...Array(145).keys()].map(n => [String(n), String(n)]).concat([200, 300, 400, 500, 600, 700, 800, 900, 1000].map(n => [String(n), String(n)]));
 const MV_WORDS = [['plus', 'plus'], ['minus', 'minus'], ['times', 'times'], ['divided', 'divided by'], ['equals', 'equals']];
 const MV_LIST = [...MV_CHEERS, ...MV_WORDS, ...MV_NUMS];
 const MV_TR = {   // the cheers in every app language (the person voice says these when the app is not in English)
@@ -6448,7 +6477,7 @@ const MV_TR = {   // the cheers in every app language (the person voice says the
   right2:{ es:'¡Correcto!', fr:'C’est juste !', zh:'对了！', ja:'せいかい！', pt:'Certo!', de:'Richtig!', it:'Giusto!', ko:'맞았어!', tw:'對了！' },
   wrong:{ es:'¡Uy, inténtalo otra vez!', fr:'Oups, essaie encore !', zh:'哎呀，再试一次！', ja:'おしい！もういちど！', pt:'Ops, tente de novo!', de:'Hoppla, versuch’s nochmal!', it:'Ops, riprova!', ko:'앗, 다시 해 보자!', tw:'哎呀，再試一次！' },
   done:{ es:'¡Terminaste toda tu mate!', fr:'Tu as fini toutes tes maths !', zh:'你的数学全部做完了！', ja:'さんすうが ぜんぶ おわったね！', pt:'Você terminou toda a mate!', de:'Du hast alle Mathe geschafft!', it:'Hai finito tutta la mate!', ko:'수학을 다 끝냈어!', tw:'你的數學全部做完了！' },
-  perfect:{ es:'¡Todas bien!', fr:'Tout juste, bravo !', zh:'全部都对了！', ja:'ぜんぶ せいかい！', pt:'Acertou todas!', de:'Alles richtig!', it:'Tutte giuste!', ko:'전부 다 맞았어!', tw:'全部都對了！' },
+  perfect:{ es:'¡Todo correcto! ¡Muy bien!', fr:'Tout est juste ! Super !', zh:'全部正确！太棒了！', ja:'ぜんぶ せいかい！すごい！', pt:'Tudo certo! Muito bem!', de:'Alles richtig! Super!', it:'Tutto giusto! Bravissimo!', ko:'다 맞았어! 정말 잘했어!', tw:'全部正確！太棒了！' },
 };
 const TTS_CODE = l => ({ tw:'zh-TW', pt:'pt-BR' })[l] || l;
 // saved in the browser's bigger storage (IndexedDB), so the recordings don't fill up the app's memory
@@ -6457,7 +6486,19 @@ const MV = { clips:{}, urls:{}, loaded:false };
 function mvLoad() { return mvDB().then(db => new Promise(ok => { const out = {}, tx = db.transaction('clips', 'readonly'), st = tx.objectStore('clips'), rq = st.openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { out[c.key] = c.value; c.continue(); } else ok(out); }; rq.onerror = () => ok(out); })).then(o => { MV.clips = o; MV.loaded = true; }).catch(() => { MV.loaded = true; }); }
 function mvPut(key, blob) { MV.clips[key] = blob; if (MV.urls[key]) { URL.revokeObjectURL(MV.urls[key]); delete MV.urls[key]; } return mvDB().then(db => new Promise(ok => { const tx = db.transaction('clips', 'readwrite'); tx.objectStore('clips').put(blob, key); tx.oncomplete = ok; tx.onerror = ok; })).catch(() => {}); }
 function mvDel(key) { delete MV.clips[key]; return mvDB().then(db => new Promise(ok => { const tx = db.transaction('clips', 'readwrite'); tx.objectStore('clips').delete(key); tx.oncomplete = ok; tx.onerror = ok; })).catch(() => {}); }
-mvLoad();
+// share my voice: recordings also go into the app's shared store, so everyone who opens this Kitchen Table hears them
+let MVDB = null;
+const b64 = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.readAsDataURL(blob); });
+const unb64 = (str, type) => { const bin = atob(str), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); return new Blob([u], { type }); };
+mvLoad().then(() => { try { if (!window.claude?.use) return; window.claude.use('db').then(async db => { if (!db) return; MVDB = db;
+  const snap = await db.collection('voice').get(); let got = 0;
+  snap.docs.forEach(d => { const v = d.data(); if (v?.b64 && (!MV.clips[d.id] || (v.at || 0) > (MV.at?.[d.id] || 0))) { const blob = unb64(v.b64, v.type || 'audio/wav'); MV.clips[d.id] = blob; if (MV.urls[d.id]) { URL.revokeObjectURL(MV.urls[d.id]); delete MV.urls[d.id]; } got++; mvDB().then(idb => idb.transaction('clips', 'readwrite').objectStore('clips').put(blob, d.id)).catch(() => {}); } });
+  if (got) render();
+}).catch(() => {}); } catch (e) {} });
+const _mvPutLocal = mvPut;
+mvPut = function (key, blob) { const r = _mvPutLocal(key, blob); (MV.at ||= {})[key] = Date.now(); if (MVDB) b64(blob).then(str => MVDB.doc('voice/' + key).set({ b64:str, type:blob.type || 'audio/wav', at:Date.now() })).catch(() => {}); return r; };
+const _mvDelLocal = mvDel;
+mvDel = function (key) { if (MVDB) MVDB.doc('voice/' + key).delete().catch(() => {}); return _mvDelLocal(key); };
 const mvUrl = k => MV.clips[k] ? (MV.urls[k] ||= URL.createObjectURL(MV.clips[k])) : null;
 let mvQueue = [], mvAudio = null;
 function mvPlay(keys) {   // play my recordings one after another
@@ -6474,7 +6515,15 @@ function mvSay(keys) {   // cheers: my voice in English, the person voice in oth
   if (l === 'en') { const mine = keys.filter(mvHas); if (mine.length) mvPlay(mine); return; }
   sayIn(keys.map(k => MV_TR[k]?.[l] || '').filter(Boolean).join(' '), l);
 }
-function numKeys(n) { if (!Number.isInteger(n) || n < 0 || n > 100) return null; if (n <= 20 || n % 10 === 0) return [String(n)]; return [String(n - n % 10), String(n % 10)]; }
+function numKeys(n) {   // 63 → my "63"; 263 → "200" + "63"; 150 → "100" + "50"
+  if (!Number.isInteger(n) || n < 0 || n > 1000) return null; if (n <= 144 || n % 100 === 0) return [String(n)];
+  const h = n - n % 100; return [String(h), String(n % 100)];
+}
+function mvEqKeys(q, ans) {   // "63 + 2" and 65 → "63" "plus" "2" "equals" "65", if I recorded all of them
+  const m = /^\s*(\d+)\s*([+−×÷-])\s*(\d+)\s*$/.exec(q), op = m && { '+':'plus', '−':'minus', '-':'minus', '×':'times', '÷':'divided' }[m[2]];
+  if (!m) return null; const ks = [...(numKeys(+m[1]) || ['x']), op, ...(numKeys(+m[3]) || ['x']), 'equals', ...(numKeys(ans) || ['x'])];
+  return ks.every(mvHas) ? ks : null;
+}
 function mvReadProblem(q) {   // "7 + 5" → my clips "7" "plus" "5" "equals"; otherwise the person voice reads it
   const l = curLang(); if (S.voiceOff) return;
   const m = /^\s*(\d+)\s*([+−×÷-])\s*(\d+)\s*$/.exec(q), op = m && { '+':'plus', '−':'minus', '-':'minus', '×':'times', '÷':'divided' }[m[2]];
@@ -6495,25 +6544,26 @@ document.addEventListener('submit', e => {
   setTimeout(() => { const a = S.assignments.find(x => x.id === ui.work); if (!a || !ui.fb) return; const ok = a.results[ui.fb.i];
     const keys = [ok ? (Math.random() < .5 ? 'right' : 'right2') : 'wrong'];
     if (a.results.length === a.problems.length) keys.push(a.results.every(Boolean) ? 'perfect' : 'done');
-    mvSay(keys); }, 30);
+    const p = a.problems[ui.fb.i], eq = ok && S.mvRead && curLang() === 'en' ? mvEqKeys(p.q, p.a) : null;
+    if (eq) mvPlay([...eq, ...keys.filter(mvHas)]); else mvSay(keys); }, 30);
 }, true);
 document.addEventListener('click', e => { if (e.target.closest('[data-act="open-work"]')) setTimeout(() => mvSay(['go']), 100); }, true);
 
 /* recording studio */
 const REC = { on:false, stream:null, ctx:null, proc:null, src:null, state:'wait', buf:[], pre:[], quiet:0, noise:.004, t0:0 };
 function recView() {
-  const v = ui.rec, item = MV_LIST[v.i], done = v.i >= MV_LIST.length;
+  const L = v_list(), v = ui.rec, item = L[v.i], done = v.i >= L.length;
   return `<div class="rec-studio" role="dialog" aria-label="Record my voice">
-    <div class="row between"><b>🎙️ Record my voice</b><span class="row"><button class="ghost rec-x" data-act="free-open">🎬 Free recording</button><button class="ghost rec-x" data-act="rec-close">✕ Done</button></span></div>
+    <div class="row between"><b>🎙️ Record my voice</b><span class="row"><button class="ghost rec-x" data-act="rec-nums">🔢 Numbers I still need</button><button class="ghost rec-x" data-act="free-open">🎬 Free recording</button><button class="ghost rec-x" data-act="rec-close">✕ Done</button></span></div>
     ${done ? `<div class="rec-say">🎉 All done!</div><p>Math will now talk in your voice.</p>` : `
-    <div class="rec-prog">${v.i + 1} of ${MV_LIST.length} · ${v.i < MV_CHEERS.length ? 'Cheers' : v.i < MV_CHEERS.length + MV_WORDS.length ? 'Math words' : 'Numbers'}</div>
+    <div class="rec-prog">${v.i + 1} of ${L.length} · ${v.nums ? 'Numbers I still need' : v.i < MV_CHEERS.length ? 'Cheers' : v.i < MV_CHEERS.length + MV_WORDS.length ? 'Math words' : 'Numbers'}</div>
     <div class="rec-say">${esc(item[1])}</div>
     <div class="rec-meter"><i id="rec-level"></i></div>
     <p class="rec-hint" id="rec-hint">${REC.on ? (REC.state === 'talk' ? '🔴 Recording…' : 'Say it now!') : v.err ? esc(v.err) : 'Press <b>Go</b>, then say each word when it shows up. It goes to the next one by itself.'}</p>
     <div class="row" style="justify-content:center">${REC.on ? `<button class="rec-go on" data-act="rec-stop">⏸ Stop</button>` : `<button class="rec-go" data-act="rec-go">🔴 Go</button>`}
       <button data-act="rec-back" ${v.i ? '' : 'disabled'}>↩ Redo last</button><button class="ghost" data-act="rec-skip">Skip ⏭</button>
       ${mvHas(item[0]) ? `<button class="ghost" data-act="rec-play" data-id="${esc(item[0])}">▶ Hear it</button>` : ''}</div>`}
-    <div class="rec-list">${MV_LIST.map(([k, t], j) => `<button class="rec-chip ${mvHas(k) ? 'got' : ''} ${j === v.i ? 'cur' : ''}" data-act="rec-jump" data-id="${j}">${esc(t)}</button>`).join('')}</div>
+    <div class="rec-list">${L.map(([k, t], j) => `<button class="rec-chip ${mvHas(k) ? 'got' : ''} ${j === v.i ? 'cur' : ''}" data-act="rec-jump" data-id="${j}">${esc(t)}</button>`).join('')}</div>
     <label class="cal-check"><input type="checkbox" id="mv-read" ${S.mvRead ? 'checked' : ''}> 🔊 Read each math problem out loud</label></div>`;
 }
 function recSaveClip(samples, rate) {   // trim, shrink to 16 kHz and save as a small WAV
@@ -6550,19 +6600,21 @@ function recFrame(data, rate) {
   if (REC.quiet > .6 || len > 4) {   // finished a word: keep it and show the next one
     const all = new Float32Array(REC.buf.reduce((t, b) => t + b.length, 0)); let o = 0; REC.buf.forEach(b => { all.set(b, o); o += b.length; });
     const endCut = Math.max(0, all.length - Math.floor(Math.max(0, REC.quiet - .15) * rate)), clip = all.subarray(0, endCut);
-    const key = MV_LIST[v.i][0]; mvPut(key, recSaveClip(clip, rate)); REC.state = 'gap'; REC.buf = []; REC.pre = [];
-    v.i++; if (v.i >= MV_LIST.length) { recStop(); render(); return; }
+    const L = v_list(), key = L[v.i][0]; mvPut(key, recSaveClip(clip, rate)); REC.state = 'gap'; REC.buf = []; REC.pre = [];
+    v.i++; if (v.i >= L.length) { recStop(); render(); return; }
     render(); setTimeout(() => { if (REC.on) REC.state = 'wait'; }, 450);
   }
 }
 document.addEventListener('change', e => { if (e.target.id === 'mv-read') { S.mvRead = e.target.checked; save(); } });
+const v_list = () => ui.rec?.nums ? ui.rec.nums : MV_LIST;
 const VOICE_ACTS = {
+  'rec-nums': () => { recStop(); const miss = MV_NUMS.filter(([k]) => !mvHas(k)); ui.rec = { i:0, nums:miss.length ? miss : MV_NUMS }; },
   'rec-open': () => { ui.rec = { i:Math.max(0, MV_LIST.findIndex(([k]) => !mvHas(k))) }; if (ui.rec.i < 0) ui.rec.i = 0; },
   'rec-close': () => { recStop(); ui.rec = null; },
   'rec-go': () => { mvStopPlay(); recStart(); },
   'rec-stop': () => { recStop(); },
   'rec-back': () => { const v = ui.rec; v.i = Math.max(0, v.i - 1); REC.state = 'wait'; REC.buf = []; },
-  'rec-skip': () => { const v = ui.rec; v.i = Math.min(MV_LIST.length, v.i + 1); REC.state = 'wait'; REC.buf = []; },
+  'rec-skip': () => { const v = ui.rec; v.i = Math.min(v_list().length, v.i + 1); REC.state = 'wait'; REC.buf = []; },
   'rec-jump': j => { ui.rec.i = +j; REC.state = 'wait'; REC.buf = []; },
   'rec-play': k => mvPlay([k]),
 };
@@ -6582,7 +6634,7 @@ function freeView() {
       ${FR.on ? `<button class="rec-go on" data-act="free-pause">⏸ Pause</button>` : t ? `<button class="rec-go" data-act="free-rec" ${t >= FREE_MAX ? 'disabled' : ''}>➕ Add more</button>` : `<button class="rec-go" data-act="free-rec">● Record</button>`}
       ${t && !FR.on ? `<button data-act="free-play">▶ Play</button><button class="ghost" data-act="free-clear">${ui.confirm === 'free' ? 'Erase it?' : '🗑️ Start over'}</button>` : ''}</div>
     ${t && !FR.on ? `<div class="row" style="justify-content:center"><button class="primary" data-act="free-split">✂️ Use it for my math voice</button><button data-act="free-save">💾 Save a copy</button></div>
-      <p class="small" style="text-align:center;color:#adb5bd">For the math voice, say these in order with a little pause between each: the 6 cheers, then plus, minus, times, divided by, equals, then 0 to 20, 30, 40 … 100.</p>` : ''}
+` : ''}<p class="small free-todo">For your math voice, say these in order, with a little pause after each: <b>${(() => { const todo = MV_LIST.filter(([k]) => !mvHas(k)); return todo.length ? esc(todo.slice(0, 40).map(x => x[1]).join(' · ')) + (todo.length > 40 ? ` … (${todo.length} in all)` : '') : 'You have recorded everything! 🎉'; })()}</b></p>
     ${v.pieces ? `<div class="rec-list">${MV_LIST.map(([k, txt]) => `<button class="rec-chip ${mvHas(k) ? 'got' : ''}" data-act="rec-play" data-id="${esc(k)}">${esc(txt)}</button>`).join('')}</div>` : ''}</div>`;
 }
 async function freeStart() {
@@ -6608,7 +6660,8 @@ function freeSplit() {   // find the words by the little pauses between them
   const segs = []; let st = -1, quiet = 0;
   for (let k = 0; k < n; k++) { if (e[k] > thr) { if (st < 0) st = k; quiet = 0; } else if (st >= 0 && ++quiet >= 18) { const end = k - quiet + 1; if ((end - st) * .02 >= .15) segs.push([st, end]); st = -1; quiet = 0; } }
   if (st >= 0 && (n - st) * .02 >= .15) segs.push([st, n]);
-  segs.slice(0, MV_LIST.length).forEach(([a, b], i) => { const s0 = Math.max(0, (a - 6) * hop), s1 = Math.min(all.length, (b + 8) * hop); mvPut(MV_LIST[i][0], recSaveClip(all.subarray(s0, s1), rate)); });
+  const todo = MV_LIST.filter(([k]) => !mvHas(k)), target = todo.length ? todo : MV_LIST; FR.lastTarget = target;
+  segs.slice(0, target.length).forEach(([a, b], i) => { const s0 = Math.max(0, (a - 6) * hop), s1 = Math.min(all.length, (b + 8) * hop); mvPut(target[i][0], recSaveClip(all.subarray(s0, s1), rate)); });
   return segs.length;
 }
 Object.assign(VOICE_ACTS, {
@@ -6629,7 +6682,7 @@ Object.assign(VOICE_ACTS, {
 function mvMathBanner() {
   const c = mvCount(MV_CHEERS), n = mvCount(MV_NUMS) + mvCount(MV_WORDS);
   const fl = ui.flashMv; ui.flashMv = '';
-  return `${fl ? `<div class="fb ok">${esc(fl)}</div>` : ''}<div class="mv-bar"><span>🎙️ ${c || n ? `Your voice: ${c} of ${MV_CHEERS.length} cheers, ${n} of ${MV_NUMS.length + MV_WORDS.length} math words` : 'Want math to talk in <b>your</b> voice?'}</span><span class="row"><button class="${c || n ? 'ghost' : 'primary'}" data-act="rec-open">${c || n ? 'Record more' : '🎙️ Record my voice'}</button><button class="ghost" data-act="free-open">🎬 Free recording</button></span></div>`;
+  return `${fl ? `<div class="fb ok">${esc(fl)}</div>` : ''}<div class="mv-bar"><span>🎙️ ${c || n ? `Your voice: ${c} of ${MV_CHEERS.length} cheers, ${n} of ${MV_NUMS.length + MV_WORDS.length} math words` : 'Want math to talk in <b>your</b> voice?'}</span><span class="row"><button class="${c || n ? 'ghost' : 'primary'}" data-act="rec-open">${c || n ? 'Record more' : '🎙️ Record my voice'}</button><button class="ghost" data-act="rec-nums">🔢 Numbers I still need (${MV_NUMS.length - mvCount(MV_NUMS)})</button><button class="ghost" data-act="free-open">🎬 Free recording</button></span></div>`;
 }
 
 Object.assign(acts, VOICE_ACTS);
