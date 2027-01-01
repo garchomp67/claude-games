@@ -383,7 +383,7 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .mu-mine{border:3px dashed #5f3dc4;border-radius:20px;padding:14px;margin:12px 0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.mu-mine h2{margin:0}.mu-mine .list{width:100%}
 .mu-add{width:100%;display:flex;flex-direction:column;gap:10px}.mu-add textarea{font:inherit;font-size:1.1rem;padding:10px;border-radius:12px;border:2px solid var(--line,#ccd);width:100%;box-sizing:border-box}
 .mp-stage{display:flex;flex-direction:column;gap:12px;align-items:stretch}
-.mp-robot{display:flex;gap:12px;align-items:center}.mp-bot{position:relative}.mp-mic{position:absolute;right:-14px;bottom:-4px;font-size:2rem;transform:rotate(-25deg)}.mp-bot.mic.sing .mp-mic{animation:micbob .3s ease-in-out infinite alternate}@keyframes micbob{to{transform:rotate(-10deg) translateY(-4px)}}.mp-bot{font-size:3.4rem}.mp-bot.sing{animation:botbob .5s ease-in-out infinite alternate}@keyframes botbob{to{transform:translateY(-6px) rotate(6deg)}}
+.mp-robot{display:flex;gap:12px;align-items:center}.mp-bot{position:relative}.mp-mic{position:absolute;right:-14px;bottom:-4px;font-size:2rem;transform:rotate(-25deg)}.mp-bot.mic .mp-mic{font-size:2.3rem}.mp-bot.mic.sing .mp-mic{animation:micbob .3s ease-in-out infinite alternate}@keyframes micbob{to{transform:rotate(-10deg) translateY(-4px)}}.mp-bot{font-size:3.4rem}.mp-bot.sing{animation:botbob .5s ease-in-out infinite alternate}@keyframes botbob{to{transform:translateY(-6px) rotate(6deg)}}
 .mp-next{align-self:center;width:96px;height:96px;border-radius:50%;background:var(--k);color:#fff;font:700 3rem var(--f-display,system-ui);display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.2)}
 .mp-strip{display:flex;gap:4px;overflow-x:auto;padding:4px}.mp-strip span{flex:none;min-width:30px;text-align:center;border-radius:8px;padding:4px 6px;border:2px solid var(--k);color:var(--k);font-weight:700}
 .mp-strip span.ok{background:var(--k);color:#fff;opacity:.55}.mp-strip span.cur{background:var(--k);color:#fff;transform:scale(1.2)}
@@ -5493,8 +5493,8 @@ function craftView(kid) {
 const INSTRUMENTS = [
   { id:'piano', name:'Piano', icon:'🎹', tip:'Play the keys the robot lights up.' },
   { id:'keyboard', name:'Keyboard', icon:'🎹', tip:'Play the keys the robot lights up.' },
-  { id:'xylophone', name:'Xylophone', icon:'🎶', tip:'Find the bar with the same letter and color.' },
-  { id:'recorder', name:'Recorder', icon:'🎶', tip:'Play each note the robot shows. Cover the holes gently and blow softly.' },
+  { id:'xylophone', name:'Xylophone', icon:'🥢', tip:'Find the bar with the same letter and color, and tap it with your mallet.' },
+  { id:'recorder', name:'Recorder', icon:'🪈', tip:'Play each note the robot shows. Cover the holes gently and blow softly.' },
   { id:'ukulele', name:'Ukulele', icon:'🎸', tip:'Pluck each note the robot shows.' },
   { id:'guitar', name:'Guitar', icon:'🎸', tip:'Pluck each note the robot shows.' },
   { id:'violin', name:'Violin', icon:'🎻', tip:'Play each note the robot shows. Nice long bows!' },
@@ -5559,7 +5559,32 @@ function singTone(midi, secs = .5) {
   out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.55, t + .02); out.gain.setValueAtTime(.55, t + d * .75); out.gain.exponentialRampToValueAtTime(.001, t + d);
   out.connect(c.destination); [o, sq, vib].forEach(x => { x.start(t); x.stop(t + d + .05); });
 }
-const mpTone = (midi, secs) => (ui.mp?.inst === 'singing' ? singTone : playTone)(midi, secs);
+// each instrument gets its own sound
+function instTone(inst, midi, secs = .5) {
+  if (inst === 'singing') return singTone(midi, secs);
+  if (inst === 'piano' || inst === 'keyboard') return playTone(midi, secs);
+  const c = musCtx(); if (!c) return; const t = c.currentTime, f = 440 * Math.pow(2, (midi - 69) / 12), out = c.createGain(); out.connect(c.destination);
+  const osc = (type, fr, g, start = t, stop = t + secs + .1) => { const o = c.createOscillator(), gg = c.createGain(); o.type = type; o.frequency.value = fr; gg.gain.value = g; o.connect(gg).connect(out); o.start(start); o.stop(stop); return o; };
+  if (inst === 'violin') {   // bowed: buzzy string, slow start, wobbly vibrato
+    const d = Math.max(.3, secs), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 2; out.disconnect(); out.connect(lp).connect(c.destination);
+    const o = osc('sawtooth', f, .5, t, t + d + .1), vib = c.createOscillator(), vg = c.createGain(); vib.frequency.value = 6; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * .015, t + .18); vib.connect(vg).connect(o.frequency); vib.start(t); vib.stop(t + d + .1);
+    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.32, t + .09); out.gain.setValueAtTime(.32, t + d * .8); out.gain.exponentialRampToValueAtTime(.001, t + d);
+  } else if (inst === 'ukulele' || inst === 'guitar') {   // plucked string: bright ping that fades
+    const d = Math.max(.6, secs * 1.4), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(inst === 'ukulele' ? 5000 : 3500, t); lp.frequency.exponentialRampToValueAtTime(600, t + d); out.disconnect(); out.connect(lp).connect(c.destination);
+    const fr = inst === 'guitar' ? f / 2 : f; osc('triangle', fr, .6, t, t + d); osc('sawtooth', fr, .18, t, t + d); osc('sine', fr * 2, .12, t, t + d);
+    out.gain.setValueAtTime(.001, t); out.gain.linearRampToValueAtTime(.5, t + .005); out.gain.exponentialRampToValueAtTime(.001, t + d);
+  } else if (inst === 'recorder') {   // soft, breathy whistle
+    const d = Math.max(.25, secs), fr = f * 2; osc('sine', fr, .5, t, t + d + .05); osc('triangle', fr, .12, t, t + d + .05);
+    const n = c.createBufferSource(), buf = c.createBuffer(1, c.sampleRate * (d + .1), c.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    const bp = c.createBiquadFilter(), ng = c.createGain(); bp.type = 'bandpass'; bp.frequency.value = fr; bp.Q.value = 3; ng.gain.value = .05; n.buffer = buf; n.connect(bp).connect(ng).connect(out); n.start(t);
+    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.38, t + .04); out.gain.setValueAtTime(.38, t + d * .85); out.gain.exponentialRampToValueAtTime(.001, t + d);
+  } else {   // xylophone: wooden "tok" with a quick ring
+    const d = Math.max(.5, secs), fr = f * 2; osc('sine', fr, .6, t, t + d); osc('sine', fr * 3.9, .15, t, t + .15); osc('triangle', fr * 10, .05, t, t + .03);
+    out.gain.setValueAtTime(.001, t); out.gain.linearRampToValueAtTime(.55, t + .003); out.gain.exponentialRampToValueAtTime(.001, t + d);
+  }
+}
+const mpTone = (midi, secs) => instTone(ui.mp?.inst || 'piano', midi, secs);
+const hasKeys = inst => inst === 'piano' || inst === 'keyboard';
 let mpTimer = null;
 function mpStop() { clearTimeout(mpTimer); mpTimer = null; if (ui.mp) ui.mp.listening = false; }
 const songLen = song => song.marks?.length || parseNotes(song.n).filter(n => !n.rest).length;
@@ -5573,13 +5598,13 @@ function mpView(kid) {
       ${pages.length > 1 ? `<div class="pg-strip">${pages.map((p, k) => `<div class="pg-thumb ${k === pg ? 'sel' : ''}"><img src="${p.img}" alt=""><span class="pg-num">${k + 1}</span></div>`).join('')}</div>` : ''}</div>` : '';
   return `<div class="row between"><button class="ghost" data-act="mp-close">← Music</button><span class="small muted">${inst.icon} ${esc(inst.name)}</span></div>
     <div class="mp-stage">
-      <div class="mp-robot"><div class="mp-bot ${mp.listening ? 'sing' : ''} ${mp.inst === 'singing' ? 'mic' : ''}">🤖${mp.inst === 'singing' ? '<span class="mp-mic">🎤</span>' : ''}</div><div class="bubble"><b>${esc(song.name)}</b><br>
+      <div class="mp-robot"><div class="mp-bot ${mp.listening ? 'sing' : ''} ${hasKeys(mp.inst) ? '' : 'mic'}">🤖${hasKeys(mp.inst) ? '' : `<span class="mp-mic">${inst.icon}</span>`}</div><div class="bubble"><b>${esc(song.name)}</b><br>
         <span id="mp-say">${done ? `🎉 You played the whole song${mp.miss ? ` with ${mp.miss} oops` : ''}! ${mp.counted ? 'Practice counted for today.' : ''}` : mp.listening ? 'Listen to me play it first…' : song.img ? `Play the note in the <b style="color:#7048e8">purple circle</b>, then tap <b>Next note</b>. Note ${i + 1} of ${len}.` : i === 0 ? `${esc(inst.tip)} Tap <b>Listen</b> to hear it, or start with the first note.` : 'Next note! You can do it.'}</span></div></div>
       ${sheet}
       ${done || !cur ? '' : `<div class="mp-next" id="mp-next" style="--k:${NOTE_COL[cur.midi % 12]}">${noteName(cur.midi)}</div>`}
       ${song.img ? '' : `<div class="mp-strip" id="mp-strip">${notes.map((n, k) => `<span class="${k < i ? 'ok' : k === i ? 'cur' : ''}" style="--k:${NOTE_COL[n.midi % 12]}">${noteName(n.midi)}</span>`).join('')}</div>`}
       <div class="mp-bar"><div style="width:${Math.round(i / len * 100)}%"></div></div>
-      ${sound ? keyboardHtml(done || mp.listening || !cur ? -1 : cur.midi) : ''}
+      ${sound && hasKeys(mp.inst) ? keyboardHtml(done || mp.listening || !cur ? -1 : cur.midi) : ''}
       <div class="row" style="justify-content:center">
         ${sound ? `<button data-act="mp-listen">${mp.listening ? '⏹ Stop' : '🔊 Listen'}</button>` : ''}
         ${!done && i > 0 && song.img ? `<button data-act="mp-back">◀ Back</button>` : ''}
