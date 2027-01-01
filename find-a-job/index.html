@@ -423,7 +423,8 @@ function openBuild() {
     const b = BUILD[k], locked = b.needs && !hasB(b.needs), done = k === JOBS[job].main && hasB(k);
     const can = !locked && !done && s.wood >= b.wood && s.brick >= b.brick;
     const cost = '🪵 ' + b.wood + (b.brick ? '  🧱 ' + b.brick : '');
-    return `<div class="row"><span class="e">${b.e}</span><span class="t">${b.n}<small>${done ? 'Already built!' : locked ? 'Build your ' + BUILD[b.needs].n.toLowerCase() + ' first.' : b.d} · ${cost}</small></span><button class="btn" type="button" data-build="${k}"${can ? '' : ' disabled'}>Build</button></div>`;
+    const short = [b.wood > s.wood ? (b.wood - s.wood) + ' more wood 🪵' : '', b.brick > s.brick ? (b.brick - s.brick) + ' more bricks 🧱' : ''].filter(Boolean).join(' and ');
+    return `<div class="row"><span class="e">${b.e}</span><span class="t">${b.n}<small>${done ? 'Already built!' : locked ? 'Build your ' + BUILD[b.needs].n.toLowerCase() + ' first.' : b.d}${!done && !locked && short ? ' <b style="color:#e5484d">You need ' + short + '.</b>' : ''} · ${cost}</small></span><button class="btn" type="button" data-build="${k}"${can ? '' : ' disabled'}>Build</button></div>`;
   }).join('');
   $('buildlist').innerHTML = list; $('buildmenu').hidden = false;
 }
@@ -433,12 +434,22 @@ $('buildlist').addEventListener('click', e => {
   if (s.wood < b.wood || s.brick < b.brick) return;
   // spot in front of the player
   const px = Math.floor(G.px), py = Math.floor(G.py);
-  let x = face.x > 0 ? px + 1 : face.x < 0 ? px - b.w : px - Math.floor((b.w - 1) / 2);
-  let y = face.y > 0 ? py + 1 : face.y < 0 ? py - b.h : py - Math.floor((b.h - 1) / 2);
-  for (let j = y; j < y + b.h; j++) for (let i = x; i < x + b.w; i++) {
-    if (i < 0 || j < 0 || i >= W || j >= H || G.ground[j][i] === 1 || bAt(i, j) || (thing(i, j) && thing(i, j).k !== 'flower')) {
-      $('buildmenu').hidden = true; toast('No room here! Find an open space and face it, then try again.'); return;
+  const fx = face.x > 0 ? px + 1 : face.x < 0 ? px - b.w : px - Math.floor((b.w - 1) / 2);
+  const fy = face.y > 0 ? py + 1 : face.y < 0 ? py - b.h : py - Math.floor((b.h - 1) / 2);
+  const fits = (x, y) => { for (let j = y; j < y + b.h; j++) for (let i = x; i < x + b.w; i++) {
+    if (i < 0 || j < 0 || i >= W || j >= H || G.ground[j][i] === 1 || bAt(i, j) || (thing(i, j) && thing(i, j).k !== 'flower')) return false;
+    if (i === px && j === py) return false; }
+    return true; };
+  // try the spot in front first, then the closest open spot nearby
+  let x = fx, y = fy;
+  if (!fits(x, y)) {
+    let best = null;
+    for (let r = 1; r <= 6 && !best; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      if (fits(fx + dx, fy + dy) && (!best || Math.hypot(dx, dy) < best.d)) best = { x: fx + dx, y: fy + dy, d: Math.hypot(dx, dy) };
     }
+    if (!best) { $('buildmenu').hidden = true; toast('No room here! Walk to a bigger open space with no trees or rocks, then try again.'); return; }
+    x = best.x; y = best.y;
   }
   for (let j = y; j < y + b.h; j++) for (let i = x; i < x + b.w; i++) delete G.things[i + ',' + j];
   s.wood -= b.wood; s.brick -= b.brick;
