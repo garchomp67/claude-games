@@ -386,7 +386,7 @@ textarea.page{font:400 1.2rem/1.7 var(--f-book);min-height:240px;resize:vertical
 .mp-robot{display:flex;gap:12px;align-items:center}.mp-bot{position:relative}.mp-mic{position:absolute;right:-14px;bottom:-4px;font-size:2rem;transform:rotate(-25deg)}.mp-bot.mic .mp-mic{font-size:2.3rem}.mp-bot.mic.sing .mp-mic{animation:micbob .3s ease-in-out infinite alternate}@keyframes micbob{to{transform:rotate(-10deg) translateY(-4px)}}.mp-bot{font-size:3.4rem}.mp-bot.sing{animation:botbob .5s ease-in-out infinite alternate}@keyframes botbob{to{transform:translateY(-6px) rotate(6deg)}}
 .mp-next{align-self:center;width:96px;height:96px;border-radius:50%;background:var(--k);color:#fff;font:700 3rem var(--f-display,system-ui);display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.2)}
 .mp-strip{display:flex;gap:4px;overflow-x:auto;padding:8px 4px}.mp-col{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}.mp-col .chip{min-width:30px;text-align:center;border-radius:8px;padding:4px 6px;border:2px solid var(--k);color:var(--k);font-weight:700;background:#fff}.mp-col .chip.sol{font-style:italic;font-size:.9rem}.mp-word{font-size:.95rem;font-weight:600;color:#1d2b4f;white-space:nowrap;min-height:1.2em}.mp-col.cur .chip{background:var(--k);color:#fff}.mp-col.cur{transform:scale(1.15)}.mp-col.ok .chip{background:#dee2e6;border-color:#ced4da;color:#868e96}.mp-col.ok .mp-word{color:#adb5bd}.mp-col.bad .chip{background:#e03131!important;border-color:#c92a2a;color:#fff}.mp-col.bad{animation:micshake .3s}.mp-next.two{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.mp-next.two small{font-size:1rem;font-style:italic;opacity:.9}.mp-toggles{justify-content:center;gap:6px}
-.mp-strip span.ok{background:#dee2e6;border-color:#ced4da;color:#868e96}.mp-strip span.bad{background:#e03131!important;border-color:#c92a2a;animation:micshake .3s}@keyframes micshake{25%{transform:scale(1.2) translateX(-4px)}75%{transform:scale(1.2) translateX(4px)}}.mp-ring.bad{border-color:#e03131;background:rgba(224,49,49,.2)}.mic-btn.on{background:#e03131;color:#fff;border-color:#c92a2a}.mic-live{display:flex;align-items:center;gap:8px;justify-content:center;font-size:1.15rem;flex-wrap:wrap}.mic-dot{width:14px;height:14px;border-radius:50%;background:#e03131;animation:micpulse 1s infinite}@keyframes micpulse{50%{opacity:.3}}.mic-bad{color:#c92a2a;font-weight:700}.mp-strip span.cur{background:var(--k);color:#fff;transform:scale(1.2)}
+.mp-strip span.ok{background:#dee2e6;border-color:#ced4da;color:#868e96}.mp-strip span.bad{background:#e03131!important;border-color:#c92a2a;animation:micshake .3s}@keyframes micshake{25%{transform:scale(1.2) translateX(-4px)}75%{transform:scale(1.2) translateX(4px)}}.mp-ring.bad{border-color:#e03131;background:rgba(224,49,49,.2)}.mic-btn.on{background:#e03131;color:#fff;border-color:#c92a2a}.mic-live{display:flex;align-items:center;gap:8px;justify-content:center;font-size:1.15rem;flex-wrap:wrap}.mic-dot{width:14px;height:14px;border-radius:50%;background:#e03131;animation:micpulse 1s infinite}@keyframes micpulse{50%{opacity:.3}}.mic-bad{color:#c92a2a;font-weight:700}.mic-hint{font-weight:700;color:#5f3dc4;min-width:120px}.mp-strip span.cur{background:var(--k);color:#fff;transform:scale(1.2)}
 .mp-bar{height:10px;border-radius:99px;background:#e9ecef;overflow:hidden}.mp-bar div{height:100%;background:#5f3dc4}
 .mk-board{position:relative;display:flex;height:190px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .mk-w{flex:1;border:2px solid #333;border-radius:0 0 10px 10px;background:#fff;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;margin:0 1px;box-shadow:none;min-width:0}
@@ -5593,17 +5593,17 @@ function mpViewOpts(kid, inst) {   // what the note row shows; singing starts wi
 
 /* 🎙️ The app listens: sing or play, and it checks each note */
 const MIC = { on:false, stream:null, an:null, buf:null, raf:0, hist:[], armed:true, peak:0, prevRms:0, heard:'' };
-function detectPitch(buf, sr) {
-  let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i]; rms = Math.sqrt(rms / buf.length);
-  if (rms < .012) return { f:-1, rms };
-  const x = buf, n = x.length, maxLag = Math.min(n - 2, Math.ceil(sr / 75)), minLag = Math.floor(sr / 1500), c = new Float32Array(maxLag + 2);
-  for (let lag = 0; lag <= maxLag + 1; lag++) { let sum = 0; for (let i = 0; i < n - lag; i++) sum += x[i] * x[i + lag]; c[lag] = sum; }
-  let d = 0; while (d < maxLag && c[d] > c[d + 1]) d++;
-  let best = -1, bv = -Infinity;
-  for (let i = Math.max(d, minLag); i <= maxLag; i++) if (c[i] > bv) { bv = c[i]; best = i; }
-  if (best < 1 || bv < c[0] * .35) return { f:-1, rms };
-  const y1 = c[best - 1], y2 = c[best], y3 = c[best + 1], aa = (y1 + y3 - 2 * y2) / 2, bb = (y3 - y1) / 2, T = aa ? best - bb / (2 * aa) : best;
-  return { f:sr / T, rms };
+function detectPitch(buf, sr) {   // YIN pitch finder: good for voices and instruments
+  let rms = 0; for (let k = 0; k < buf.length; k++) rms += buf[k] * buf[k]; rms = Math.sqrt(rms / buf.length);
+  if (rms < .01) return { f:-1, rms };
+  const W = buf.length >> 1, maxT = Math.min(W - 1, Math.ceil(sr / 70)), minT = Math.floor(sr / 1300), d = new Float32Array(maxT + 1);
+  for (let t = 1; t <= maxT; t++) { let sum = 0; for (let k = 0; k < W; k++) { const v = buf[k] - buf[k + t]; sum += v * v; } d[t] = sum; }
+  let run = 0, tau = -1, bestT = -1, bestV = 9; d[0] = 1;
+  for (let t = 1; t <= maxT; t++) { run += d[t]; d[t] = run ? d[t] * t / run : 1; }
+  for (let t = minT; t <= maxT; t++) { if (d[t] < bestV) { bestV = d[t]; bestT = t; } if (tau < 0 && d[t] < .15) { while (t + 1 <= maxT && d[t + 1] < d[t]) t++; tau = t; break; } }
+  if (tau < 0) { if (bestV > .3) return { f:-1, rms }; tau = bestT; }
+  const a = d[tau - 1] ?? d[tau], b = d[tau], c = d[tau + 1] ?? d[tau], den = a + c - 2 * b, T = den ? tau + (a - c) / (2 * den) : tau;
+  return { f:sr / T, rms, q:1 - Math.min(1, d[tau]) };
 }
 async function micStart() {
   const mp = ui.mp; if (!mp) return;
@@ -5611,7 +5611,7 @@ async function micStart() {
     const c = musCtx(); if (!c) throw new Error('audio'); if (c.state === 'suspended') await c.resume();
     const stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
     const src = c.createMediaStreamSource(stream), an = c.createAnalyser(); an.fftSize = 2048; src.connect(an);
-    Object.assign(MIC, { on:true, stream, an, buf:new Float32Array(an.fftSize), hist:[], armed:true, peak:0, prevRms:0, heard:'' });
+    Object.assign(MIC, { on:true, stream, an, buf:new Float32Array(an.fftSize), hist:[], armed:true, peak:0, prevRms:0, heard:'', env:0, noteMax:0, wrongRun:0 });
     mp.mic = true; mp.micErr = ''; render(); micLoop();
   } catch (e) {
     mp.mic = false; mp.micErr = location.hostname.endsWith('github.io') ? 'The microphone is turned off. Allow the microphone for this website in Settings, then try again.' : 'The microphone is not allowed inside the Claude app. Open Kitchen Table on the website (garchomp67.github.io/claude-games/kitchen-table) to sing or play into the microphone.'; render();
@@ -5619,24 +5619,33 @@ async function micStart() {
 }
 function micStop() { cancelAnimationFrame(MIC.raf); MIC.on = false; try { MIC.stream?.getTracks().forEach(t => t.stop()); } catch (e) {} MIC.stream = null; if (ui.mp) ui.mp.mic = false; }
 let micLast = 0;
+const MIC_OK = 1.0, MIC_BAD = 2.0;   // semitones: this close counts as right; this far (held) counts as wrong
 function micLoop() {
   MIC.raf = requestAnimationFrame(micLoop);
   const mp = ui.mp; if (!MIC.on || !mp || ui.tab !== 'band' || mp.listening) { if (!mp || ui.tab !== 'band') micStop(); return; }
-  const now = performance.now(); if (now - micLast < 45) return; micLast = now;
+  const now = performance.now(); if (now - micLast < 30) return; micLast = now;
   MIC.an.getFloatTimeDomainData(MIC.buf); const { f, rms } = detectPitch(MIC.buf, musCtx().sampleRate);
   const song = songById(ui.kid, mp.src, mp.song); if (!song) return; const notes = parseNotes(song.n).filter(n => !n.rest), want = notes[mp.i];
-  // a new note starts when the sound gets quiet or suddenly louder (a new pluck or "da")
-  if (rms < Math.max(.015, MIC.peak * .45) || rms > MIC.prevRms * 1.9 + .01) { if (!MIC.armed) MIC.hist = []; MIC.armed = true; }
-  MIC.prevRms = rms;
-  const heardEl = document.getElementById('mic-heard');
-  if (f < 0) { MIC.hist = []; if (heardEl) heardEl.textContent = '…'; return; }
-  const m = 69 + 12 * Math.log2(f / 440); MIC.hist.push(m); if (MIC.hist.length > 4) MIC.hist.shift();
-  const near = Math.round(m); if (heardEl) heardEl.textContent = noteName(((near % 12) + 12) % 12 + 60);
-  if (!want || !MIC.armed || MIC.hist.length < 3) return;
-  const avg = MIC.hist.reduce((t, v) => t + v, 0) / MIC.hist.length, spread = Math.max(...MIC.hist) - Math.min(...MIC.hist); if (spread > .8) return;
-  let dist = ((avg - want.midi) % 12 + 12) % 12; dist = Math.min(dist, 12 - dist);
-  if (dist <= .7) { MIC.armed = false; MIC.peak = rms; MIC.hist = []; mp.bad = -1; mpAdvance(ui.kid); if (mp.i >= notes.length) micStop(); render(); }
-  else if (dist >= 1.3) { MIC.armed = false; MIC.peak = rms; MIC.hist = []; if (mp.bad !== mp.i) { mp.miss++; mp.bad = mp.i; } mp.badAt = Date.now(); render(); }
+  // a new syllable or pluck: the sound dips (like the "g" in jin-gle) or jumps louder
+  // look at the loudness in small slices, so even a short dip between words is caught
+  let lo = 9, hi = 0; for (let c0 = 0; c0 + 256 <= MIC.buf.length; c0 += 256) { let q = 0; for (let k = c0; k < c0 + 256; k++) q += MIC.buf[k] * MIC.buf[k]; q = Math.sqrt(q / 256); if (q < lo) lo = q; if (q > hi) hi = q; }
+  if (lo < Math.max(.01, MIC.noteMax * .7) || hi > MIC.prevRms * 1.8 + .01) { if (!MIC.armed) { MIC.hist = []; MIC.wrongRun = 0; } MIC.armed = true; }
+  MIC.prevRms = hi; if (!MIC.armed) MIC.noteMax = Math.max(MIC.noteMax || 0, hi);
+  const heardEl = document.getElementById('mic-heard'), hintEl = document.getElementById('mic-hint');
+  if (f < 0) { MIC.hist = []; MIC.wrongRun = 0; if (heardEl) heardEl.textContent = '…'; if (hintEl) hintEl.textContent = ''; return; }
+  const m = 69 + 12 * Math.log2(f / 440); MIC.hist.push(m); if (MIC.hist.length > 5) MIC.hist.shift();
+  const sorted = MIC.hist.slice().sort((x, y) => x - y), med = sorted[sorted.length >> 1];
+  if (heardEl) heardEl.textContent = noteName(((Math.round(med) % 12) + 12) % 12 + 60);
+  if (!want) return;
+  let off = ((med - want.midi) % 12 + 12) % 12; if (off > 6) off -= 12;   // + is too high, - is too low
+  const dist = Math.abs(off);
+  if (hintEl) hintEl.textContent = dist <= .35 ? '🎯 Right on!' : dist <= MIC_BAD ? (off > 0 ? 'a bit lower ⬇️' : 'a bit higher ⬆️') : '';
+  if (!MIC.armed || MIC.hist.length < 3) return;
+  const close = MIC.hist.slice(-3).every(v => Math.abs(v - med) < .6); if (!close) return;   // wait until the note is steady
+  if (dist <= MIC_OK) { MIC.armed = false; MIC.noteMax = MIC.prevRms; MIC.hist = []; MIC.wrongRun = 0; mp.bad = -1; mpAdvance(ui.kid); if (mp.i >= notes.length) micStop(); render(); return; }
+  if (dist >= MIC_BAD) { MIC.wrongRun = (MIC.wrongRun || 0) + 1;
+    if (MIC.wrongRun >= 8) { MIC.armed = false; MIC.noteMax = MIC.prevRms; MIC.hist = []; MIC.wrongRun = 0; if (mp.bad !== mp.i) { mp.miss++; mp.bad = mp.i; } render(); } }
+  else MIC.wrongRun = 0;
 }
 let mpTimer = null;
 function mpStop() { clearTimeout(mpTimer); mpTimer = null; if (ui.mp) ui.mp.listening = false; }
@@ -5654,7 +5663,7 @@ function mpView(kid) {
     <div class="mp-stage">
       <div class="mp-robot"><div class="mp-bot ${mp.listening ? 'sing' : ''} ${hasKeys(mp.inst) ? '' : 'mic'}">🤖${hasKeys(mp.inst) ? '' : `<span class="mp-mic">${inst.icon}</span>`}</div><div class="bubble"><b>${esc(song.name)}</b><br>
         <span id="mp-say">${done ? `🎉 You played the whole song${mp.miss ? ` with ${mp.miss} oops` : ''}! ${mp.counted ? 'Practice counted for today.' : ''}` : mp.listening ? 'Listen to me play it first…' : song.img ? `Play the note in the <b style="color:#7048e8">purple circle</b>, then tap <b>Next note</b>. Note ${i + 1} of ${len}.` : i === 0 ? `${esc(inst.tip)} Tap <b>Listen</b> to hear it, or start with the first note.` : 'Next note! You can do it.'}</span></div></div>
-      ${mp.mic ? `<div class="mic-live"><span class="mic-dot"></span>${mp.inst === 'singing' ? 'Sing' : 'Play'} <b>${cur ? noteName(cur.midi) : ''}</b> · I hear: <b id="mic-heard">…</b>${mp.bad === i ? ' · <span class="mic-bad">❌ Oops, that was a different note. Try again!</span>' : ''}</div>` : ''}
+      ${mp.mic ? `<div class="mic-live"><span class="mic-dot"></span>${mp.inst === 'singing' ? 'Sing' : 'Play'} <b>${cur ? noteName(cur.midi) : ''}</b> · I hear: <b id="mic-heard">…</b> <span id="mic-hint" class="mic-hint"></span>${mp.bad === i ? ' · <span class="mic-bad">❌ Oops, that was a different note. Try again!</span>' : ''}</div>` : ''}
       ${mp.micErr ? `<div class="fb bad">🎙️ ${esc(mp.micErr)}</div>` : ''}
       ${sheet}
       ${done || !cur ? '' : (() => { const v = mpViewOpts(kid.id, mp.inst); return `<div class="mp-next ${v.solf && v.letters ? 'two' : ''}" id="mp-next" style="--k:${NOTE_COL[cur.midi % 12]}">${v.letters || !v.solf ? noteName(cur.midi) : SOLF[cur.midi % 12]}${v.solf && v.letters ? `<small>${SOLF[cur.midi % 12]}</small>` : ''}</div>`; })()}
