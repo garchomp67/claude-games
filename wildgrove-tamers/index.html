@@ -216,7 +216,7 @@ canvas#screen:focus{outline:none}
     <div class="evgrid" id="evGrid"></div>
     <p class="dexnote" id="evPick"></p>
     <p class="dexnote" id="evTrophies"></p>
-    <p class="dexnote">🐾 outbreak · 🔴 Giant Gym Weekend · 🪙 Double Coins · 🔮 Wonder Orb Festival · 🎪 Mythical Fair · 👑 Legendary Gym Weekend · 💥🌟🌀 Max Breaks</p>
+    <p class="dexnote">🐾 outbreak · 🔴 Giant Gym Weekend · 🪙 Double Coins · 🔮 Wonder Orb Festival · 🎪 Mythical Fair · 👑 Legendary Gym Weekend · 💥🌟🌀 Max Breaks · ⛏️ Underground Festival · 🌋 Lava Land Eruption</p>
   </section>
 
   <section class="deck" id="goalsDeck" hidden>
@@ -270,7 +270,7 @@ canvas#screen:focus{outline:none}
     <div class="tchart"><table id="typeTable"><thead><tr><th>Type</th><th>Strong against</th><th>Weak against</th></tr></thead><tbody></tbody></table></div>
   </section>
 
-  <p class="help">Move with the arrow keys, <kbd>WASD</kbd>, or the pad. Tap the little map in the corner (or press <kbd>M</kbd>) to see the whole world. Follow the dirt paths through gaps in the trees to reach new areas; the minimap shows where you are. Weaken a wild creature before throwing an orb to raise your catch odds. Step into a gym's door to challenge its leader, or climb down the hole beside it to explore the caves. Step into a purple teleport hole to travel anywhere fast. Walk into a trainer with a red ! to battle for coins, then spend them at the blue-striped shops. Walk into a crystal to smash it for coins. Watch for tiny twinkles on the ground: hidden items (even Mega Stones!) are waiting to be found. Swim in lakes and ponds to find water creatures. Walk into a lava pool in Ember Hollow and its bubbles will teleport you to Lava Island. Climb Frostspire Mountain on Crystal Peak to reach a legendary at the top. Win all 9 badges to open the BOSS building in Sunny Meadow. Walk into a glowing Wonder Orb to see what pops out (they come back every day). Check the Events calendar for outbreaks, giant gyms and visiting mythicals. Look for the 30 red Dynamax Gyms, 10 gold Gigantamax Gyms, 5 purple Eternamax Gyms, 12 Master Gyms (one for each type) and the Electro Gym on Crystal Peak too: in any gym battle you can make one creature GIANT for 3 turns!</p>
+  <p class="help">Move with the arrow keys, <kbd>WASD</kbd>, or the pad. Tap the little map in the corner (or press <kbd>M</kbd>) to see the whole world. Follow the dirt paths through gaps in the trees to reach new areas; the minimap shows where you are. Weaken a wild creature before throwing an orb to raise your catch odds. Step into a gym's door to challenge its leader, or climb down the hole beside it to explore the caves. Step into a purple teleport hole to travel anywhere fast. Walk into a trainer with a red ! to battle for coins, then spend them at the blue-striped shops. Walk into a crystal to smash it for coins. Watch for tiny twinkles on the ground: hidden items (even Mega Stones!) are waiting to be found. Swim in lakes and ponds to find water creatures. Walk into a lava pool in Ember Hollow and its bubbles will teleport you to Lava Island. Climb Frostspire Mountain on Crystal Peak to reach a legendary at the top. Win all 9 badges to open the BOSS building in Sunny Meadow. Walk into a glowing Wonder Orb to see what pops out (they come back every day). Legendaries and mythicals walk around the world, the caves and Lava Island: walk into one to battle it. Check the Events calendar for outbreaks, giant gyms and visiting mythicals. Look for the 30 red Dynamax Gyms, 10 gold Gigantamax Gyms, 5 purple Eternamax Gyms, 12 Master Gyms (one for each type) and the Electro Gym on Crystal Peak too: in any gym battle you can make one creature GIANT for 3 turns!</p>
 </div>
 
 <script>/* QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license */
@@ -2350,6 +2350,7 @@ function drawMap(t) {
   drawHiddenGlints(t, x0, y0);
   drawSpecialSpots(t, x0, y0);
   if (S.layer === 'over') { drawWonder(t, x0, y0); drawFair(t, x0, y0); }
+  drawRoamers(t, x0, y0);
   if (S.party.length) { drawPlayer(t);
     if (tile(S.px, S.py) === 'w') { const X = S.px*TS, Y = S.py*TS; ctx.fillStyle = inCave() ? '#2b5579' : '#4a90c2'; ctx.fillRect(X + 3, Y + 20, 26, 12);
       ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5; const r = 6 + (t/120 % 8); ctx.beginPath(); ctx.ellipse(X + 16, Y + 22, r + 6, r/2.5 + 1, 0, 0, Math.PI*2); ctx.stroke(); } }
@@ -2485,6 +2486,7 @@ function eventFor(date) {
     if (k === 'mythic') sp = EVENT_MYTHS[(week*7) % EVENT_MYTHS.length]; if (k === 'outbreak') sp = OUTBREAK_POOL[(week*5) % OUTBREAK_POOL.length]; }
   else if (dow === 3) k = 'coins';
   else if (dow === 2) k = ['dmaxbreak', 'gmaxbreak', 'emaxbreak'][week % 3];   // Tuesdays: a Max Break
+  else if (dow === 4) k = week % 2 ? 'caveparty' : 'lavaparty';   // Thursdays: underground or Lava Land
   else { k = 'outbreak'; sp = OUTBREAK_POOL[dayNo % OUTBREAK_POOL.length]; }
   const weekend = dow === 5 || dow === 6 || dow === 0;
   const info = {
@@ -2496,6 +2498,8 @@ function eventFor(date) {
     dmaxbreak: {icon: '💥', n: 'Dynamax Break', d: 'Every gym turns into a Dynamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!'},
     gmaxbreak: {icon: '🌟', n: 'Gigantamax Break', d: 'Every gym turns into a Gigantamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!'},
     emaxbreak: {icon: '🌀', n: 'Eternamax Break', d: 'Every gym turns into an Eternamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!'},
+    caveparty: {icon: '⛏️', n: 'Underground Festival', d: 'Lots of legendaries and mythicals walk around the Underground Caves, rare cave creatures are everywhere, and crystals give double coins!'},
+    lavaparty: {icon: '🌋', n: 'Lava Land Eruption', d: 'Lava Island erupts! Lots of legendaries and mythicals walk around it, rare lava creatures are everywhere, and Magmaroth rises 10 times as often!'},
     wonder: {icon: '🔮', n: 'Wonder Orb Festival', d: 'Wonder Orbs come back every hour instead of every day!'}
   }[k];
   return {k, sp, weekend, week, ...info};
@@ -2567,6 +2571,53 @@ async function fairTrophy(sp) {
   await say(`The Fair Boss gave you the ${SP[sp].n} Trophy! 🏆`, 1800);
   const left = fairMyths(ev).filter(k => !S.fair[ev.week].includes(k)).length;
   await say(left ? `${left} more mythicals are waiting at the fair.` : 'You won every trophy at this fair! Come back for the next one!', 1500);
+}
+
+/* Roaming legendaries and mythicals: you can see them walking around. Different ones every day. */
+const ROAM_POOL = () => Object.keys(SP).filter(k => SP[k].legend && !SP[k].teamOnly && !SP[k].gymOnly && !SP[k].megaOf);
+const ROAM_STOP = new Set('wlaPMDHUQSYEOANLZcVmBKT#rN'.split(''));
+let roamers = [], roamKey = '', roamTick = 0;
+function setupRoamers() {
+  const now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5), ek = eventToday().k, key = day + S.layer + ek;
+  if (key === roamKey) return; roamKey = key; roamers = [];
+  const M = curMap(), H = M.length, W = M[0].length, R = mulberry32(day*31 + S.layer.length*977), pool = ROAM_POOL();
+  const n = S.layer === 'over' ? 6 : S.layer === 'cave' ? (ek === 'caveparty' ? 10 : 3) : S.layer === 'island' ? (ek === 'lavaparty' ? 10 : 3) : 2;
+  const done = (S.roam && S.roam.day === day) ? S.roam.done : [];
+  for (let i = 0, tries = 0; roamers.length < n && tries < 5000; tries++) {
+    const x = 2 + Math.floor(R()*(W - 4)), y = 2 + Math.floor(R()*(H - 4));
+    if (!M[y] || ROAM_STOP.has(M[y][x]) || WALK_BLOCK.includes(M[y][x]) || (Math.abs(x - S.px) + Math.abs(y - S.py) < 6)) continue;
+    const id = S.layer + i, sp = pool[(day*7 + S.layer.length*3 + i*5) % pool.length]; i++;
+    if (!done.includes(id)) roamers.push({id, sp, x, y, face: 1});
+  }
+}
+function roamerAt(x, y) { return roamers.find(r => r.x === x && r.y === y); }
+function meetRoamer(r) {
+  const now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+  if (!S.roam || S.roam.day !== day) S.roam = {day, done: []};
+  S.roam.done.push(r.id); roamers = roamers.filter(o => o !== r); save();
+  startBattle(makeMon(r.sp, teamLv() + 20), `The ${SP[r.sp].mythic ? 'mythical' : 'legendary'} ${SP[r.sp].n} was walking around... it wants to battle!`);
+}
+function drawRoamers(t, x0, y0) {
+  if (S.layer === 'mountain') return;
+  setupRoamers();
+  const M = curMap();
+  if (S.mode === 'map' && t - roamTick > 700) {   // each one takes a step now and then
+    roamTick = t;
+    for (const r of roamers) {
+      if (Math.random() < 0.4) continue;
+      const [dx, dy] = [[1,0],[-1,0],[0,1],[0,-1]][Math.floor(Math.random()*4)], nx = r.x + dx, ny = r.y + dy, ch = M[ny] && M[ny][nx];
+      if (!ch || ROAM_STOP.has(ch) || WALK_BLOCK.includes(ch) || roamerAt(nx, ny)) continue;
+      if (nx === S.px && ny === S.py) { meetRoamer(r); return; }
+      r.x = nx; r.y = ny; if (dx) r.face = dx;
+    }
+  }
+  for (const r of roamers) {
+    if (r.x < x0 - 1 || r.x > x0 + VW + 1 || r.y < y0 - 1 || r.y > y0 + VH + 1) continue;
+    const X = r.x*TS + 16, Y = r.y*TS + 14 + Math.abs(Math.sin(t/180 + r.x))*-2;
+    const g = ctx.createRadialGradient(X, Y, 2, X, Y, 22), c = SP[r.sp].mythic ? '255,122,217' : '255,211,90';
+    g.addColorStop(0, `rgba(${c},.55)`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, 22, 0, Math.PI*2); ctx.fill();
+    drawMon(ctx, r.sp, X, Y, 9, r.face, t);
+  }
 }
 let calMonth = null;
 function renderEvents() {
@@ -3051,6 +3102,7 @@ function tryMove(d) {
   S.px = nx; S.py = ny; moving = true; setTimeout(() => moving = false, 140);
   { const h = hiddenAt(nx, ny); if (h) { pickHidden(h); save(); return; } }
   { const w = wonderAt(nx, ny); if (w) { popWonder(w); return; } }
+  { const r = roamerAt(nx, ny); if (r && S.layer !== 'mountain') { meetRoamer(r); return; } }
   { const f = fairAt(nx, ny); if (f) { save(); startBattle(makeMon(f, teamLv() + 10), `The mythical ${SP[f].n} jumped out at the fair! Catch it to win a trophy!`).then(() => { if (B) B.fair = f; }); return; } }
   { const o = specialAt(nx, ny); if (o) { save(); const m = makeMon(o.sp, SP[o.sp].mythic ? MYTHIC_LV : LEGEND_LV);
       startBattle(m, o.kind === 'legend' ? `On a glowing altar, the legendary ${SP[o.sp].n} awoke!` : `Something shimmered... the mythical ${SP[o.sp].n} appeared!`); return; } }
@@ -3125,6 +3177,7 @@ function smashCrystal(x, y) {
   const key = crystalKey(x, y); brokenSet.add(key); S.broken = [...brokenSet];
   const rich = inCave() || zoneAt(x, y).biome === 'crystal';
   const big = isGold(x, y), coins = (rich ? 15 : 8) + Math.floor(Math.random()*(rich ? 26 : 16)) + (big ? 90 : 0);
+  if (eventToday().k === 'caveparty' && S.layer === 'cave') S.coins += coins;   // Underground Festival: double
   S.coins += coins; S.smashed = (S.smashed || 0) + 1;
   const mega = Math.random() < 1/1000 ? CRYSTAL_STONES[Math.floor(Math.random()*CRYSTAL_STONES.length)] : null;   // rare: about 1 crystal in 1,000
   if (mega) giveStone(mega);
@@ -3162,11 +3215,15 @@ function waterPool(x, y) {
   return {min: z.min + 1, max: z.max + 2, list: hard ? [...WATER_BASIC, ...fam(0.82), ...fam(0.95)] : [...WATER_BASIC, ...fam(0.82)], rare: hard ? [...WATER_MORE, ...fam(1.07)] : [...WATER_MORE.slice(0, 3), ...fam(0.95)]};
 }
 function encounter(x, y, ch) {
-  if (ch === 'm' && !S.caught.includes('magmaroth') && Math.random() < 0.01) {
+  if (ch === 'm' && !S.caught.includes('magmaroth') && Math.random() < (eventToday().k === 'lavaparty' ? 0.1 : 0.01)) {
     startBattle(makeMon('magmaroth', LEGEND_LV), 'The whole crater rumbles... the legendary Magmaroth rose out of the magma!'); if (B) B.lava = true; return;
   }
   const pool = ch === 'm' ? MAGMA_ZONE : ch === 'a' ? LAVA_ZONE : ch === 'w' ? waterPool(x, y) : zoneAt(x, y);
-  const list = pool.rare && Math.random() < 0.12 ? pool.rare : pool.list;
+  const ek = eventToday().k, boost = (ek === 'caveparty' && S.layer === 'cave') || (ek === 'lavaparty' && S.layer === 'island');
+  // now and then a legendary or mythical hides in the grass, underground or on Lava Island
+  if (Math.random() < (boost ? 0.04 : 0.01)) { const pool = ROAM_POOL(), k = pool[Math.floor(Math.random()*pool.length)];
+    startBattle(makeMon(k, teamLv() + 20), `Whoa! The ${SP[k].mythic ? 'mythical' : 'legendary'} ${SP[k].n} was hiding here!`); return; }
+  const list = pool.rare && Math.random() < (boost ? 0.5 : 0.12) ? pool.rare : pool.list;
   const evo = eventToday();
   const sp = (evo.k === 'outbreak' && ch !== 'm' && ch !== 'a' && Math.random() < 0.5) ? evo.sp : list[Math.floor(Math.random()*list.length)];
   const lv = pool.min + Math.floor(Math.random()*(pool.max - pool.min + 1));
@@ -3963,6 +4020,13 @@ I18N.hant.exact["Every gym turns into a Gigantamax gym, some with different crea
 I18N.hant.exact["Every gym turns into an Eternamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!"] = "每座道館都變成無極巨化道館，有些還換了不同的怪獸！有些商店和泉水也變成道館，裡面有可以抓的野生巨大怪獸！"; I18N.hans.exact["Every gym turns into an Eternamax gym, some with different creatures! Some shops and springs turn into gyms too, with wild GIANT creatures to catch!"] = "每座道馆都变成无极巨化道馆，有些还换了不同的怪兽！有些商店和泉水也变成道馆，里面有可以抓的野生巨大怪兽！";
 TPL_SRC.unshift("^This (shop|spring) turned into a (Dynamax|Gigantamax|Eternamax) gym today! A wild GIANT (.+) appeared!$"); I18N.hant.tpl.unshift("這裡今天變成了道館！野生的巨大 $3 出現了！"); I18N.hans.tpl.unshift("这里今天变成了道馆！野生的巨大 $3 出现了！");
 TPL_SRC.unshift("^(Dynamax|Gigantamax|Eternamax) Break! Every creature here is (\\w+)(, and the leader brought different creatures today)?!$"); I18N.hant.tpl.unshift("突破日！這裡的每隻怪獸都變巨大了！"); I18N.hans.tpl.unshift("突破日！这里的每只怪兽都变巨大了！");
+I18N.hant.exact["Underground Festival"] = "地下慶典"; I18N.hans.exact["Underground Festival"] = "地下庆典";
+I18N.hant.exact["Lava Land Eruption"] = "熔岩島大爆發"; I18N.hans.exact["Lava Land Eruption"] = "熔岩岛大爆发";
+I18N.hant.exact["Lots of legendaries and mythicals walk around the Underground Caves, rare cave creatures are everywhere, and crystals give double coins!"] = "很多傳說和幻之怪獸在地下洞窟走來走去，到處都是稀有的洞窟怪獸，敲水晶還能得到雙倍金幣！"; I18N.hans.exact["Lots of legendaries and mythicals walk around the Underground Caves, rare cave creatures are everywhere, and crystals give double coins!"] = "很多传说和幻之怪兽在地下洞窟走来走去，到处都是稀有的洞窟怪兽，敲水晶还能得到双倍金币！";
+I18N.hant.exact["Lava Island erupts! Lots of legendaries and mythicals walk around it, rare lava creatures are everywhere, and Magmaroth rises 10 times as often!"] = "熔岩島爆發了！很多傳說和幻之怪獸在島上走來走去，到處都是稀有的熔岩怪獸，熔岩巨獸出現的機會變成 10 倍！"; I18N.hans.exact["Lava Island erupts! Lots of legendaries and mythicals walk around it, rare lava creatures are everywhere, and Magmaroth rises 10 times as often!"] = "熔岩岛爆发了！很多传说和幻之怪兽在岛上走来走去，到处都是稀有的熔岩怪兽，熔岩巨兽出现的机会变成 10 倍！";
+I18N.hant.exact["\ud83d\udc3e outbreak \u00b7 \ud83d\udd34 Giant Gym Weekend \u00b7 \ud83e\ude99 Double Coins \u00b7 \ud83d\udd2e Wonder Orb Festival \u00b7 \ud83c\udfaa Mythical Fair \u00b7 \ud83d\udc51 Legendary Gym Weekend \u00b7 \ud83d\udca5\ud83c\udf1f\ud83c\udf00 Max Breaks \u00b7 \u26cf\ufe0f Underground Festival \u00b7 \ud83c\udf0b Lava Land Eruption"] = "🐾 大量出現 · 🔴 巨大道館週末 · 🪙 雙倍金幣 · 🔮 奇蹟光球祭 · 🎪 幻之怪獸園遊會 · 👑 傳說道館週末 · 💥🌟🌀 突破日 · ⛏️ 地下慶典 · 🌋 熔岩島大爆發"; I18N.hans.exact["\ud83d\udc3e outbreak \u00b7 \ud83d\udd34 Giant Gym Weekend \u00b7 \ud83e\ude99 Double Coins \u00b7 \ud83d\udd2e Wonder Orb Festival \u00b7 \ud83c\udfaa Mythical Fair \u00b7 \ud83d\udc51 Legendary Gym Weekend \u00b7 \ud83d\udca5\ud83c\udf1f\ud83c\udf00 Max Breaks \u00b7 \u26cf\ufe0f Underground Festival \u00b7 \ud83c\udf0b Lava Land Eruption"] = "🐾 大量出现 · 🔴 巨大道馆周末 · 🪙 双倍金币 · 🔮 奇迹光球祭 · 🎪 幻之怪兽园游会 · 👑 传说道馆周末 · 💥🌟🌀 突破日 · ⛏️ 地下庆典 · 🌋 熔岩岛大爆发";
+TPL_SRC.unshift("^The (legendary|mythical) (.+) was walking around\\.\\.\\. it wants to battle!$"); I18N.hant.tpl.unshift("$2 正在到處走……牠想要對戰！"); I18N.hans.tpl.unshift("$2 正在到处走……牠想要对战！");
+TPL_SRC.unshift("^Whoa! The (legendary|mythical) (.+) was hiding here!$"); I18N.hant.tpl.unshift("哇！$2 躲在這裡！"); I18N.hans.tpl.unshift("哇！$2 躲在这里！");
 const TPL_RE = TPL_SRC.map(s => new RegExp(s));
 const TR_CACHE = {hant: new Map(), hans: new Map()};
 const NAME_MAP = {hant: null, hans: null};
