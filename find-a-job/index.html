@@ -144,13 +144,15 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 /* ---------- jobs ---------- */
 const JOBS = {
   farmer: { e: '🧑‍🌾', n: 'Farmer', blurb: 'Build a farm, grow crops and raise chickens.', main: 'barn' },
-  teacher: { e: '🧑‍🏫', n: 'Teacher', blurb: 'Build a school and teach a bunch of kids.', main: 'school' },
+  teacher: { e: '🧑‍🏫', n: 'Teacher', blurb: 'Build a school and teach kids math, spelling, science or music.', main: 'school' },
   chef: { e: '🧑‍🍳', n: 'Chef', blurb: 'Build a restaurant, grow tomatoes and cook for hungry customers.', main: 'restaurant' },
   doctor: { e: '🧑‍⚕️', n: 'Doctor', blurb: 'Build a hospital, grow healing herbs and make sick people better.', main: 'hospital' },
   police: { e: '👮', n: 'Police', blurb: 'Build a police station and find the things people lost.', main: 'station' },
   firefighter: { e: '🧑‍🚒', n: 'Firefighter', blurb: 'Build a fire station and put out fires with water.', main: 'firehouse' },
   trader: { e: '🧑‍💻', n: 'Stock trader', blurb: 'Build a trading office. Buy shares when prices are low, sell when they go up.', main: 'office' },
   president: { e: '🤵', n: 'President', blurb: 'Build a town hall and build what your people ask for.', main: 'townhall' },
+  judge: { e: '👩‍⚖️', n: 'Judge', blurb: 'Build a courthouse, listen to both sides and decide what is fair.', main: 'court' },
+  lawyer: { e: '👨‍💼', n: 'Lawyer', blurb: 'Build a law office and find the proof your clients need.', main: 'lawoffice' },
   banker: { e: '🧑‍💼', n: 'Banker', blurb: 'Build a bank, help customers count money and keep coins in the vault.', main: 'bank' }
 };
 const BUILD = {
@@ -180,6 +182,10 @@ const BUILD = {
   library: { job: 'president', e: '📚', n: 'Library', w: 2, h: 2, wood: 6, brick: 3, needs: 'townhall', color: '#f1e1c6', roof: '#8e5b3a', wish: true, d: 'A place to read books.' },
   fountain: { job: 'president', e: '⛲', n: 'Fountain', w: 2, h: 2, wood: 2, brick: 5, needs: 'townhall', color: '#d8eefc', roof: '#7fb8e0', wish: true, d: 'A pretty fountain for the town.' },
   pool: { job: 'president', e: '🏊', n: 'Swimming pool', w: 2, h: 2, wood: 4, brick: 6, needs: 'townhall', color: '#bfe6ff', roof: '#3b8fe0', wish: true, d: 'Splash! Perfect for summer.' },
+  court: { job: 'judge', e: '⚖️', n: 'Courthouse', w: 4, h: 3, wood: 12, brick: 10, color: '#efe9dc', roof: '#6d5b45', d: 'Your courthouse! People bring their problems here.' },
+  jury: { job: 'judge', e: '🪑', n: 'Court bench', w: 1, h: 1, wood: 3, brick: 0, needs: 'court', seat: true, d: 'Each bench brings one more case to decide.' },
+  lawoffice: { job: 'lawyer', e: '📜', n: 'Law office', w: 4, h: 3, wood: 10, brick: 8, color: '#eae3f5', roof: '#5b3f8c', d: 'Your law office! Clients come here for help.' },
+  lawdesk: { job: 'lawyer', e: '🗃️', n: 'Client chair', w: 1, h: 1, wood: 3, brick: 0, needs: 'lawoffice', seat: true, d: 'Each chair brings one more client who needs proof.' },
   playground: { job: 'teacher', e: '🛝', n: 'Playground', w: 2, h: 2, wood: 6, brick: 3, needs: 'school', color: '#7fd0ff', roof: '#3b8fe0', d: 'Happy kids! Teaching pays 1 extra coin.' }
 };
 const GROW = 2 * MIN, EGG = 3 * MIN, TREE_BACK = 4 * MIN, KID_BACK = 1 * MIN;
@@ -187,8 +193,32 @@ const CROP = { corn: '🌽', tomato: '🍅', herb: '🌿' }, VAULT = 2 * MIN;
 const LOST = [{ e: '🐶', n: 'dog' }, { e: '🐱', n: 'cat' }, { e: '🎈', n: 'balloon' }, { e: '🔑', n: 'keys' }, { e: '👛', n: 'purse' }, { e: '🧸', n: 'teddy bear' }];
 const FIRE_EVERY = MIN, FIRE_BURN = 3 * MIN;
 const STOCKS = [{ id: 'apple', e: '🍎', n: 'Apple Farm' }, { id: 'rocket', e: '🚀', n: 'Rocket Co' }, { id: 'pizza', e: '🍕', n: 'Pizza Inc' }, { id: 'robot', e: '🤖', n: 'Robot Toys' }];
+const EVIDENCE = [{ e: '📷', n: 'photo' }, { e: '📄', n: 'letter' }, { e: '👣', n: 'footprints' }, { e: '🧾', n: 'receipt' }, { e: '🔍', n: 'clue' }];
+const LAW_CASE = ['"People say I broke the window, but I did not! Please find the proof."', '"Someone says I took their bike. I need proof that it is mine!"', '"They say I was late, but I was on time! Help me prove it."'];
+const CASES = [
+  (a, b) => ({ q: `${a} and ${b} both say the ball ⚽ is theirs. The ball has the name "${b}" written on it.`, ask: 'Whose ball is it?', opts: [a, b], ans: b }),
+  (a, b) => ({ q: `Someone ate the last cookie 🍪. ${a} has cookie crumbs on their shirt. ${b} was outside playing the whole time.`, ask: 'Who ate the cookie?', opts: [a, b], ans: a }),
+  (a, b) => ({ q: `${a} says ${b} broke the vase 🏺 at home. But ${b} was at school all day.`, ask: 'Who is telling the truth?', opts: [a, b], ans: b }),
+  (a, b) => ({ q: `The flower garden 🌻 got stepped on. The footprints are small, like a kid's shoes. ${a} is a grown-up and ${b} is a kid.`, ask: 'Who stepped on the garden?', opts: [a, b], ans: b }),
+  (a, b) => ({ q: `${a} has been on the only swing for 20 minutes. ${b} just got to the park and wants a turn.`, ask: 'Who should swing now?', opts: [a, b], ans: b }),
+  (a, b) => ({ q: `${a} and ${b} both want the last slice of pizza 🍕. ${a} already had 3 slices. ${b} has not had any.`, ask: 'Who should get the last slice?', opts: [a, b], ans: b })
+];
+const SUBJECTS = { math: '➗ Math', spelling: '🔤 Spelling', science: '🔬 Science', music: '🎵 Music' };
+const WORDS = ['cat', 'dog', 'house', 'apple', 'friend', 'school', 'because', 'little', 'purple', 'water', 'happy', 'yellow', 'garden', 'rabbit', 'pencil', 'monkey', 'turtle', 'orange'];
+const SCIENCE = [
+  ['What do plants need to grow?', 'Sun and water', 'Candy', 'Shoes'], ['Which animal lives in water?', 'Fish', 'Cat', 'Horse'], ['What is ice made of?', 'Water', 'Sand', 'Paper'],
+  ['Which one is a planet?', 'Mars', 'The Moon', 'A cloud'], ['What do bees make?', 'Honey', 'Milk', 'Wool'], ['Which sense uses your nose?', 'Smell', 'Sight', 'Hearing'],
+  ['What is the Sun?', 'A star', 'A planet', 'A moon'], ['What does a caterpillar turn into?', 'A butterfly', 'A bird', 'A frog'], ['Which is a living thing?', 'A tree', 'A rock', 'A chair'],
+  ['What pulls things down to the ground?', 'Gravity', 'Wind', 'Light']];
+const MUSIC = [
+  ['Which one is an instrument?', 'Drum', 'Spoon', 'Pillow'], ['How many strings does a violin have?', '4', '10', '1'], ['Which instrument has black and white keys?', 'Piano', 'Guitar', 'Trumpet'],
+  ['Which one do you blow into?', 'Flute', 'Drum', 'Piano'], ['What comes after do, re…?', 'Mi', 'Fa', 'La'], ['Which is the loudest?', 'A drum', 'A whisper', 'A feather'],
+  ['How many notes are in do re mi fa so la ti?', '7', '3', '12'], ['Which instrument do you strum?', 'Guitar', 'Flute', 'Drum']];
+function misspell(w) { const out = new Set(); const i = rnd(1, w.length - 2);
+  out.add(w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2)); out.add(w.slice(0, i) + w.slice(i + 1)); out.add(w.slice(0, i) + w[i] + w.slice(i)); out.add(w.replace(/[aeiou]/, c => 'aeiou'[('aeiou'.indexOf(c) + 1) % 5]));
+  out.delete(w); return [...out].slice(0, 2); }
 const WISHES = ['park', 'library', 'fountain', 'pool'];
-const PEOPLE_E = { trader: ['🧑'], president: ['🧑', '👩', '👴', '👧', '👨'], police: ['🧑', '👩', '👦', '👵'], teacher: ['🧒', '👧', '👦'], chef: ['🧑', '👩', '👨', '👵'], doctor: ['🤒', '🤧', '🤕'], banker: ['🧔', '👵', '👩', '👴'] };
+const PEOPLE_E = { judge: ['🧑', '👩', '👦', '👧'], lawyer: ['🧑', '👩', '👴', '👵'], trader: ['🧑'], president: ['🧑', '👩', '👴', '👧', '👨'], police: ['🧑', '👩', '👦', '👵'], teacher: ['🧒', '👧', '👦'], chef: ['🧑', '👩', '👨', '👵'], doctor: ['🤒', '🤧', '🤕'], banker: ['🧔', '👵', '👩', '👴'] };
 const DISHES = [{ e: '🥗', n: 'salad', need: 1 }, { e: '🍝', n: 'pasta', need: 2 }, { e: '🍕', n: 'pizza', need: 3 }];
 const SICK = { '🤒': { n: 'a fever', cure: '💊 Medicine' }, '🤧': { n: 'the sniffles', cure: '🧻 Tissues' }, '🤕': { n: 'a bumped head', cure: '🩹 Bandage' } };
 const KID_E = ['🧒', '👧', '👦'], KID_N = ['Mia', 'Leo', 'Ava', 'Max', 'Zoe', 'Sam', 'Lily', 'Ben', 'Ruby', 'Finn', 'Nora', 'Jack', 'Ivy', 'Theo', 'Ella', 'Omar'];
@@ -265,6 +295,7 @@ document.querySelectorAll('[data-dir]').forEach(b => {
 });
 $('actbtn').addEventListener('click', () => act());
 $('buildbtn').addEventListener('click', () => openBuild());
+$('goal').addEventListener('click', e => { const k = e.target.closest('[data-subject]')?.dataset.subject; if (k) { G.subject = k; save(); ui(); toast('You are now a ' + SUBJECTS[k].slice(3).toLowerCase() + ' teacher! ' + SUBJECTS[k].slice(0, 2)); } });
 
 function move(dt) {
   let dx = keys.right - keys.left, dy = keys.down - keys.up;
@@ -308,7 +339,7 @@ function nearby() {
     }
   }
   if (SAVE.job === 'firefighter') for (let y = py - 1; y <= py + 1; y++) for (let x = px - 1; x <= px + 1; x++) if (G.ground[y] && G.ground[y][x] === 1) consider(Math.hypot(x + .5 - G.px, y + .5 - G.py) + .2, { kind: 'fill', say: 'Fill up with pond water 💧' });
-  const verb = { president: k => 'Talk to ' + k.name + ' ' + BUILD[k.want].e, trader: k => '', police: k => (G.s.carry && G.s.carry.pid === k.id ? 'Give back the ' + k.lost : 'Talk to ' + k.name), firefighter: k => '', teacher: k => 'Teach ' + k.name + ' ' + '⭐'.repeat(k.stars), chef: k => 'Serve ' + k.name + ' ' + DISHES[k.order || 0].e, doctor: k => 'Help ' + k.name + ' ' + k.e, banker: k => 'Help ' + k.name + ' 💵' }[SAVE.job];
+  const verb = { judge: k => 'Hear ' + k.name + "'s case ⚖️", lawyer: k => (G.s.carry && G.s.carry.pid === k.id ? 'Show the ' + k.lost + ' to ' + k.name : 'Talk to ' + k.name), president: k => 'Talk to ' + k.name + ' ' + BUILD[k.want].e, trader: k => '', police: k => (G.s.carry && G.s.carry.pid === k.id ? 'Give back the ' + k.lost : 'Talk to ' + k.name), firefighter: k => '', teacher: k => 'Teach ' + k.name + ' ' + '⭐'.repeat(k.stars), chef: k => 'Serve ' + k.name + ' ' + DISHES[k.order || 0].e, doctor: k => 'Help ' + k.name + ' ' + k.e, banker: k => 'Help ' + k.name + ' 💵' }[SAVE.job];
   G.kids.forEach(k => { if (!k.away) consider(Math.hypot(k.x - G.px, k.y - G.py) - .3, { kind: 'kid', k, say: verb(k) }); });
   return bd < 1.6 ? best : null;
 }
@@ -391,8 +422,10 @@ function freshPerson(k) {
   const list = PEOPLE_E[SAVE.job];
   Object.assign(k, { name: KID_N.find(n => !used.includes(n)) || 'Pat', e: list[rnd(0, list.length - 1)], stars: 0, away: 0, order: rnd(0, 2), x: m.x + 2, y: m.y + 3.6, tx: 0 });
   if (SAVE.job === 'president') k.want = WISHES[rnd(0, WISHES.length - 1)];
-  if (SAVE.job === 'police') {
-    const item = LOST[rnd(0, LOST.length - 1)]; k.lost = item.n;
+  if (SAVE.job === 'judge') k.case = rnd(0, CASES.length - 1);
+  if (SAVE.job === 'lawyer') k.plea = rnd(0, LAW_CASE.length - 1);
+  if (SAVE.job === 'police' || SAVE.job === 'lawyer') {
+    const pool = SAVE.job === 'lawyer' ? EVIDENCE : LOST, item = pool[rnd(0, pool.length - 1)]; k.lost = item.n;
     for (let t = 0; t < 200; t++) {
       const a = Math.random() * 6.3, r = 8 + Math.random() * 14, x = Math.round(m.x + 2 + Math.cos(a) * r), y = Math.round(m.y + 1 + Math.sin(a) * r);
       if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1 || G.ground[y][x] !== 0 || thing(x, y) || bAt(x, y)) continue;
@@ -411,11 +444,21 @@ function openTeach(k) {
     if (hasB(k.want)) { s.coins += 5; s.served++; k.away = Date.now() + KID_BACK; toast(k.name + ': "Thank you for the ' + b.n.toLowerCase() + ' ' + b.e + '! I love our town!" +5 coins'); save(); ui(); return; }
     toast(k.name + ': "Please build a ' + b.n.toLowerCase() + ' ' + b.e + ' for our town!" Press Build to make one.'); return;
   }
-  if (job === 'police') {
-    if (s.carry && s.carry.pid === k.id) { toast('You gave ' + k.name + ' their ' + k.lost + ' back! 😊 +4 coins'); s.carry = null; s.coins += 4; s.served++; k.away = Date.now() + KID_BACK; save(); ui(); return; }
+  if (job === 'judge') {
+    const names = KID_N.filter(n => n !== k.name), other = names[(k.name.length * 7 + k.case) % names.length];
+    const c = CASES[k.case || 0](k.name, other);
+    teachMode = 'cure'; teachAns = c.ans;
+    $('teach-title').textContent = '⚖️ Court case'; $('teach-sub').textContent = c.q; $('teach-q').textContent = c.ask;
+    $('teach-q').style.fontSize = '1.4rem';
+    $('teach-opts').innerHTML = c.opts.map(v => `<button class="btn" type="button" data-ans="${v}">${v}</button>`).join('');
+    $('teach').hidden = false; return;
+  }
+  if (job === 'police' || job === 'lawyer') {
+    if (s.carry && s.carry.pid === k.id) { toast(job === 'lawyer' ? 'Your proof shows ' + k.name + ' was right! You won the case! 🎉 +5 coins' : 'You gave ' + k.name + ' their ' + k.lost + ' back! 😊 +4 coins'); s.carry = null; s.coins += job === 'lawyer' ? 5 : 4; s.served++; k.away = Date.now() + KID_BACK; save(); ui(); return; }
     let where = '';
     for (const key in G.things) { const th = G.things[key]; if (th.k === 'lost' && th.pid === k.id) { const [x, y] = key.split(',').map(Number), dx = x - k.x, dy = y - k.y; where = (Math.abs(dy) > 3 ? (dy < 0 ? 'up' : 'down') : '') + (Math.abs(dx) > 3 ? (Math.abs(dy) > 3 ? ' and ' : '') + (dx < 0 ? 'left' : 'right') : ''); } }
     if (!where && !(s.carry && s.carry.pid === k.id)) { freshPerson(k); }
+    if (job === 'lawyer') { toast(k.name + ': ' + LAW_CASE[k.plea || 0] + ' Look for the ' + k.lost + ', ' + (where || 'somewhere close') + ' from here. Look for it on the little map too.'); return; }
     toast(k.name + ': "I lost my ' + k.lost + '! I think it went ' + (where || 'somewhere close') + ' from here." Look for it on the little map too.'); return;
   }
   if (job === 'chef') {
@@ -431,6 +474,18 @@ function openTeach(k) {
     $('teach-sub').textContent = 'What does ' + k.name + ' need to feel better?';
     $('teach-q').textContent = k.e;
     $('teach-opts').innerHTML = Object.values(SICK).map(x => x.cure).sort(() => Math.random() - .5).map(v => `<button class="btn" type="button" data-ans="${v}" style="font-size:1rem">${v}</button>`).join('');
+    $('teach').hidden = false; return;
+  }
+  const subj = G.subject || 'math';
+  if (job === 'teacher' && subj !== 'math') {
+    let q, right, wrong;
+    if (subj === 'spelling') { right = WORDS[rnd(0, WORDS.length - 1)]; wrong = misspell(right); q = 'Which word is spelled right?'; }
+    else { const bank = subj === 'science' ? SCIENCE : MUSIC, row = bank[rnd(0, bank.length - 1)]; q = row[0]; right = row[1]; wrong = row.slice(2); }
+    teachMode = 'cure'; teachAns = right;
+    $('teach-title').textContent = k.e + ' ' + k.name + ' needs help with ' + SUBJECTS[subj].slice(3).toLowerCase() + '!';
+    $('teach-sub').textContent = 'Tap the right answer to teach ' + k.name + '. ' + '⭐'.repeat(k.stars) + '☆'.repeat(3 - k.stars);
+    $('teach-q').textContent = q; $('teach-q').style.fontSize = '1.4rem';
+    $('teach-opts').innerHTML = [right, ...wrong].sort(() => Math.random() - .5).map(v => `<button class="btn" type="button" data-ans="${v}" style="font-size:1.05rem">${v}</button>`).join('');
     $('teach').hidden = false; return;
   }
   let a, b, q;
@@ -453,8 +508,10 @@ function openTeach(k) {
 $('teach-opts').addEventListener('click', e => {
   const v = e.target.closest('[data-ans]')?.dataset.ans; if (v == null || !teachKid) return;
   const k = teachKid;
-  if (teachMode === 'cure' ? v !== teachAns : +v !== teachAns) { toast('Hmm, not quite. Try again!'); e.target.closest('button').disabled = true; return; }
+  if (teachMode === 'cure' ? v !== teachAns : +v !== teachAns) { toast(SAVE.job === 'judge' ? 'Hmm, read the clues again!' : 'Hmm, not quite. Try again!'); e.target.closest('button').disabled = true; return; }
   $('teach').hidden = true;
+  $('teach-q').style.fontSize = '';
+  if (SAVE.job === 'judge') { G.s.coins += 5; G.s.served++; k.away = Date.now() + KID_BACK; toast('Fair decision, Judge! 👏 +5 coins'); save(); ui(); return; }
   if (SAVE.job === 'doctor') { G.s.herb--; G.s.coins += 4; G.s.served++; k.away = Date.now() + KID_BACK; toast(k.name + ' feels much better! 😊 +4 coins'); save(); ui(); return; }
   if (SAVE.job === 'banker') { G.s.coins += 3; G.s.served++; k.away = Date.now() + KID_BACK; toast('Right! ' + k.name + ' says thank you. +3 coins'); save(); ui(); return; }
   k.stars++; const pay = 2 + (hasB('playground') ? 1 : 0); G.s.coins += pay; G.s.taught++;
@@ -582,7 +639,8 @@ function draw() {
     if (SAVE.job === 'teacher' && k.stars) emoji('⭐'.repeat(k.stars), sx, sy - 22, 10);
     if (SAVE.job === 'chef') emoji(DISHES[k.order || 0].e, sx + 16, sy - 18, 16);
     if (SAVE.job === 'banker') emoji('💵', sx + 16, sy - 18, 16);
-    if (SAVE.job === 'police') emoji('❓', sx + 16, sy - 18, 14);
+    if (SAVE.job === 'police' || SAVE.job === 'lawyer') emoji('❓', sx + 16, sy - 18, 14);
+    if (SAVE.job === 'judge') emoji('⚖️', sx + 16, sy - 18, 14);
     if (SAVE.job === 'president' && k.want) emoji(hasB(k.want) ? '😊' : BUILD[k.want].e, sx + 16, sy - 18, 16); });
   // player
   const sx = G.px * T - camX, sy = G.py * T - camY;
@@ -616,6 +674,8 @@ function ui() {
   if (job === 'doctor') pills.push(['🌿', 'Herbs', s.herb || 0], ['😊', 'Patients helped', s.served || 0]);
   if (job === 'trader') { stocksInit(); pills.push(['📊', 'Shares', STOCKS.reduce((a, x) => a + G.stocks[x.id].own, 0)]); }
   if (job === 'president') pills.push(['😊', 'Happy people', s.served || 0]);
+  if (job === 'judge') pills.push(['⚖️', 'Cases decided', s.served || 0]);
+  if (job === 'lawyer') pills.push(['🏆', 'Cases won', s.served || 0], ['🤲', 'Carrying', s.carry ? s.carry.e : '–']);
   if (job === 'police') pills.push(['😊', 'People helped', s.served || 0], ['🤲', 'Carrying', s.carry ? s.carry.e : '–']);
   if (job === 'firefighter') pills.push(['💧', 'Water', s.water || 0], ['🚒', 'Fires put out', s.fires || 0]);
   if (job === 'banker') pills.push(['💵', 'Customers helped', s.served || 0]);
@@ -628,10 +688,13 @@ function ui() {
   else if (job === 'doctor') goal = G.kids.length ? `<b>Help patients!</b> Grow herbs 🌿, then walk up to a sick person, press A and pick what they need.` : `<b>Your hospital is built!</b> Build an herb garden 🌿 and beds 🛏️. Each bed brings a patient.`;
   else if (job === 'trader') goal = `<b>Trade!</b> Walk to your office and press A to open the stock market. Buy shares when the price is low and sell when it goes up. Computers 💻 earn extra coins.`;
   else if (job === 'president') goal = G.kids.length ? `<b>Make your people happy!</b> Talk to people to hear their wish, build it (park 🌳, library 📚, fountain ⛲, pool 🏊), then talk to them again.` : `<b>Your town hall is built!</b> Build town benches 🪑. Each one brings a person with a wish for the town.`;
+  else if (job === 'judge') goal = G.kids.length ? `<b>Court is open!</b> Walk up to someone and press A to hear their case. Read the clues and pick what's fair.` : `<b>Your courthouse is built!</b> Build court benches 🪑. Each one brings a new case.`;
+  else if (job === 'lawyer') goal = G.kids.length ? `<b>Help your clients!</b> Talk to a client, find the proof they need (pink dots on the little map), pick it up and bring it back to win the case.` : `<b>Your law office is built!</b> Build client chairs 🗃️. Each one brings a client who needs proof.`;
   else if (job === 'police') goal = G.kids.length ? `<b>Help people!</b> Talk to someone to hear what they lost. Find it (pink dots on the little map), press A to pick it up, and bring it back.` : `<b>Your police station is built!</b> Build help desks 🗂️. Each one brings someone who lost something.`;
   else if (job === 'firefighter') goal = `<b>Put out fires!</b> Fires 🔥 start in the trees near your station (orange dots on the little map). Fill up with water at a pond or a hydrant 🧯, then walk to the fire and press A. Hurry, or the tree burns down!`;
   else if (job === 'banker') goal = G.kids.length ? `<b>Help customers!</b> Walk up to a customer and press A to help count their money. Build a vault 🔐 for interest.` : `<b>Your bank is built!</b> Build counters 🪙. Each counter brings a customer.`;
   else goal = G.kids.length ? `<b>Teach!</b> Walk up to a kid and press A. Get 3 ⭐ and they graduate 🎓. Build more desks 🪑 for more kids.` : `<b>Your school is built!</b> Now build desks 🪑. Each desk brings a kid to teach.`;
+  if (job === 'teacher') goal += `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">What do you teach? ${Object.keys(SUBJECTS).map(k => `<button class="btn${(G.subject || 'math') === k ? '' : ' ghost'}" type="button" data-subject="${k}" style="padding:4px 10px">${SUBJECTS[k]}</button>`).join('')}</div>`;
   $('goal').innerHTML = goal;
 }
 
