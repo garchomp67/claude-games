@@ -696,35 +696,52 @@ const SKILLS = {
        ['5-dec','Adding decimals', () => { const a=r(105,989)/100, b=r(11,99)/10, s=Math.round((a+b)*100)/100;
           return P(`${a.toFixed(2)} + ${b.toFixed(1)}`, s, s.toFixed(2)); }],
        ['5-mul','Two-digit × two-digit', () => { const a=r(12,99), b=r(12,99); return P(`${a} × ${b}`, a*b); }]],
-  '6':[['6-int','Adding negative numbers', () => { const a=r(-20,20), b=r(-20,20); return P(`${neg(a)} + ${neg(b)}`, a+b); }],
-       ['6-ratio','Ratios', () => { const a=r(1,9), b=r(2,9), k=r(2,9); return P(`${a} : ${b} = ${a*k} : ?`, b*k); }],
-       ['6-divfrac','Dividing fractions', () => { const a=r(1,5), b=r(2,6), c=r(1,5), d=r(2,6); let N=a*d, M=b*c; const g=gcd(N,M); N/=g; M/=g;
-          return P(`${frac(a,b)} ÷ ${frac(c,d)}`, N/M, M===1 ? String(N) : `${N}/${M}`); }]],
-  '7':[['7-negmul','Multiplying negatives', () => { const a=r(-12,12), b=r(-12,12); return P(`${neg(a)} × ${neg(b)}`, a*b); }],
-       ['7-pct','Percent of a number', () => { const p=pick([10,20,25,50,75]), n=pick([20,40,60,80,100,120,200]); return P(`${p}% of ${n}`, p*n/100); }],
-       ['7-eq1','One-step equations', () => { const x=r(-10,20), b=r(1,15); return pick([P(`x + ${b} = ${x+b}.  x = ?`, x), P(`x − ${b} = ${x-b}.  x = ?`, x)]); }]],
-  '8':[['8-exp','Exponents', () => { const b=r(2,6), e=r(2,4); return P(`${b}${SUP(e)}`, b**e); }],
-       ['8-sqrt','Square roots', () => { const n=r(2,15); return P(`√${n*n}`, n); }],
-       ['8-eq2','Two-step equations', () => { const a=r(2,9), x=r(-6,12), b=r(1,20); return P(`${a}x + ${b} = ${a*x+b}.  x = ?`, x); }]],
-  '9':[['9-lin','Variables on both sides', () => { const x=r(-5,10), a=r(3,9), c=r(1,a-1), b=r(-10,10), d=(a-c)*x+b; return P(`${a}x ${b<0?'−':'+'} ${Math.abs(b)} = ${c}x ${d<0?'−':'+'} ${Math.abs(d)}.  x = ?`, x); }],
-       ['9-eval','Evaluating expressions', () => { const x=r(-4,5), a=r(1,4), b=r(-5,5); return P(`If x = ${x}, then ${a}x² ${b<0?'−':'+'} ${Math.abs(b)} = ?`, a*x*x+b); }],
-       ['9-slope','Slope of a line', () => { const x1=r(-5,5), y1=r(-5,5), dx=r(1,4), m=r(-4,5); return P(`Slope from (${x1}, ${y1}) to (${x1+dx}, ${y1+m*dx})`, m); }]],
-  '10':[['10-pyth','Pythagorean theorem', () => { const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]), k=r(1,3); return P(`Right triangle legs ${a*k} and ${b*k}. Hypotenuse = ?`, c*k); }],
-       ['10-circle','Area of a circle (π ≈ 3.14)', () => { const rr=r(1,10); return P(`Circle with radius ${rr}. Area = ?`, Math.round(3.14*rr*rr*100)/100); }],
-       ['10-angles','Triangle angles', () => { const a=r(20,80), b=r(20,160-a-5); return P(`A triangle has angles ${a}° and ${b}°. Third angle = ?`, 180-a-b); }]],
-  '11':[['11-quad','Quadratic equations', () => { const p=r(1,9), q=r(-9,-1); return P(`x² ${-(p+q)<0?'−':'+'} ${Math.abs(p+q)}x ${p*q<0?'−':'+'} ${Math.abs(p*q)} = 0.  Bigger x = ?`, p); }],
-       ['11-log','Logarithms', () => { const b=pick([2,3,5,10]), e=r(1,b===2?6:3); return P(`log${'₀₁₂₃₄₅₆₇₈₉'[b] || '₁₀'} ${b**e}`.replace('log₀', 'log₁₀'), e); }],
-       ['11-exprule','Exponent rules', () => { const a=r(2,6), b=r(2,6); return P(`2${SUP(a)} × 2${SUP(b)} = 2 to the power of ?`, a+b); }]],
-  '12':[['12-trig','Trig values', () => { const [q,a]=pick([['sin 30°',.5],['cos 60°',.5],['tan 45°',1],['sin 90°',1],['cos 0°',1],['sin 0°',0],['cos 90°',0]]); return P(q, a, String(a)); }],
-       ['12-deriv','Derivatives', () => { const a=r(1,5), n=r(2,4), x=r(1,3); return P(`d/dx of ${a}x${SUP(n)} at x = ${x}`, a*n*x**(n-1)); }],
-       ['12-sum','Adding up a series', () => { const n=r(5,20); return P(`1 + 2 + 3 + … + ${n}`, n*(n+1)/2); }]]
+  '6':[['6-int','Adding negative numbers', () => { const a=r(-99,99), b=r(-99,99), c=r(-50,50); return P(`${neg(a)} + ${neg(b)} + ${neg(c)}`, a+b+c); }],
+       ['6-ratio','Ratios', () => { const a=r(2,12), b=r(3,15), k=r(3,15); return pick([P(`${a} : ${b} = ${a*k} : ?`, b*k), P(`${a} : ${b} = ? : ${b*k}`, a*k)]); }],
+       ['6-divfrac','Dividing fractions', () => { const a=r(1,9), b=r(2,12), c=r(1,9), d=r(2,12); let N=a*d, M=b*c; const g=gcd(N,M); N/=g; M/=g;
+          return P(`${frac(a,b)} ÷ ${frac(c,d)}`, N/M, M===1 ? String(N) : `${N}/${M}`); }],
+       ['6-order','Order of operations', () => { const a=r(2,20), b=r(2,9), c=r(3,12), d=r(1,c-1), e=r(2,3); return P(`${a} + ${b} × (${c} − ${d})${SUP(e)}`, a+b*(c-d)**e); }],
+       ['6-gcf','Greatest common factor', () => { const g=r(2,15); let x=r(2,12), y=r(2,12); while (x===y || gcd(x,y)!==1) { x=r(2,12); y=r(2,12); } return P(`GCF of ${g*x} and ${g*y}`, g); }]],
+  '7':[['7-negmul','Multiplying negatives', () => { const a=r(-15,15)||-3, b=r(-12,12)||7, c=pick([-4,-3,-2,2,3,4]); return P(`${neg(a)} × ${neg(b)} × ${neg(c)}`, a*b*c); }],
+       ['7-pct','Percent problems', () => { const t=r(0,2), p=pick([15,35,40,65,12.5,8]), n=pick([40,80,120,160,240,400,640]);
+          if (t===0) return P(`${p}% of ${n}`, p*n/100);
+          if (t===1) return P(`A $${n} game is ${p}% off. New price in $?`, n-p*n/100);
+          const part=p*n/100; return P(`${part} is what percent of ${n}?`, p); }],
+       ['7-eq1','Two-step equations with negatives', () => { const a=pick([-9,-7,-5,-4,-3,3,4,6,8]), x=r(-15,15), b=r(-30,30); return P(`${a}x ${b<0?'−':'+'} ${Math.abs(b)} = ${a*x+b}.  x = ?`, x); }],
+       ['7-prop','Proportions', () => { const a=r(2,12), b=r(a+1,20), k=r(2,9); return P(`x / ${b*k} = ${a} / ${b}.  x = ?`, a*k); }]],
+  '8':[['8-exp','Exponents', () => { const t=r(0,2), b=r(2,5), e=r(2,4), f=r(1,3);
+          if (t===0) return P(`(${neg(-b)})${SUP(e)}`, (-b)**e);
+          if (t===1) return P(`${b}${SUP(e+f)} ÷ ${b}${SUP(f)}`, b**e);
+          return P(`(${b}${SUP(2)})${SUP(2)} ÷ ${b}${SUP(2)}`, b*b); }],
+       ['8-sqrt','Square roots', () => { const n=r(11,30), m=r(2,9); return pick([P(`√${n*n}`, n), P(`√${m*m*4} + √${n*n}`, 2*m+n)]); }],
+       ['8-eq2','Equations with parentheses', () => { const a=r(2,6), x=r(-9,12), b=r(1,9), c=r(1,a+4), k=a*(x-b)-c*x; return P(`${a}(x − ${b}) = ${c}x ${k<0?'−':'+'} ${Math.abs(k)}.  x = ?`, x) ; }],
+       ['8-sys','Systems of equations', () => { const x=r(-8,12), y=r(-8,12); return P(`x + y = ${x+y} and x − y = ${x-y}.  x = ?`, x); }]],
+  '9':[['9-lin','Variables on both sides', () => { const x=r(-12,15), a=r(5,15), c=r(1,a-1), b=r(-40,40), d=(a-c)*x+b; return P(`${a}x ${b<0?'−':'+'} ${Math.abs(b)} = ${c}x ${d<0?'−':'+'} ${Math.abs(d)}.  x = ?`, x); }],
+       ['9-eval','Functions', () => { const a=r(2,5), b=r(-6,6), c=r(1,4), x=r(-3,4); const g=c*x-1, f=a*g*g+b; return P(`f(x) = ${a}x² ${b<0?'−':'+'} ${Math.abs(b)} and g(x) = ${c}x − 1.  f(g(${x})) = ?`, f); }],
+       ['9-slope','Slope and lines', () => { const m=r(-5,6), b=r(-9,9), x1=r(-6,6), x2=x1+r(1,5), X=r(-10,10); return pick([P(`Slope from (${x1}, ${m*x1+b}) to (${x2}, ${m*x2+b})`, m), P(`The line goes through (${x1}, ${m*x1+b}) and (${x2}, ${m*x2+b}). y at x = ${X}?`, m*X+b)]); }],
+       ['9-sys','Systems of equations', () => { const x=r(-6,9), y=r(-6,9), a=r(2,5), b=r(1,4), c=r(1,4), d=r(2,5); if (a*d===b*c) return P(`x + y = ${x+y} and x − y = ${x-y}.  y = ?`, y); return P(`${a}x + ${b}y = ${a*x+b*y} and ${c}x + ${d}y = ${c*x+d*y}.  y = ?`, y); }]],
+  '10':[['10-pyth','Pythagorean theorem', () => { const a=r(3,15), b=r(3,15), c=Math.round(Math.hypot(a,b)*10)/10; return P(`Right triangle legs ${a} and ${b}. Hypotenuse = ? (round to 1 decimal)`, c, c.toFixed(1)); }],
+       ['10-circle','Circles and cylinders (π ≈ 3.14)', () => { const rr=r(2,12), h=r(2,15); return pick([P(`Circle with radius ${rr}. Area = ?`, Math.round(3.14*rr*rr*100)/100), P(`Cylinder: radius ${rr}, height ${h}. Volume = ?`, Math.round(3.14*rr*rr*h*100)/100)]); }],
+       ['10-angles','Angles in polygons', () => { const n=r(5,12); return pick([P(`Sum of the inside angles of a ${n}-sided shape = ?`, (n-2)*180), P(`One angle of a regular ${[5,6,8,9,10,12][n%6]}-gon = ?`, ((x => (x-2)*180/x)([5,6,8,9,10,12][n%6])))]); }],
+       ['10-dist','Distance between points', () => { const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[6,8,10],[9,12,15]]), x=r(-9,9), y=r(-9,9); return P(`Distance from (${x}, ${y}) to (${x+a}, ${y-b})`, c); }],
+       ['10-sim','Similar triangles', () => { const a=r(3,12), b=r(4,15), k=r(2,6); return P(`Similar triangles: a side of ${a} matches ${a*k}. A side of ${b} matches ?`, b*k); }]],
+  '11':[['11-quad','Quadratic equations', () => { const a=pick([1,2,3]), p=r(1,9), q=r(-9,-1), B=-a*(p+q), C=a*p*q; return P(`${a>1?a:''}x² ${B<0?'−':'+'} ${Math.abs(B)}x ${C<0?'−':'+'} ${Math.abs(C)} = 0.  Bigger x = ?`, p); }],
+       ['11-log','Logarithms', () => { const b=pick([2,3,5]), e=r(1,4), f=r(1,3), sub='₀₁₂₃₄₅₆₇₈₉'[b], n=r(2,6); return pick([P(`log${sub} ${b**e} + log${sub} ${b**f}`, e+f), P(`log${sub} ${b**(e+f)} − log${sub} ${b**f}`, e), P(`log₁₀ ${10**n}`, n)]); }],
+       ['11-exprule','Exponential equations', () => { const b=pick([2,3,5]), x=r(1,5), k=r(0,3); return P(`${b} to the power of (x + ${k}) = ${b**(x+k)}.  x = ?`, x); }],
+       ['11-det','2 × 2 determinants', () => { const a=r(-9,9), b=r(-9,9), c=r(-9,9), d=r(-9,9); return P(`Determinant of [${a}, ${b}; ${c}, ${d}]  (that is ${neg(a)}×${neg(d)} − ${neg(b)}×${neg(c)})`, a*d-b*c); }],
+       ['11-arith','Arithmetic sequences', () => { const a=r(-10,20), d=r(2,9), n=r(10,40); return P(`${a}, ${a+d}, ${a+2*d}, …  What is term number ${n}?`, a+(n-1)*d); }]],
+  '12':[['12-trig','Trig values', () => { const [q,a]=pick([['sin 30° + cos 60°',1],['2 sin 30°',1],['tan 45° + sin 90°',2],['sin² 30° + cos² 30°',1],['4 cos² 60°',1],['cos 180°',-1],['sin 270°',-1],['tan 135°',-1],['cos 120°',-.5],['sin 150°',.5]]); return P(q, a, String(a)); }],
+       ['12-deriv','Derivatives', () => { const a=r(1,5), n=r(2,4), b=r(-6,6), c=r(-9,9), x=r(-2,3); return P(`f(x) = ${a}x${SUP(n)} ${b<0?'−':'+'} ${Math.abs(b)}x² ${c<0?'−':'+'} ${Math.abs(c)}x.  f′(${x}) = ?`, a*n*x**(n-1)+2*b*x+c); }],
+       ['12-chain','Chain rule', () => { const a=r(2,4), b=r(-3,3), n=r(2,4), x=r(0,2); return P(`f(x) = (${a}x ${b<0?'−':'+'} ${Math.abs(b)})${SUP(n)}.  f′(${x}) = ?`, n*a*(a*x+b)**(n-1)); }],
+       ['12-int','Integrals', () => { const a=pick([2,3,4,6]), b=r(1,6), t=r(1,4); return P(`∫ from 0 to ${t} of (${a}x + ${b}) dx`, a*t*t/2+b*t); }],
+       ['12-sum','Series', () => { const t=r(0,1); if (t) { const a=r(1,5), q=pick([2,3]), n=r(4,7); return P(`${a} + ${a*q} + ${a*q*q} + … (${n} terms)`, a*(q**n-1)/(q-1)); } const n=r(20,100); return P(`1 + 2 + 3 + … + ${n}`, n*(n+1)/2); }]]
 };
 const skillsFor = g => SKILLS[g] || [];
 const skillName = id => { for (const g in SKILLS) for (const s of SKILLS[g]) if (s[0]===id) return s[1]; return id; };
 const genFor = id => { for (const g in SKILLS) for (const s of SKILLS[g]) if (s[0]===id) return s[2]; return null; };
 const makeSet = (id, n) => Array.from({ length: n }, () => genFor(id)());
 function parseAns(s) {
-  s = String(s).trim().replace(/,/g, ''); let m;
+  s = String(s).trim().replace(/,/g, '').replace(/[−–]/g, '-').replace(/^\$/, ''); let m;
   if ((m = s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/))) return +m[1] + (+m[2] / +m[3]);
   if ((m = s.match(/^(-?\d+)\s*\/\s*(\d+)$/))) return +m[2] ? +m[1] / +m[2] : NaN;
   return s === '' ? NaN : Number(s);
@@ -4845,7 +4862,7 @@ function workView() {
       ${ui.fb ? `<div class="fb ${ui.fb.ok?'ok':'no'}">${ui.fb.ok?'✓ Correct!':`✗ Not quite. The answer is ${esc(p.at)}`}</div>
           <button class="primary big" id="next-btn" data-act="next">${i+1===t?'See my score':'Next problem'}</button>`
         : `<form id="answer-form" class="stage" style="padding:0">
-          <input id="answer" class="answer" autocomplete="off" inputmode="${/frac/.test(a.skill)?'text':'decimal'}" aria-label="Your answer">
+          <input id="answer" class="answer" autocomplete="off" inputmode="${/frac/.test(a.skill) || /^(6|7|8|9|10|11|12)-/.test(a.skill)?'text':'decimal'}" aria-label="Your answer">
           ${/frac/.test(a.skill)?'<span class="hint">Type fractions like 5/6. Any equal fraction counts.</span>':''}
           <button class="primary big">Check</button></form>`}
     </div>`;
@@ -6044,7 +6061,7 @@ funHeader = function (kid, earned) {
 };
 function streakView(kid) {
   const s = streakNow(kid.id), st = s.st, D = dayISO(0), next = Object.keys(STREAK_MS).map(Number).find(m => m > s.n) || 0;
-  const party = ui.streakParty; ui.streakParty = null;
+  const party = ui.streakParty; ui.streakParty = null; if (party) setTimeout(() => { try { sayLine('streak-party'); } catch (e) {} }, 200);
   const start = isoAdd(D, -27 - new Date(D + 'T12:00').getDay() + 6 - 6);
   const cells = []; for (let i = 0; i < 28; i++) { const d = isoAdd(D, i - 27); cells.push(`<div class="sk-day ${st.days.includes(d) ? 'on' : st.shielded.includes(d) ? 'sh' : ''} ${d === D ? 'today' : ''}" title="${d}"><span>${st.days.includes(d) ? '🔥' : st.shielded.includes(d) ? '🛡️' : ''}</span><i>${+d.slice(8)}</i></div>`); }
   return `${party ? `<div class="banner sk-party">🎉 <b>${party}-day streak!</b> You earned ${STREAK_MS[party]} coins!</div>` : ''}
@@ -6457,7 +6474,7 @@ rvBanner = function (kid) { return calReminders(kid) + _rvBannerC(kid); };
 // ring once when a reminder's time comes, if the app is open
 setInterval(() => { try { const kid = ui.kid && kidById(ui.kid); if (!kid || S.mode !== 'kids') return; const d = dayISO(0), now = new Date(), hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   const due = calEvents(kid.id).filter(e => e.remind && e.time && evOn(e, d) && hm >= e.time && !(S.calSeen?.[kid.id] || {})[d + ':' + e.id] && !(ui.calRang ||= {})[d + e.id]);
-  if (due.length) { due.forEach(e => ui.calRang[d + e.id] = 1); [72, 76, 79, 84].forEach((m, k) => setTimeout(() => playTone(m, .3), k * 180)); render(); } } catch (e) {} }, 30000);
+  if (due.length) { due.forEach(e => ui.calRang[d + e.id] = 1); try { sayLine('cal-remind'); } catch (e) {} [72, 76, 79, 84].forEach((m, k) => setTimeout(() => playTone(m, .3), k * 180)); render(); } } catch (e) {} }, 30000);
 const _rvGoT = acts['rv-go'];
 const _rvRedoT = acts['rv-redo'];
 TECH_ACTS['rv-redo'] = id => { _rvRedoT(id); const r = rvList().find(x => x.id === id), t = r?.ref?.task && tasks().find(x => x.id === r.ref.task); if (t && r.st === 'redo') { t.status = 'todo'; save(); } };
@@ -6559,7 +6576,7 @@ function recView() {
   return `<div class="rec-studio" role="dialog" aria-label="Record my voice">
     <div class="row between"><b>🎙️ Record my voice</b><span class="row"><button class="ghost rec-x" data-act="rec-nums">🔢 Numbers I still need</button><button class="ghost rec-x" data-act="free-open">🎬 Free recording</button><button class="ghost rec-x" data-act="rec-close">✕ Done</button></span></div>
     ${done ? `<div class="rec-say">🎉 All done!</div><p>Math will now talk in your voice.</p>` : `
-    <div class="rec-prog">${v.i + 1} of ${L.length} · ${v.nums ? 'Numbers I still need' : v.i < MV_CHEERS.length ? 'Cheers' : v.i < MV_CHEERS.length + MV_WORDS.length ? 'Math words' : 'Numbers'}</div>
+    <div class="rec-prog">${v.i + 1} of ${L.length} · ${v.label ? esc(v.label) : v.nums ? 'Numbers I still need' : v.i < MV_CHEERS.length ? 'Cheers' : v.i < MV_CHEERS.length + MV_WORDS.length ? 'Math words' : 'Numbers'}</div>
     <div class="rec-say">${esc(item[1])}</div>
     <div class="rec-meter"><i id="rec-level"></i></div>
     <p class="rec-hint" id="rec-hint">${REC.on ? (REC.state === 'talk' ? '🔴 Recording…' : 'Say it now!') : v.err ? esc(v.err) : 'Press <b>Go</b>, then say each word when it shows up. It goes to the next one by itself.'}</p>
@@ -6694,6 +6711,61 @@ mathList = function (...a) { return mvMathBanner() + _mathListV(...a); };
 const _rvBannerV = rvBanner;
 rvBanner = function (kid) { return (ui.free ? freeView() : ui.rec ? recView() : '') + _rvBannerV(kid); };
 /*VOICE-END*/
+/*SAY-START*/
+/* ---------- 🎙️ What I need to say: every section shows the words to record, and then plays my voice there ---------- */
+const SAY = {
+  choice:['Choice Time', [['choice-hi', "It's Choice Time! Pick something fun."], ['choice-play', "Let's play!"], ['choice-bye', 'Great playing!']]],
+  grown:['Grown-ups', [['grown-hi', 'Hi grown-ups! Here is how we are doing.'], ['grown-sent', 'Sent! Thank you.'], ['grown-redo', 'Please do it again.']]],
+  tasks:['Assignments', [['tasks-hi', 'Here are my assignments.'], ['tasks-done', 'I finished my assignment!'], ['tasks-redo', 'I need to redo this one.']]],
+  calendar:['Calendar', [['cal-hi', "Here's my calendar."], ['cal-remind', "Don't forget! It's time."], ['cal-holiday', "It's a holiday!"]]],
+  streak:['Streak', [['streak-hi', 'Look at my streak!'], ['streak-party', 'I kept my streak going!'], ['streak-shield', 'My shield saved my streak!']]],
+  dress:['Dress up', [['dog', 'Woof woof!'], ['cat', 'Meow!'], ['hamster', 'Squeak squeak!'], ['dress-love', 'I love it!'], ['dress-buy', 'Thank you! I bought it.']]],
+  stickers:['Stickers', [['stickers-hi', 'Here are my stickers!'], ['stickers-new', 'I got a new sticker!']]],
+  stamps:['Stamps', [['stamps-hi', 'Look at my stamps!'], ['stamps-new', 'I got a new stamp!']]],
+  write:['Writing', [['write-hi', "Let's write a story!"], ['write-done', 'I finished my writing!']]],
+  read:['Reading', [['read-hi', "Let's read a book!"]]],
+  science:['Science', [['sci-hi', "Let's learn science!"], ['sci-done', 'I finished my science lesson!']]],
+  social:['Social studies', [['soc-hi', "Let's learn about the world!"], ['soc-done', 'I finished my social studies lesson!']]],
+  lang:['Languages', [['lang-hi', "Let's learn a language!"]]],
+  art:['Art', [['art-hi', "Let's make art!"], ['art-done', 'I finished my craft!']]],
+  music:['Music', [['music-hi', "Let's play music!"], ['music-done', 'I finished practicing!']]],
+  tech:['Technology', [['tech-hi', "Let's learn to code!"]]],
+  coins:['Coins', [['coins-hi', 'Look at all my coins!']]]
+};
+const SAY_PLAY = ['games', 'videos', 'puzzle', 'comic', 'blocks', 'dance', 'coloring', 'memory', 'words', 'maze', 'bakery'];
+const secOf = () => (!S.setup && S.mode === 'grown') ? 'grown' : ui.tab === 'craft' ? 'art' : ui.tab === 'band' ? 'music' : SAY_PLAY.includes(ui.tab) ? 'choice' : ui.tab;
+const sayText = k => { for (const s in SAY) for (const [x, t] of SAY[s][1]) if (x === k) return t; return ''; };
+function sayLine(k) {   // my voice in English; the person voice in other languages
+  if (S.voiceOff) return; if (curLang() === 'en') { if (mvHas(k)) mvPlay([k]); return; }
+  const t = sayText(k); if (t) speak(t);
+}
+function sayBar(sec) {
+  const d = SAY[sec]; if (!d || S.sayHide?.[sec]) return ''; const L = d[1], got = mvCount(L);
+  return `<div class="mv-bar say-bar"><span>🎙️ <b>What I need to say in ${esc(d[0])}</b> (${got} of ${L.length})</span>
+    <span class="rec-list">${L.map(([k, t], j) => `<button class="rec-chip ${mvHas(k) ? 'got' : ''}" data-act="say-rec" data-id="${sec}|${j}">${mvHas(k) ? '✓ ' : ''}${esc(t)}</button>`).join('')}</span>
+    <span class="row"><button class="${got < L.length ? 'primary' : 'ghost'}" data-act="say-rec" data-id="${sec}|-1">🔴 Record</button><button class="ghost" data-act="say-hide" data-id="${sec}">Hide</button></span></div>`;
+}
+const _rvBannerS = rvBanner;
+rvBanner = function (kid) { return sayBar(secOf()) + _rvBannerS(kid); };
+const _grownViewS = grownView;
+grownView = function () { return (ui.free ? freeView() : ui.rec ? recView() : '') + sayBar('grown') + _grownViewS(); };
+const SAY_ACTS = {
+  'say-rec': id => { const [sec, j] = id.split('|'), L = SAY[sec]?.[1]; if (!L) return; recStop(); let i = +j; if (i < 0) { i = L.findIndex(([k]) => !mvHas(k)); if (i < 0) i = 0; } ui.rec = { i, nums:L, label:SAY[sec][0] }; },
+  'say-hide': sec => { (S.sayHide ||= {})[sec] = 1; save(); }
+};
+Object.assign(acts, SAY_ACTS);
+// play my lines at the right moments
+const _tabS = acts.tab;
+acts.tab = id => { const before = secOf(); _tabS(id); const sec = secOf(); if (sec !== before) { const L = SAY[sec]?.[1]; if (L?.[0] && sec !== 'dress') setTimeout(() => sayLine(L[0][0]), 150); if (sec === 'dress') setTimeout(() => sayLine(coachFor(ui.kid).id), 150); } };
+const _kidCoachS = acts['kid-coach'];
+acts['kid-coach'] = id => { _kidCoachS(id); setTimeout(() => sayLine(id), 100); };
+const _dressItemS = acts['dress-item'];
+acts['dress-item'] = id => { const c = closet(ui.kid), had = c.own.includes(id); _dressItemS(id); const c2 = closet(ui.kid), on = Object.values(c2.wear).includes(id);
+  setTimeout(() => { if (!had && c2.own.includes(id)) sayLine('dress-buy'); else if (on) mvHas('dress-love') || curLang() !== 'en' ? sayLine('dress-love') : sayLine(coachFor(ui.kid).id); }, 100); };
+const _tkSendS = acts['tk-send'];
+acts['tk-send'] = id => { _tkSendS(id); setTimeout(() => sayLine('tasks-done'), 100); };
+/*SAY-END*/
+
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   e.preventDefault(); ui.flash = null; acts[b.dataset.act]?.(b.dataset.id); render();
