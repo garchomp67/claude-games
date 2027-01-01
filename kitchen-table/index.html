@@ -6524,13 +6524,17 @@ mvDel = function (key) { if (MVDB) MVDB.doc('voice/' + key).delete().catch(() =>
 const mvUrl = k => MV.clips[k] ? (MV.urls[k] ||= URL.createObjectURL(MV.clips[k])) : null;
 let mvQueue = [], mvAudio = null;
 function mvPlay(keys) {   // play my recordings one after another
-  mvStopPlay(); mvQueue = keys.filter(mvUrl);
+  mvStopPlay(); mvQueue = keys.filter(k => mvHas(k) && mvUrl(k));
   const next = () => { const k = mvQueue.shift(); if (!k) { mvAudio = null; return; } mvAudio = new Audio(mvUrl(k)); mvAudio.onended = next; mvAudio.onerror = next; mvAudio.play().catch(next); };
   next();
 }
+function mvPlayAfter(keys) {   // wait for what is playing (like "Let's do math!") to finish first
+  if (mvAudio && !mvAudio.paused && !mvAudio.ended) { mvQueue.push(...keys.filter(k => mvHas(k) && mvUrl(k))); return; } mvPlay(keys);
+}
 function mvStopPlay() { mvQueue = []; try { mvAudio?.pause(); } catch (e) {} mvAudio = null; }
 function sayIn(text, lang) { try { if (S.voiceOff || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = utter(text); u.lang = TTS_CODE(lang); u.rate = .95; speechSynthesis.speak(u); } catch (e) {} }
-const mvHas = k => !!MV.clips[k];
+const mvBad = k => /^\d+$/.test(k) && MV.clips[k]?.size > 44 + 32000 * 2.6;   // a number clip this long has several numbers in it: say it again
+const mvHas = k => !!MV.clips[k] && !mvBad(k);
 const mvCount = list => list.filter(([k]) => mvHas(k)).length;
 function mvSay(keys) {   // cheers: my voice in English, the person voice in other languages
   const l = curLang(); if (S.voiceOff) return;
@@ -6549,9 +6553,10 @@ function mvEqKeys(q, ans) {   // "63 + 2" and 65 → "63" "plus" "2" "equals" "6
 function mvReadProblem(q) {   // "7 + 5" → my clips "7" "plus" "5" "equals"; otherwise the person voice reads it
   const l = curLang(); if (S.voiceOff) return;
   const m = /^\s*(\d+)\s*([+−×÷-])\s*(\d+)\s*$/.exec(q), op = m && { '+':'plus', '−':'minus', '-':'minus', '×':'times', '÷':'divided' }[m[2]];
-  if (l === 'en' && m) { const ks = [...(numKeys(+m[1]) || ['x']), op, ...(numKeys(+m[3]) || ['x']), 'equals']; if (ks.every(mvHas)) { mvPlay(ks); return; } }
+  if (l === 'en' && m) { const ks = [...(numKeys(+m[1]) || ['x']), op, ...(numKeys(+m[3]) || ['x']), 'equals']; if (ks.every(mvHas)) { mvPlayAfter(ks); return; } }
   if (l === 'en' && !mvCount(MV_NUMS)) return;   // math only talks after you record your voice
-  sayIn(q.replace(/−/g, '-').replace(/×/g, ' × ').replace(/÷/g, ' ÷ ') + ' = ?', l);
+  const go = () => sayIn(q.replace(/−/g, '-').replace(/×/g, ' × ').replace(/÷/g, ' ÷ ') + ' = ?', l);
+  if (mvAudio && !mvAudio.paused && !mvAudio.ended) { const t = setInterval(() => { if (!mvAudio || mvAudio.paused || mvAudio.ended) { clearInterval(t); go(); } }, 150); } else go();
 }
 // math hooks: cheer after each answer, read each new problem
 let mvLastProb = '';
